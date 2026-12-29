@@ -1,0 +1,18 @@
+Tessel
+Copyright (C) 2026 sylvmrtn
+
+Tessel is free software, under the GNU General Public License, version 3 (see LICENSE).
+The name "Tessel" and its icon are not covered by that licence: a fork must use its own name and icon.
+
+Tessel includes or builds on the following, each under its own licence:
+
+- Shizuku API (libs/shizuku/*.jar), by RikkaApps, under the MIT License.
+  Licence: licenses/shizuku-api-MIT.txt. https://github.com/RikkaApps/Shizuku-API
+  (Shizuku itself, a separate app, is under the Apache License 2.0.)
+- llama.cpp (jni/llama.cpp, built into libtessel_llm.so), by the ggml authors, under the MIT License.
+  Licence: licenses/llama.cpp-MIT.txt. https://github.com/ggml-org/llama.cpp
+- Geist (res/font), by Vercel, under the SIL Open Font License 1.1 (licenses/geist-OFL.txt).
+- The GrapheneOS logo (res/drawable/grapheneos.xml) is GrapheneOS's mark, shown as GrapheneOS publishes it.
+  It is not covered by Tessel's licence.
+
+The AI models are not part of Tessel: the phone downloads them from Hugging Face, under their own licences.

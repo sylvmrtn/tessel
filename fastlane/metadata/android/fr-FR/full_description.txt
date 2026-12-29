@@ -1,0 +1,29 @@
+Tessel remplace l'écran d'accueil d'Android. On ouvre le téléphone, on voit ce que la journée contient, on fait la seule chose pour laquelle on l'a pris, puis on le repose.
+
+Fond noir, texte blanc, un seul rouge. Pas de services Google, pas de compte, pas de statistiques d'usage envoyées. Internet ne sert qu'à la météo (position arrondie à environ 1 km), au téléchargement de l'IA et à l'activation de Tessel+.
+
+<b>Accueil</b>
+La date, la météo, l'agenda du jour, la prochaine tâche et douze actions rapides à renommer, réordonner ou masquer. Le soir, un bilan de la journée remplace le temps d'écran.
+
+<b>Hub</b>
+Un glissement vers la droite. Toutes les notifications, les appels manqués et les événements dans une seule liste, rangés par onglet (messages, appels, mails, applis). On répond sans ouvrir l'appli, on remet à plus tard. Le résumé programmé garde les notifications des applis pour 12 h et 18 h, les messages et les appels arrivent tout de suite.
+
+<b>Barre de commandes</b>
+La barre du bas cherche les applis, les contacts, les notes et les réglages, et comprend des commandes. « -garage demain 9h » crée une tâche avec son rappel, « +10 » lance un minuteur, « :7h30 » règle une alarme, « 12*3+4 » calcule. Ce qui règle quelque chose s'affiche d'abord en brouillon, pour relire avant de valider.
+
+<b>Tiroir</b>
+Un glissement vers la gauche. Les applis de A à Z, avec un index alphabétique, des favoris et des pastilles.
+
+<b>Île et panneau d'outils</b>
+Avec le service d'accessibilité, une pastille autour de la caméra montre la musique, les appels, les minuteurs et les messages. Avec Shizuku, le panneau d'outils remplace le volet d'Android (réseau, luminosité, volume, profils, interrupteurs caméra et micro de GrapheneOS).
+
+<b>Temps d'écran</b>
+Des limites par appli ou par groupe, des heures de repos, une pause avant d'ouvrir une appli choisie.
+
+<b>IA sur le téléphone</b>
+Un « ? » dans la barre pose une question à une IA qui tourne dans Tessel, sans connexion. Le modèle se télécharge une fois depuis Hugging Face, de 0,5 à 5,6 Go selon la mémoire du téléphone.
+
+<b>Tessel+</b>
+Le résumé programmé, « plus tard », le temps d'écran, les couleurs d'accent et le thème clair. 14 jours d'essai, puis un achat unique, sans abonnement ni compte. Tout le reste est gratuit.
+
+Tessel fonctionne sur Android 14 et plus. Sur GrapheneOS, il montre en plus l'état de sécurité du système et ses interrupteurs caméra et micro. Interface en français et en anglais, selon la langue du téléphone.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opale's own drawing; 108-unit adaptive layer, the middle 72 are visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M25,54a29,29 0,1 1,58 0a29,29 0,1 1,-58 0z"/>
+    <path android:strokeColor="#1C1C1E" android:strokeWidth="1.8" android:strokeLineCap="round" android:pathData="M54.00,30.00L54.00,28.00M66.00,33.22L67.00,31.48M74.78,42.00L76.52,41.00M78.00,54.00L80.00,54.00M74.78,66.00L76.52,67.00M66.00,74.78L67.00,76.52M54.00,78.00L54.00,80.00M42.00,74.78L41.00,76.52M33.22,66.00L31.48,67.00M30.00,54.00L28.00,54.00M33.22,42.00L31.48,41.00M42.00,33.22L41.00,31.48"/>
+    <path android:strokeColor="#1C1C1E" android:strokeWidth="3.4" android:strokeLineCap="round" android:pathData="M54.00,54.00L43.35,46.54"/>
+    <path android:strokeColor="#1C1C1E" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M54.00,54.00L69.32,41.14"/>
+    <path android:strokeColor="#FF9500" android:strokeWidth="1.2" android:strokeLineCap="round" android:pathData="M54.00,49.00L54.00,76.00"/>
+    <path android:fillColor="#FF9500" android:pathData="M51.8,54a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0z"/>
+</vector>

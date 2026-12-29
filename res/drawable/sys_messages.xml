@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opale's own drawing; 108-unit adaptive layer, the middle 72 are visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M54,32C67.3,32 78,40.7 78,51.5C78,62.3 67.3,71 54,71C50.8,71 47.8,70.5 45,69.6C42.3,72.6 38.2,74.7 33.6,75C36.3,72.6 37.7,69.8 38,66.3C33.1,62.7 30,57.4 30,51.5C30,40.7 40.7,32 54,32Z"/>
+</vector>

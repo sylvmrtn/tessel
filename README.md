@@ -130,6 +130,16 @@ Tessel+ adds the scheduled digest, pushing notifications to later, limits and pa
 recap, accent colours and the light theme. Try it for 14 days,
 then it's 12 € once. No subscription, no account.
 
+Tessel+ is also how you support the work. I make Tessel on my own, with no ads and nothing collected about you, and
+the 12 € pays for the hours I put in and the next versions.
+
+## Source code
+
+Tessel is free software under the [GNU General Public License v3](LICENSE), and its whole source is in this repo.
+[BUILDING.md](BUILDING.md) says how to build it and what each permission is for. The name "Tessel" and its icon
+are not covered by the licence, so a fork needs its own. [NOTICE](NOTICE) lists the parts that come from
+elsewhere, Geist, Shizuku's API and llama.cpp, with their licences.
+
 <br>
 
 <p align="center"><sub>tessel<b>.</b> &nbsp;·&nbsp; made on a Pixel, for any Android</sub></p>

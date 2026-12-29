@@ -1,0 +1,29 @@
+Tessel replaces Android's home screen. You open the phone, see what the day holds, do the one thing you came for, and put it down again.
+
+Black background, white text, one red accent. No Google services, no account, no analytics. The internet is only used for the weather (position rounded to about 1 km), the AI download and the Tessel+ activation.
+
+<b>Home</b>
+The date, the weather, today's events, the next task and twelve quick actions you can rename, reorder or hide. In the evening, a recap of the day takes the place of screen time.
+
+<b>Hub</b>
+Swipe right. Every notification, missed call and event in one list, sorted into tabs (messages, calls, mail, apps). Reply without opening the app, or snooze for later. The scheduled digest holds app notifications until noon and 6 pm, messages and calls still come in right away.
+
+<b>Command bar</b>
+The bar at the bottom searches apps, contacts, notes and settings, and takes commands. "-garage tomorrow 9:00" adds a task with its reminder, "+10" starts a timer, ":7h30" sets an alarm, "12*3+4" calculates. Anything that sets something shows a draft first, so you can check it before pressing Enter.
+
+<b>Drawer</b>
+Swipe left. Your apps from A to Z, with a letter index, favourites and badges.
+
+<b>Island and tools panel</b>
+With the accessibility service, a pill around the camera shows music, calls, timers and messages. With Shizuku, the tools panel replaces Android's shade (network, brightness, volume, profiles, GrapheneOS's camera and microphone switches).
+
+<b>Screen time</b>
+Limits per app or per group, rest hours, a pause before a chosen app opens.
+
+<b>AI on the phone</b>
+A "?" in the bar asks an AI that runs inside Tessel, offline. The model is downloaded once from Hugging Face, 0.5 to 5.6 GB depending on the phone's memory.
+
+<b>Tessel+</b>
+The scheduled digest, snoozing, screen time, accent colours and the light theme. A 14-day trial, then one purchase, no subscription, no account. Everything else is free.
+
+Tessel runs on Android 14 and later. On GrapheneOS it also shows the system's security status and its camera and microphone switches. French and English, following the phone's language.

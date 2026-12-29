@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tessel+: the icon's t, with a red plus in place of the full stop (tools/logo). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F2F2F2" android:pathData="M52.37 72Q48 72 45.96 70.01Q43.91 68.01 43.91 63.64V48.24H39.32V42.83H43.91V36H50.9V42.83H58.6V48.24H50.9V62.99Q50.9 65.06 51.8 65.83Q52.7 66.59 54.5 66.59H58.6V72Z" />
+    <path android:fillColor="#D71921" android:pathData="M64.9 61.5h3.2v3.4h3.4v3.2h-3.4v3.4h-3.2v-3.4h-3.4v-3.2h3.4z" />
+</vector>

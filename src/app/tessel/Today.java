@@ -1,0 +1,839 @@
+package app.tessel;
+
+import android.Manifest;
+import android.content.Context;
+import android.database.Cursor;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.provider.CalendarContract;
+import android.text.TextUtils;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
+
+/**
+ * The home screen, as Minimal OS's: the date, the weather, the day as a row of dots, what comes next (an event, a task,
+ * missed calls), and twelve quick actions. The search bar stays below.
+ */
+final class Today extends LinearLayout {
+    /** What a quick action does; Home decides. */
+    interface Actions {
+        void act(String what, View from);
+    }
+
+    static final String[][] QUICK = {
+            {"note", "Note"}, {"calendar", "Événement"}, {"maps", "Maps"}, {"list", "Tâche"},
+            {"phone", "Appel"}, {"message", "Message"}, {"camera", "Photo"}, {"music", "Musique"},
+            {"mail", "Mail"}, {"pass", "Pass"}, {"drive", "Drive"}, {"files", "Fichiers"},
+    };
+
+    private final Home home;
+    private final Actions actions;
+    private final float dp;
+    private final TextView greet, date, weather, sideBig, sideSub;
+    private final LinearLayout side;
+    private final Icon sideIcon;
+    private final Icon sky;
+    private final LinearLayout cards;
+
+    Today(Home h, Actions actions) {
+        super(h);
+        home = h;
+        this.actions = actions;
+        dp = h.getResources().getDisplayMetrics().density;
+        setOrientation(VERTICAL);
+
+        greet = new TextView(h); // "Bonjour, Camille": only once a first name is set in Réglages → Accueil
+        greet.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        greet.setTypeface(Ui.face(500));
+        greet.setPadding(px(6), px(8), 0, 0);
+        addView(greet);
+
+        date = new TextView(h);
+        date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        date.setTypeface(Ui.face(500));
+        date.setLineSpacing(0, 0.92f);
+        date.setPadding(px(6), px(18), 0, px(10));
+        // Right of the date, a choice in Réglages › Personnalisation: the weather (its line below then goes) or the battery.
+        LinearLayout dateRow = new LinearLayout(h);
+        dateRow.setGravity(Gravity.BOTTOM);
+        dateRow.addView(date, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        side = new LinearLayout(h);
+        side.setOrientation(VERTICAL);
+        side.setGravity(Gravity.END);
+        side.setPadding(0, 0, px(4), 0);
+
+        LinearLayout big = new LinearLayout(h);
+        big.setGravity(Gravity.CENTER_VERTICAL);
+        sideIcon = new Icon(h, "sun", true);
+        big.addView(sideIcon, new LayoutParams(px(26), px(26)));
+        sideBig = new TextView(h);
+        sideBig.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        sideBig.setTypeface(Ui.face(400));
+        sideBig.setIncludeFontPadding(false);
+        sideBig.setPadding(px(8), 0, 0, 0);
+        big.addView(sideBig);
+        side.addView(big);
+        sideSub = new TextView(h);
+        sideSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        sideSub.setSingleLine();
+        sideSub.setEllipsize(TextUtils.TruncateAt.END);
+        sideSub.setPadding(0, px(4), 0, 0);
+        side.addView(sideSub, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)); // a vertical row's default (match) held it to the temperature's width
+        dateRow.addView(side);
+        // The town sits on the date's last line ("25 décembre"): the side's foot is lifted by the gap between the date's
+        // last baseline and its bottom, less the town's own; measured once laid out, as the date changes size.
+        date.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (date.getLayout() == null || sideSub.getHeight() == 0) return;
+            int last = date.getTotalPaddingTop() + date.getLayout().getLineBaseline(date.getLineCount() - 1);
+            int lift = Math.max(0, (date.getHeight() - last) - (sideSub.getHeight() - sideSub.getBaseline()));
+            if (lift != side.getPaddingBottom()) side.post(() -> side.setPadding(0, 0, px(4), lift));
+        });
+        addView(dateRow, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)); // wrapped, the date took all and the side what was left
+
+        LinearLayout sky = new LinearLayout(h);
+        sky.setGravity(Gravity.CENTER_VERTICAL);
+        sky.setPadding(px(6), 0, 0, 0);
+        this.sky = new Icon(h, "sun", true);
+        sky.addView(this.sky, new LayoutParams(px(20), px(20)));
+        weather = new TextView(h);
+        weather.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        weather.setPadding(px(8), 0, 0, 0);
+        sky.addView(weather);
+        sky.setOnClickListener(v -> {
+            if (!Weather.online(home)) { home.toast(L.t("Pas d'accès à Internet, à autoriser dans Autorisations › Réseau")); home.start(Weather.networkSettings(home), v); }
+            else if (!Weather.allowed(home)) home.askPermissions();
+            else if (Double.isNaN(Weather.temp)) { Setup.tab = "Accueil"; home.openSetup(true); }
+        });
+        side.setOnClickListener(v -> sky.performClick()); // the same as the weather line: what is missing, or nothing
+        android.content.SharedPreferences prefs = h.getSharedPreferences("tessel", 0);
+        this.prefs = prefs;
+        skyRow = sky;
+        addView(sky);
+
+        LayoutParams dots = new LayoutParams(LayoutParams.MATCH_PARENT, px(12));
+        dots.topMargin = px(22);
+        dots.bottomMargin = px(22);
+        dayDots = new DayDots(h);
+        addView(dayDots, dots);
+        dotsGap = new View(h);
+        addView(dotsGap, new LayoutParams(1, px(22)));
+
+        cards = new LinearLayout(h);
+        cards.setOrientation(VERTICAL);
+        addView(cards);
+
+        start = new LinearLayout(h); // "pour commencer": filled in refresh(), gone once Tessel has what it needs
+        start.setOrientation(VERTICAL);
+        LayoutParams sl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        sl.topMargin = px(14);
+        addView(start, sl);
+
+        quickBox = new LinearLayout(h); // filled in refresh(), once the apps a slot may name are known
+        quickBox.setOrientation(VERTICAL);
+        addView(quickBox);
+        // The first days: the gestures nothing on screen shows, each gone once it has been made.
+        gestures = new TextView(h);
+        gestures.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        gestures.setGravity(Gravity.CENTER);
+        gestures.setPadding(px(24), px(18), px(24), 0);
+        addView(gestures);
+        parts();
+    }
+
+    private final View skyRow, dayDots, dotsGap;
+    private final TextView gestures;
+    private final LinearLayout start;
+
+    /**
+     * The first days: what Tessel needs, one tap each, every line gone once done. The card leaves when the first three
+     * are done (the fourth is a plus), or when closed; Réglages › Autorisations keeps them all.
+     */
+    private void startCard() {
+        start.removeAllViews();
+        boolean[] s = Welcome.state(home);
+        boolean isHome = s[0], notes = s[1], day = s[2], extra = s[3];
+        if (prefs.getBoolean("start_closed", false) || isHome && notes && day) { start.setVisibility(GONE); return; }
+        start.setVisibility(VISIBLE);
+        start.setBackground(panel(18));
+        start.setPadding(px(16), px(12), px(8), px(8));
+        LinearLayout head = new LinearLayout(home);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = line(L.t("pour commencer"), Tile.ink, 16, 600);
+        head.addView(title);
+        int done = (isHome ? 1 : 0) + (notes ? 1 : 0) + (day ? 1 : 0) + (extra ? 1 : 0);
+        TextView count = line(done + L.t(" sur 4"), Tile.dim, 13, 500);
+        count.setPadding(px(8), 0, 0, 0);
+        head.addView(count, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        Icon close = new Icon(home, "close", false);
+        close.tint = Tile.dim;
+        close.setPadding(px(12), px(12), px(12), px(12));
+        close.setContentDescription(L.t("Fermer, tout reste dans Réglages › Autorisations"));
+        close.setOnClickListener(v -> { prefs.edit().putBoolean("start_closed", true).apply(); startCard(); });
+        head.addView(close, new LayoutParams(px(44), px(44)));
+        start.addView(head);
+        if (!isHome) startRow("home", L.t("Tessel comme accueil"), L.t("le geste accueil ouvre Tessel"), v -> home.askHome());
+        if (!notes) startRow("bell", L.t("Notifications"), L.t("pour remplir le hub et la carte d'activités"), v -> home.openNotificationAccess());
+        if (!day) startRow("calendar", L.t("Ta journée"), L.t("agenda, appels, contacts et météo, en une fois"), v -> home.askPermissions());
+        if (!extra) startRow("spark", IslandService.alive ? L.t("Panneau d'outils, avec Shizuku") : L.t("Île et panneau d'outils"),
+                IslandService.alive ? L.t("facultatif, à relancer après chaque redémarrage") : L.t("facultatif, avec le service d'accessibilité"),
+                v -> { if (IslandService.alive) home.askShizuku(); else home.start(new android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS), null); });
+    }
+
+    private void startRow(String icon, String label, String sub, OnClickListener open) {
+        LinearLayout r = new LinearLayout(home);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setMinimumHeight(px(56));
+        Icon i = new Icon(home, icon, true);
+        i.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        r.addView(i, new LayoutParams(px(22), px(22)));
+        LinearLayout words = new LinearLayout(home);
+        words.setOrientation(VERTICAL);
+        words.setPadding(px(14), 0, px(8), 0);
+        words.addView(line(label, Tile.ink, 15, 500));
+        TextView s = line(sub, Tile.dim, 13, 400);
+        words.addView(s);
+        r.addView(words, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        Icon go = new Icon(home, "next", false);
+        go.tint = Tile.dim;
+        go.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        r.addView(go, new LayoutParams(px(18), px(18)));
+        LayoutParams gl = (LayoutParams) go.getLayoutParams();
+        gl.rightMargin = px(8);
+        r.setContentDescription(label + ", " + sub);
+        r.setOnClickListener(open);
+        Ui.pressFade(r);
+        start.addView(r);
+    }
+
+    /** A gesture made once: its hint leaves the home. hub, drawer or panel. */
+    static void learned(android.content.Context c, String gesture) {
+        android.content.SharedPreferences p = c.getSharedPreferences("tessel", 0);
+        if (!p.getBoolean("knows_" + gesture, false)) p.edit().putBoolean("knows_" + gesture, true).apply();
+    }
+
+    /** The hints still to show; an install from before them (settings already there) knows the gestures. */
+    private String gestureHint() {
+        if (!prefs.contains("knows_seeded")) {
+            boolean old = prefs.getAll().size() > 3;
+            prefs.edit().putBoolean("knows_seeded", true).putBoolean("knows_hub", old).putBoolean("knows_drawer", old)
+                    .putBoolean("knows_panel", old).apply();
+            if (old) return null;
+        }
+        java.util.List<String> left = new java.util.ArrayList<>();
+        if (!prefs.getBoolean("knows_hub", false)) left.add(L.t("vers la droite pour le hub"));
+        if (!prefs.getBoolean("knows_drawer", false)) left.add(L.t("vers la gauche pour tes applis"));
+        if (!prefs.getBoolean("knows_panel", false)) left.add(L.t("depuis le haut pour les outils"));
+        return left.isEmpty() ? null : "glisse " + String.join(", ", left);
+    }
+
+    /** Weather, day dots and buttons follow Réglages live: shown or gone, never rebuilt. */
+    private void parts() {
+        String beside = prefs.getString("date_side", "none");
+        skyRow.setVisibility(Setup.on(prefs, "show_weather") && !"weather".equals(beside) ? VISIBLE : GONE);
+        side.setVisibility("none".equals(beside) ? GONE : VISIBLE);
+        boolean dots = Setup.on(prefs, "show_dots");
+        dayDots.setVisibility(dots ? VISIBLE : GONE);
+        dotsGap.setVisibility(dots ? GONE : VISIBLE);
+        quickBox.setVisibility(Setup.on(prefs, "show_quick") ? VISIBLE : GONE);
+    }
+
+    private int px(float v) { return Math.round(v * dp); }
+
+    private final android.content.SharedPreferences prefs;
+    private final LinearLayout quickBox;
+
+    /** The buttons' names, to give them all the size the longest one needed. */
+    private final java.util.List<TextView> names = new java.util.ArrayList<>();
+
+    private void quickRows() {
+        quickBox.removeAllViews();
+        names.clear();
+        // Hidden buttons leave no hole: the others close up, four to a row, and a short last row shares its width.
+        java.util.List<Integer> shown = new java.util.ArrayList<>();
+        for (int i = 0; i < QUICK.length; i++) if (!Setup.hidden(prefs, i)) shown.add(i);
+        for (int r = 0; r * 4 < shown.size(); r++) {
+            LinearLayout row = new LinearLayout(home);
+            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+            rl.topMargin = px(r == 0 ? 14 : 10);
+            for (int k = 0; k < 4 && r * 4 + k < shown.size(); k++) row.addView(quick(slot(shown.get(r * 4 + k))), cell(k));
+            quickBox.addView(row, rl);
+        }
+        // Each name shrank on its own to fit; then all take the smallest, so the grid reads as one.
+        quickBox.post(() -> {
+            float least = Float.MAX_VALUE;
+            for (TextView t : names) least = Math.min(least, t.getTextSize());
+            if (least == Float.MAX_VALUE) return;
+            for (TextView t : names) {
+                t.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+                t.setTextSize(TypedValue.COMPLEX_UNIT_PX, least);
+            }
+        });
+    }
+
+    private String[] slot(int i) { return slot(home, prefs, i); }
+
+    /** A slot as {what, icon, label}: one of Tessel's actions, or an app with its line icon; the icon and name chosen in Réglages win. */
+    static String[] slot(Home home, android.content.SharedPreferences prefs, int i) {
+        String s = Setup.slot(prefs, i);
+        String[] q;
+        if (!s.startsWith("app:")) q = new String[]{s, s, Setup.actionLabel(s)};
+        else {
+            Home.App a = home.appFor(s);
+            q = a == null ? new String[]{s, "folder", L.t("absente")} : new String[]{s, a.line() != null ? a.line() : "folder", a.label};
+        }
+        String icon = prefs.getString("quick_icon_" + i, null);
+        if (icon != null && Icons.has(icon)) q[1] = icon;
+        String label = prefs.getString("quick_label_" + i, null);
+        if (label != null && !label.isEmpty()) q[2] = label;
+        return q;
+    }
+
+    private LayoutParams cell(int k) {
+        LayoutParams lp = new LayoutParams(0, px(Setup.on(prefs, "quick_names") ? 96 : 64), 1); // icons alone: a third lower
+        if (k > 0) lp.leftMargin = px(10);
+        return lp;
+    }
+
+    private android.graphics.drawable.Drawable panel(float radius) {
+        return Tile.surface(px(radius));
+    }
+
+    private View quick(String[] q) {
+        LinearLayout b = new LinearLayout(home);
+        b.setOrientation(VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        b.setBackground(panel(18));
+        b.addView(new Icon(home, q[1], false), new LayoutParams(px(26), px(26)));
+        String pkg = home.packageFor(q[0]);
+        int n = pkg == null ? 0 : Badges.count(pkg);
+        b.setContentDescription(n > 0 ? q[2] + ", " + n + L.t(n > 1 ? " notifications" : " notification") : q[2]); // the name stays for TalkBack
+        b.setOnClickListener(v -> actions.act(q[0], v));
+        if (!Setup.on(prefs, "quick_names")) return badged(b, n);
+        TextView t = new TextView(home);
+        t.setText(q[2]);
+        t.setMaxLines(1); // shrinks to fit at large font sizes instead of "Événe…"
+        t.setGravity(Gravity.CENTER);
+        t.setTextColor(Tile.ink);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        t.setAutoSizeTextTypeUniformWithConfiguration(6, 13, 1, TypedValue.COMPLEX_UNIT_SP);
+        names.add(t);
+        t.setTypeface(Ui.face(500));
+        t.setPadding(px(4), px(10), px(4), 0);
+        b.addView(t, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        return badged(b, n);
+    }
+
+    /** The drawer's badge in the button's corner, when its app has notifications. */
+    private View badged(LinearLayout b, int n) {
+        if (n <= 0) return b;
+        // The drawer's badge, in the button's corner: a dot or the count, as chosen in Réglages → Style.
+        android.widget.FrameLayout f = new android.widget.FrameLayout(home);
+        f.addView(b, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        boolean dot = "dot".equals(prefs.getString("badge_style", "count"));
+        TextView pip = new TextView(home);
+        pip.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Tile.ACCENT);
+        g.setCornerRadius(px(10));
+        pip.setBackground(g);
+        android.widget.FrameLayout.LayoutParams pl;
+        if (dot) pl = new android.widget.FrameLayout.LayoutParams(px(10), px(10), Gravity.TOP | Gravity.END);
+        else {
+            pip.setText(n > 99 ? "99+" : String.valueOf(n));
+            pip.setTextColor(Tile.onAccent);
+            pip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            pip.setTypeface(Ui.face(600));
+            pip.setGravity(Gravity.CENTER);
+            pip.setMinWidth(px(20));
+            pip.setPadding(px(6), 0, px(6), 0);
+            pl = new android.widget.FrameLayout.LayoutParams(-2, px(20), Gravity.TOP | Gravity.END);
+        }
+        pl.topMargin = px(dot ? 10 : 8);
+        pl.rightMargin = px(dot ? 10 : 8);
+        f.addView(pip, pl);
+        return f;
+    }
+
+    /**
+     * When the whole home would not fit on the screen: the one-line cards become chips side by side (icon and a short
+     * word), the agenda lists fewer events and the last message stays folded. Decided at each refresh.
+     */
+    private boolean compact;
+
+    /** The date on one line, the greeting hidden: the activity card opened needs the room. */
+    private boolean tight;
+
+    /** Where its last row ends: below it, the room left for the activity card. */
+    int contentBottom() { return getChildCount() == 0 ? 0 : getChildAt(getChildCount() - 1).getBottom(); }
+    private LinearLayout chips;
+
+    /** One line of what comes next: a red icon, the text, and a count in a red pill; compact, a chip with brief. */
+    private void card(String icon, String text, int count, String brief, OnClickListener open) { card(icon, text, count, brief, text, open); }
+
+    /** sub: the chip's second line, under brief (the card's text when it says it best). */
+    private void card(String icon, String text, int count, String brief, String sub, OnClickListener open) {
+        if (compact) { chip(icon, brief, sub, text, open); return; }
+        LinearLayout c = new LinearLayout(home);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.setPadding(px(16), 0, px(14), 0);
+        c.setBackground(panel(18));
+        c.addView(new Icon(home, icon, true), new LayoutParams(px(20), px(20)));
+        TextView t = new TextView(home);
+        t.setText(text);
+        t.setTextColor(Tile.ink);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        t.setTypeface(Ui.face(500));
+        t.setSingleLine();
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        t.setPadding(px(14), 0, px(10), 0);
+        c.addView(t, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        if (count > 0) {
+            TextView n = new TextView(home);
+            n.setText(String.valueOf(count));
+            n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            n.setTextColor(Tile.onAccent);
+            n.setGravity(Gravity.CENTER);
+            n.setMinWidth(px(30));
+            n.setPadding(px(9), px(3), px(9), px(3));
+            GradientDrawable pill = new GradientDrawable();
+            pill.setColor(Tile.ACCENT);
+            pill.setCornerRadius(px(12));
+            n.setBackground(pill);
+            c.addView(n);
+        }
+        c.setOnClickListener(open);
+        LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, px(58));
+        lp.bottomMargin = px(10);
+        cards.addView(c, lp);
+    }
+
+    /** A card folded to a chip: in one row shared by all, each the same width; TalkBack reads the whole card. */
+    private void chip(String icon, String brief, String sub, String said, OnClickListener open) {
+        if (chips == null) {
+            chips = new LinearLayout(home);
+            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, px(64));
+            rl.bottomMargin = px(10);
+            cards.addView(chips, rl);
+        }
+        LinearLayout c = new LinearLayout(home);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.setPadding(px(12), 0, px(10), 0);
+        c.setBackground(panel(18));
+        c.addView(new Icon(home, icon, true), new LayoutParams(px(18), px(18)));
+        // What it is in a word (a time, a count), then what about it, smaller.
+        LinearLayout words = new LinearLayout(home);
+        words.setOrientation(VERTICAL);
+        words.setPadding(px(10), 0, 0, 0);
+        TextView t = line(brief, Tile.ink, 15, 500);
+        t.setSingleLine();
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(t);
+        if (!TextUtils.isEmpty(sub) && !sub.equals(brief)) {
+            TextView u = line(sub, Tile.dim, 12, 400);
+            u.setSingleLine();
+            u.setEllipsize(TextUtils.TruncateAt.END);
+            words.addView(u);
+        }
+        c.addView(words, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+        c.setContentDescription(said);
+        c.setOnClickListener(open);
+        LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
+        if (chips.getChildCount() > 0) lp.leftMargin = px(8);
+        chips.addView(c, lp);
+    }
+
+    void refresh() {
+        Date now = new Date();
+        String day = new SimpleDateFormat("EEEE,", L.locale()).format(now);
+        String month = new SimpleDateFormat("d MMMM", L.locale()).format(now);
+        date.setText(day + "\n" + month);
+        date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        boolean wasTight = tight;
+        tight = false;
+        String who = prefs.getString("greet_name", "");
+        int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        // What waits in the hub takes the greeting's line (no room taken from the rest), the greeting back once all is read.
+        int waiting = Hub.waiting(home);
+        boolean says = waiting > 0 || !who.isEmpty();
+        greet.setVisibility(says ? VISIBLE : GONE);
+        greet.setText(waiting > 0 ? waiting + L.t(waiting == 1 ? " notification en attente" : " notifications en attente")
+                : L.t(hour >= 5 && hour < 18 ? "Bonjour, " : "Bonsoir, ") + who);
+        greet.setTextColor(waiting > 0 ? Tile.accentInk : Tile.dim);
+        greet.setOnClickListener(waiting > 0 ? v -> home.openHub() : null);
+        greet.setClickable(waiting > 0);
+        greet.setContentDescription(waiting > 0 ? greet.getText() + L.t(", ouvrir le hub") : null);
+        date.setPadding(px(6), px(says ? 4 : 18), 0, px(10));
+        date.setTextColor(Tile.ink);
+        weather.setTextColor(Tile.dim);
+        if (!Weather.online(home)) {
+            sky.name = "sun";
+            weather.setText(L.t("météo, réseau refusé"));
+        } else if (!Weather.allowed(home)) {
+            sky.name = "sun";
+            weather.setText(L.t("météo, position à autoriser"));
+        } else if (Double.isNaN(Weather.temp)) {
+            weather.setText(Weather.noFix && Weather.city(home) == null ? L.t("météo, choisir une ville") : L.t("météo…"));
+        } else {
+            sky.name = Weather.icon();
+            String where = Weather.city(home);
+            if (where == null) where = Weather.place; // following the phone: the town it is in
+            weather.setText((where != null ? where.split(",")[0] + " · " : "") + Weather.condition() + ", " + Math.round(Weather.temp) + "°");
+        }
+        sky.invalidate();
+        sideBig.setTextColor(Tile.ink);
+        sideSub.setTextColor(Tile.dim);
+        if ("battery".equals(prefs.getString("date_side", "none"))) {
+            android.content.Intent b = home.registerReceiver(null, new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            int level = b == null ? -1 : b.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) * 100 / Math.max(1, b.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100));
+            boolean charging = b != null && b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
+            sideIcon.setVisibility(GONE);
+            sideBig.setText(level < 0 ? "–" : level + " %");
+            sideSub.setText(charging ? L.t("en charge") : "batterie");
+        } else {
+            sideIcon.setVisibility(VISIBLE);
+            sideIcon.name = sky.name;
+            sideIcon.invalidate();
+            boolean known = !Double.isNaN(Weather.temp) && Weather.online(home) && Weather.allowed(home);
+            sideBig.setText(known ? Math.round(Weather.temp) + "°" : "–");
+            String where = Weather.city(home);
+            if (where == null) where = Weather.place;
+            sideSub.setText(known ? (where != null ? where.split(",")[0] : Weather.condition()) : weather.getText());
+        }
+        side.setContentDescription(sideBig.getText() + ", " + sideSub.getText());
+        Weather.refresh(home, this::refresh);
+
+        parts();
+        startCard();
+        quickRows();
+        String hint = gestureHint();
+        gestures.setVisibility(hint == null ? GONE : VISIBLE);
+        gestures.setText(hint);
+        gestures.setTextColor(Tile.dim);
+        fill(false);
+        if (cards.getChildCount() > 1) fill(true); // several cards: small chips on one line, the activity card keeps its size
+        View screen = (View) getParent();
+        if (screen != null && screen.getHeight() > 0 && getWidth() > 0) {
+            measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            if (getMeasuredHeight() > screen.getHeight()) { // would scroll: fold the cards
+                fill(true);
+                measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                if (getMeasuredHeight() > screen.getHeight()) { // still (the activity card opened): the date on one line, no greeting
+                    tight = true;
+                    greet.setVisibility(GONE);
+                    date.setText(day.replace(",", "") + " " + month);
+                    date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+                    date.setPadding(px(6), px(8), 0, px(6));
+                }
+            }
+        } else post(() -> { if (getHeight() > 0) refresh(); }); // not laid out yet: decide once it is
+        for (int i = 0; i < getChildCount(); i++) getChildAt(i).invalidate();
+        if (tight != wasTight) { // the date changes size: it fades back in rather than jump
+            date.setAlpha(0f);
+            date.animate().alpha(1f).setStartDelay(Ui.T_OPEN / 3).setDuration(Ui.T_OPEN).start();
+        }
+    }
+
+    private void fill(boolean compact) {
+        this.compact = compact;
+        chips = null;
+        cards.removeAllViews();
+        if (Setup.on(prefs, "show_event")) event();
+        if (Setup.on(prefs, "show_alarm")) alarm();
+        if (Setup.on(prefs, "show_calls") && Home.missedCalls() > 0) {
+            int m = Home.missedCalls();
+            card("phone", m == 1 ? L.t("appel manqué") : L.t("appels manqués"), m, String.valueOf(m), v -> home.openHub());
+        }
+        if (Setup.on(prefs, "show_tasks")) card("list", Home.tasks.isEmpty() ? L.t("aucune tâche") : Notebook.Entry.of(Home.tasks.get(0)).title, Home.tasks.size(),
+                Home.tasks.isEmpty() ? "aucune" : String.valueOf(Home.tasks.size()), v -> home.showTasks());
+        if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("aucune note") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
+                Home.notes.isEmpty() ? "aucune" : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
+        boolean evening = Setup.on(prefs, "show_recap") && Plus.has(prefs) && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
+        String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, this::refresh) : null; // read in the background, then here
+        if (evening) recap(spent);
+        else if (spent != null) card("clock", spent[0], 0, spent[1], spent[2], v -> { Setup.tab = L.t("Temps"); home.openSetup(true); });
+    }
+
+    /** From 20 h, in place of the screen time: what the day counted, the tasks ticked and the notes written with Tessel. */
+    private void recap(String[] spent) {
+        long midnight = Notebook.day(System.currentTimeMillis());
+        int done = 0, notes = 0;
+        for (org.json.JSONObject o : Journal.list(home)) {
+            if (o.optLong("at") < midnight) continue;
+            if (Journal.DONE.equals(o.optString("k"))) done++;
+            else if (Journal.NOTE.equals(o.optString("k"))) notes++;
+        }
+        java.util.List<String> said = new java.util.ArrayList<>();
+        // {the figure, what it counts}: read at a glance, the number first and large, as the clock above
+        java.util.List<String[]> figures = new java.util.ArrayList<>();
+        if (done > 0) { said.add(done + L.t(done == 1 ? " tâche faite" : " tâches faites")); figures.add(new String[]{String.valueOf(done), L.t(done == 1 ? "tâche faite" : "tâches faites")}); }
+        if (notes > 0) { said.add(notes + L.t(notes == 1 ? " note" : " notes")); figures.add(new String[]{String.valueOf(notes), L.t(notes == 1 ? "note écrite" : "notes écrites")}); }
+        if (spent != null) {
+            said.add(spent[1]);
+            String time = spent[1].replace(L.t(" d'écran"), "");
+            figures.add(new String[]{time, spent[2].equals(L.t("aujourd'hui")) ? L.t("d'écran") : L.t("d'écran, ") + spent[2]});
+        }
+        if (said.isEmpty()) return; // nothing counted: no card
+        String line = TextUtils.join(" · ", said);
+        OnClickListener open = v -> { Setup.tab = L.t("Temps"); home.openSetup(true); };
+        // Folded (the home is full), the figures stay, smaller and without the title: a row of their own.
+        LinearLayout c = new LinearLayout(home);
+        c.setOrientation(VERTICAL);
+        c.setPadding(px(18), px(compact ? 10 : 14), px(18), px(compact ? 10 : 16));
+        c.setBackground(panel(18));
+        c.setContentDescription(L.t("ta journée, ") + line);
+        LinearLayout head = new LinearLayout(home);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(new Icon(home, "moon", true), new LayoutParams(px(16), px(16)));
+        TextView title = line(L.t("ta journée"), Tile.dim, 13, 500);
+        title.setPadding(px(8), 0, 0, 0);
+        head.addView(title);
+        if (!compact) c.addView(head);
+        LinearLayout row = new LinearLayout(home);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        if (!compact) row.setPadding(0, px(10), 0, 0);
+        else row.addView(new Icon(home, "moon", true), new LayoutParams(px(18), px(18)));
+        for (int i = 0; i < figures.size(); i++) {
+            LinearLayout f = new LinearLayout(home);
+            f.setOrientation(VERTICAL);
+            TextView big = line(figures.get(i)[0], Tile.ink, compact ? 20 : 30, 600);
+            big.setFontFeatureSettings("tnum");
+            TextView what = line(figures.get(i)[1], Tile.dim, compact ? 12 : 13, 400);
+            what.setSingleLine(compact);
+            what.setMaxLines(compact ? 1 : 2);
+            f.addView(big);
+            f.addView(what);
+            LayoutParams fl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+            if (compact && i == 0) fl.leftMargin = px(14);
+            if (i > 0) { // a hairline between figures, as the columns of a ledger
+                View rule = new View(home);
+                rule.setBackgroundColor(Tile.line);
+                LayoutParams rl = new LayoutParams(Math.max(1, px(1)), LayoutParams.MATCH_PARENT);
+                rl.setMargins(0, px(6), px(14), px(6));
+                row.addView(rule, rl);
+            }
+            row.addView(f, fl);
+        }
+        c.addView(row);
+        c.setOnClickListener(open);
+        LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = px(10);
+        cards.addView(c, lp);
+    }
+
+    /** The next alarm set in any clock app, when there is one: its time and day; a tap opens it in that app. */
+    private void alarm() {
+        android.app.AlarmManager.AlarmClockInfo next = home.getSystemService(android.app.AlarmManager.class).getNextAlarmClock();
+        if (next == null) return;
+        long at = next.getTriggerTime();
+        String hm = new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at));
+        String day = android.text.format.DateUtils.isToday(at) ? "aujourd'hui"
+                : android.text.format.DateUtils.isToday(at - android.text.format.DateUtils.DAY_IN_MILLIS) ? "demain"
+                : new SimpleDateFormat("EEEE", L.locale()).format(new Date(at));
+        android.app.PendingIntent show = next.getShowIntent();
+        card("alarm", L.t("alarme · ") + day + " " + hm, 0, hm, L.t("alarme ") + day, v -> {
+            try {
+                if (show == null) throw new android.app.PendingIntent.CanceledException();
+                show.send(home, 0, null, null, null, null, android.app.ActivityOptions.makeBasic()
+                        .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle());
+            } catch (android.app.PendingIntent.CanceledException e) {
+                home.start(new android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), v);
+            }
+        });
+    }
+
+    /** Today's agenda, as a small widget: every event of the day with its time, those over faded; a tap opens Duo. */
+    private void event() {
+        if (!home.granted(Manifest.permission.READ_CALENDAR)) {
+            card("calendar", L.t("agenda à autoriser"), 0, "agenda", v -> home.askPermissions());
+            return;
+        }
+        if (compact) { // among others: a chip with the next event's time
+            long now = System.currentTimeMillis();
+            String brief = null, sub = null, said = null;
+            for (Object[] r : day) if ((boolean) r[3] || (long) r[2] > now) {
+                String name = TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0];
+                brief = (boolean) r[3] ? L.t("journée") : new SimpleDateFormat("HH:mm", L.locale()).format(new Date((long) r[1]));
+                said = "Agenda, " + brief + ", " + name;
+                sub = name;
+                break;
+            }
+            if (brief != null) chip("calendar", brief, sub, said, v -> home.openCalendar(v)); // nothing planned: no chip, the others take its room
+            return;
+        }
+        Calendar from = Calendar.getInstance();
+        from.set(Calendar.HOUR_OF_DAY, 0);
+        from.set(Calendar.MINUTE, 0);
+        from.set(Calendar.SECOND, 0);
+        Calendar to = (Calendar) from.clone();
+        to.add(Calendar.DAY_OF_MONTH, 1);
+        long now = System.currentTimeMillis();
+        LinearLayout w = new LinearLayout(home);
+        w.setOrientation(VERTICAL);
+        w.setPadding(px(16), px(14), px(16), px(12));
+        w.setBackground(panel(18));
+        LinearLayout head = new LinearLayout(home);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(new Icon(home, "calendar", true), new LayoutParams(px(20), px(20)));
+        TextView title = line(L.t("Aujourd'hui"), Tile.ink, 16, 500);
+        title.setPadding(px(14), 0, 0, 0);
+        head.addView(title);
+        w.addView(head);
+        int shown = 0, more = 0;
+        SimpleDateFormat hm = new SimpleDateFormat("HH:mm", L.locale());
+        loadDay(from.getTimeInMillis(), to.getTimeInMillis());
+        {
+            for (Object[] r : day) {
+                if (shown == (compact ? 2 : 5)) { more++; continue; }
+                boolean allDay = (boolean) r[3], over = !allDay && (long) r[2] <= now;
+                String name = TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0];
+                LinearLayout row = new LinearLayout(home);
+                row.setPadding(0, px(8), 0, 0);
+                TextView at = line(allDay ? L.t("journée") : hm.format(new Date((long) r[1])), over ? Tile.dim : Tile.accentInk, 14, 500);
+                at.setMinWidth(px(64));
+                row.addView(at);
+                TextView t = line(name, over ? Tile.dim : Tile.ink, 15, 400);
+                row.addView(t, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+                w.addView(row);
+                shown++;
+            }
+        }
+        if (shown == 0) w.addView(pad(line(L.t("rien de prévu"), Tile.dim, 15, 400)));
+        if (more > 0) w.addView(pad(line("+ " + more + L.t(more > 1 ? " autres" : " autre"), Tile.dim, 13, 400)));
+        w.setOnClickListener(v -> home.openCalendar(v));
+        LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = px(10);
+        cards.addView(w, lp);
+    }
+
+    private View rule() {
+        View v = new View(home);
+        v.setBackgroundColor(Tile.line);
+        v.setLayoutParams(new LayoutParams(LayoutParams.MATCH_PARENT, Math.max(1, px(1))));
+        return v;
+    }
+
+    /** Today's events as {title, begin, end, allDay}, all-day first; read off the main thread, redrawn when they change. */
+    private static java.util.List<Object[]> day = new java.util.ArrayList<>();
+    private static String daySig = "";
+
+    private void loadDay(long from, long to) {
+        Home.io.execute(() -> {
+            java.util.List<Object[]> rows = new java.util.ArrayList<>();
+            StringBuilder sig = new StringBuilder();
+            try (Cursor c = instances(home.getContentResolver(), new String[]{
+                    CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
+                    CalendarContract.Instances.ALL_DAY}, from, to)) {
+                while (c != null && c.moveToNext()) rows.add(new Object[]{c.getString(0), c.getLong(1), c.getLong(2), c.getInt(3) == 1});
+            } catch (RuntimeException ignored) {
+            }
+            rows.sort((x, y) -> Boolean.compare((boolean) y[3], (boolean) x[3]) != 0 ? Boolean.compare((boolean) y[3], (boolean) x[3])
+                    : Long.compare((long) x[1], (long) y[1]));
+            for (Object[] r : rows) sig.append(r[0]).append(r[1]).append(r[2]).append(r[3]).append('|');
+            String s = sig.toString();
+            post(() -> {
+                if (s.equals(daySig)) return;
+                daySig = s;
+                day = rows;
+                refresh();
+            });
+        });
+    }
+
+    /** Instances between two times, without Duo's calendar named "partner": the user sees shared events and their own (home and hub). */
+    static Cursor instances(android.content.ContentResolver r, String[] columns, long from, long to) {
+        StringBuilder skip = new StringBuilder();
+        try (Cursor c = r.query(CalendarContract.Calendars.CONTENT_URI, new String[]{CalendarContract.Calendars._ID},
+                CalendarContract.Calendars.ACCOUNT_NAME + "='Duo' AND " + CalendarContract.Calendars.NAME + "='partner'", null, null)) {
+            while (c != null && c.moveToNext()) skip.append(skip.length() == 0 ? "" : ",").append(c.getLong(0));
+        }
+        android.net.Uri.Builder range = CalendarContract.Instances.CONTENT_URI.buildUpon();
+        android.content.ContentUris.appendId(range, from);
+        android.content.ContentUris.appendId(range, to);
+        return r.query(range.build(), columns, skip.length() == 0 ? null : CalendarContract.Instances.CALENDAR_ID + " NOT IN (" + skip + ")",
+                null, CalendarContract.Instances.BEGIN);
+    }
+
+    private TextView line(String s, int color, float sp, int weight) {
+        TextView t = new TextView(home);
+        t.setText(s);
+        t.setTextColor(color);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setLetterSpacing(Ui.tracking(sp)); // Geist set tighter as it grows
+        t.setTypeface(Ui.face(weight));
+        t.setSingleLine();
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        return t;
+    }
+
+    private View pad(TextView t) {
+        t.setPadding(0, px(8), 0, 0);
+        return t;
+    }
+
+    /** A line icon; accent ones are drawn in Tessel's colour. */
+    static final class Icon extends View {
+        String name;
+        private final boolean accent;
+        /** A colour of its own (0: ink or accent), e.g. on a lit button. */
+        int tint;
+        /** How much of it is drawn, left to right: below 1 while it writes itself. */
+        float reveal = 1f;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        Icon(Context c, String name, boolean accent) {
+            super(c);
+            this.name = name;
+            this.accent = accent;
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            p.setColor(tint != 0 ? tint : accent ? Tile.ACCENT : Tile.ink);
+            p.setStrokeWidth(1.6f * getResources().getDisplayMetrics().density);
+            if (reveal < 1f) c.clipRect(0, 0, getWidth() * reveal, getHeight());
+            Icons.draw(c, name, getWidth() / 2f, getHeight() / 2f, Math.min(getWidth() - getPaddingLeft() - getPaddingRight(), getHeight() - getPaddingTop() - getPaddingBottom()), p);
+        }
+    }
+
+    /** The first home after the first steps: its parts rise in one after another, as tiles do. Once. */
+    void enter() {
+        float d = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < getChildCount(); i++) {
+            View v = getChildAt(i);
+            if (v.getVisibility() != VISIBLE) continue;
+            v.setAlpha(0f);
+            v.setTranslationY(14 * d); // the settings' rise: same distance, curve and step
+            v.animate().alpha(1f).translationY(0).setStartDelay((long) Ui.T_STAGGER * i).setDuration(Ui.T_OPEN)
+                    .setInterpolator(Ui.SPRING).withLayer().start();
+        }
+    }
+
+    /** The day as 24 dots: hours gone in ink, this hour in the accent, the rest faint; 0, 6, 12 and 18 h marked. */
+    private static final class DayDots extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        private int said = -1; // the hour TalkBack last got: told again only when it changes
+        DayDots(Context c) { super(c); }
+
+        @Override protected void onDraw(Canvas c) {
+            int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+            float step = (getWidth() - getHeight()) / 23f, r = getHeight() * 0.27f, y = getHeight() / 2f;
+            for (int i = 0; i < 24; i++) {
+                p.setColor(i == hour ? Tile.ACCENT : Tile.ink);
+                p.setAlpha(i == hour ? 255 : i < hour ? 235 : 60);
+                // 6 h, noon and 18 h a touch larger: the row reads as a day, not a count
+                c.drawCircle(getHeight() / 2f + i * step, y, i == hour ? r * 1.15f : i % 6 == 0 ? r : r * 0.78f, p);
+            }
+            if (hour != said) { said = hour; setContentDescription(hour + L.t(" h, ") + (24 - hour) + L.t(" heures avant minuit")); }
+        }
+    }
+}
