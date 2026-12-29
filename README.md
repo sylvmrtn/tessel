@@ -10,7 +10,8 @@
 
 <p align="center">
   Android 14 and later &nbsp;·&nbsp; with or without Google &nbsp;·&nbsp; English and French<br>
-  free, with Tessel+ at the price you choose
+  free, with Tessel+ at the price you choose<br>
+  <a href="https://sylvmrtn.github.io/tessel/">sylvmrtn.github.io/tessel</a>, try the bar in your browser
 </p>
 
 <br>
