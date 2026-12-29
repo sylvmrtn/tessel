@@ -10,7 +10,7 @@ RELEASES=${TESSEL_RELEASES:-sylvmrtn/tessel}
 TAG=$(git describe --tags --exact-match 2>/dev/null) || { echo "Tag this commit first, e.g. git tag v0.2" >&2; exit 1; }
 if grep -rn PROBE src/; then echo "Remove the PROBE lines first." >&2; exit 1; fi
 
-./build.sh
+TESSEL_PUBLIC=1 ./build.sh
 SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/homebrew/share/android-commandlinetools}}
 BT=${BUILD_TOOLS:-$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)}
 if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then export JAVA_HOME=/opt/homebrew/opt/openjdk@17; fi

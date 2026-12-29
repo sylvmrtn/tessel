@@ -15,9 +15,13 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then export J
 VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
 rm -rf build && mkdir -p build/classes build/gen
 "$BT/aapt2" compile --dir res -o build/res.zip
+# GrapheneOS's mark (res-mark/) is theirs: kept out of the public source and releases (TESSEL_PUBLIC=1), and every
+# part that shows it hides itself without it.
+MARK=""
+if [ -z "${TESSEL_PUBLIC:-}" ] && [ -d res-mark ]; then "$BT/aapt2" compile --dir res-mark -o build/mark.zip; MARK=build/mark.zip; fi
 "$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml \
     --java build/gen --custom-package app.tessel --min-sdk-version 34 --target-sdk-version 35 \
-    --version-name "${VERSION:-0.1}" --version-code "$(git rev-list --count HEAD 2>/dev/null || echo 1)" build/res.zip # the build: one per commit
+    --version-name "${VERSION:-0.1}" --version-code "$(git rev-list --count HEAD 2>/dev/null || echo 1)" build/res.zip $MARK # the build: one per commit
 LIBS=$(ls libs/shizuku/*.jar | tr '\n' ':')
 javac --release 17 -classpath "$JAR:$LIBS" -d build/classes $(find src build/gen -name '*.java')
 # The parsers' checks (test/), on the computer: a failure stops the build before anything is signed.

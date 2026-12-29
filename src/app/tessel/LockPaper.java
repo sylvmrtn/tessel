@@ -151,7 +151,8 @@ public final class LockPaper extends WallpaperService {
                         c.clipRect(0, 0, w, top + square * 0.716f * s);
                     c.drawBitmap(b, null, new RectF(x * s, top + y * s, (x + b.getWidth()) * s, top + (y + b.getHeight()) * s), null);
                 } else {
-                    Drawable mark = getDrawable(R.drawable.grapheneos).mutate();
+                    Drawable mark = AppIcon.grapheneLogo(LockPaper.this);
+                    if (mark == null) return; // a build without the mark: the black stays black
                     mark.setTint(0xFFEEEEEE);
                     int size = Math.round(Math.min(w, ht) * 0.42f);
                     mark.setBounds((w - size) / 2, (ht - size) / 2, (w + size) / 2, (ht + size) / 2);

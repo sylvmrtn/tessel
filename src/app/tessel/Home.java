@@ -151,8 +151,8 @@ public class Home extends HomeDrawer {    private static int missed;
         super.onCreate(state);
         getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, backPreview);
         pm = getPackageManager();
-        // The lock wallpaper draws GrapheneOS's mark: out of Android's wallpaper picker on another system
-        if (!Health.graphene(this)) pm.setComponentEnabledSetting(new android.content.ComponentName(this, LockPaper.class),
+        // The lock wallpaper draws GrapheneOS's mark: out of Android's wallpaper picker on another system or without the mark
+        if (AppIcon.grapheneLogo(this) == null) pm.setComponentEnabledSetting(new android.content.ComponentName(this, LockPaper.class),
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
         Health.watchFrames(getWindow()); // Réglages › Performances: the home's smoothness, counted off the main thread
         dp = getResources().getDisplayMetrics().density;

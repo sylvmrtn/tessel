@@ -228,14 +228,16 @@ final class AppIcon extends AdaptiveIconDrawable {
         p.cubicTo(q[18], q[19], q[20], q[21], q[22], q[23]);
     }
 
-    /** GrapheneOS's logo (res/drawable/grapheneos.xml), to tint; null on another Android. */
+    /** GrapheneOS's logo (res-mark/drawable/grapheneos.xml, only in the author's builds), to tint; null on another
+     *  Android or when the build has no mark. */
     static android.graphics.drawable.Drawable grapheneLogo(android.content.Context c) {
         try { // GrapheneOS ships its app store as a system app: the sure sign it is GrapheneOS
             c.getPackageManager().getPackageInfo("app.grapheneos.apps", 0);
         } catch (android.content.pm.PackageManager.NameNotFoundException e) {
             return null;
         }
-        return c.getDrawable(R.drawable.grapheneos).mutate();
+        int id = c.getResources().getIdentifier("grapheneos", "drawable", c.getPackageName());
+        return id == 0 ? null : c.getDrawable(id).mutate();
     }
 
 }

@@ -226,7 +226,7 @@ final class Setup extends SetupButtons {
             postDelayed(this::saved, 600);
         }));
         boolean logo = prefs.getBoolean("lock_logo", false);
-        if (!Health.graphene(home)) return; // GrapheneOS's mark, on its phones only
+        if (AppIcon.grapheneLogo(home) == null) return; // GrapheneOS's mark: on its phones, in builds that have it
         paper.addView(row(L.t("Verrouillage animé"), L.t("le logo GrapheneOS apparaît à chaque réveil, choisis Écran de verrouillage"), L.t("Choisir"), v -> {
             Intent live = new Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
                     .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, new android.content.ComponentName(home, LockPaper.class));
@@ -380,7 +380,7 @@ final class Setup extends SetupButtons {
         thanks.addView(value(L.t("Police Geist"), L.t("par Vercel, sous licence SIL Open Font"), ""));
         thanks.addView(value(L.t("Shizuku"), L.t("par RikkaApps, l'accès ADB sans root"), ""));
         thanks.addView(value("llama.cpp", L.t("par les auteurs de ggml, l'IA sur le téléphone"), ""));
-        thanks.addView(value(L.t("GrapheneOS"), L.t("son logo, tel qu'il le publie"), ""));
+        if (AppIcon.grapheneLogo(home) != null) thanks.addView(value(L.t("GrapheneOS"), L.t("son logo, tel qu'il le publie"), ""));
     }
 
     private void homeTab() {

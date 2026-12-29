@@ -117,7 +117,7 @@ public abstract class HomeSettings extends HomeSearch {
                 android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(m.widthPixels, m.heightPixels, android.graphics.Bitmap.Config.ARGB_8888);
                 b.eraseColor(0xFF000000);
                 android.graphics.Canvas c = new android.graphics.Canvas(b);
-                android.graphics.drawable.Drawable mark = getDrawable(R.drawable.grapheneos).mutate();
+                android.graphics.drawable.Drawable mark = AppIcon.grapheneLogo(this);
                 mark.setTint(0xFFEEEEEE);
                 int size = Math.round(Math.min(m.widthPixels, m.heightPixels) * 0.42f), x = (m.widthPixels - size) / 2, y = (m.heightPixels - size) / 2;
                 mark.setBounds(x, y, x + size, y + size); // the same size as the animated one (LockPaper)

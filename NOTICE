@@ -12,7 +12,7 @@ Tessel includes or builds on the following, each under its own licence:
 - llama.cpp (jni/llama.cpp, built into libtessel_llm.so), by the ggml authors, under the MIT License.
   Licence: licenses/llama.cpp-MIT.txt. https://github.com/ggml-org/llama.cpp
 - Geist (res/font), by Vercel, under the SIL Open Font License 1.1 (licenses/geist-OFL.txt).
-- The GrapheneOS logo (res/drawable/grapheneos.xml) is GrapheneOS's mark, shown as GrapheneOS publishes it.
-  It is not covered by Tessel's licence.
+- The GrapheneOS name and logo are GrapheneOS's trademarks. The logo is not in this source or in the releases;
+  the parts that would show it hide themselves.
 
 The AI models are not part of Tessel: the phone downloads them from Hugging Face, under their own licences.
