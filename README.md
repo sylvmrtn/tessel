@@ -18,10 +18,9 @@ Most phones are designed to keep you on them. A badge here, a feed there, someth
 Tessel is a home screen built the other way round. You open the phone, see what the day holds, do the one thing
 you came for, and put it down again.
 
-It was designed for phones without Google, so it needs nothing from Google: no Play Services, no account, no
-analytics. That's also why it runs on any phone with Android 14 or later, whether Google is there or not. I made it
-on my own Pixel running GrapheneOS, where it has been the only launcher since, and GrapheneOS gets a few extras on
-top: user profiles, and the camera and microphone switches.
+It needs nothing from Google, no Play Services, no account, no analytics. So it runs on any phone with
+Android 14 or later, Google or not. I built it on my Pixel with GrapheneOS, and it's been the only launcher there
+since.
 
 <br>
 
@@ -35,18 +34,19 @@ top: user profiles, and the camera and microphone switches.
 ### home.
 
 The date, the weather, today's events and twelve quick actions you can rename, reorder or hide. A small card
-says how long you've spent on the phone today, compared with yesterday. In the evening, it becomes a recap of the day.
+says how long you've spent on the phone today, compared with yesterday. In the evening, with Tessel+, the card turns
+into a recap of your day.
 
 ### hub.
 
-Swipe right. Every notification, missed call and event of the day in one list, sorted into tabs: messages, calls,
-mail, apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or
-send it to later: in an hour, tonight, tomorrow morning.
+Swipe right. Every notification, missed call and event of the day in one list, sorted into tabs for messages, calls,
+mail and apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or,
+with Tessel+, push it to later, in an hour, tonight or tomorrow morning.
 
 ### bar.
 
-Everything starts at the bottom of the screen. The bar finds apps, contacts, notes and settings, and it takes
-commands. Anything that sets something shows a draft first, so you check it before pressing Enter.
+The bar sits at the bottom. It finds apps, contacts, notes and settings, and takes commands. Anything that sets
+a timer, an alarm or a task shows a draft first, so you check it before Enter.
 
 | Type | And you get |
 |---|---|
@@ -69,7 +69,8 @@ phone's memory.
 
 Swipe left for your apps from A to Z, with a letter index and badges. With the accessibility service, a pill
 around the camera shows music, calls and timers. With [Shizuku](https://shizuku.rikka.app/), the tools panel replaces
-Android's: network, brightness, volume, and on GrapheneOS, user profiles and the camera and microphone switches.
+Android's, with network, brightness and volume, and on GrapheneOS, user profiles and the camera and microphone
+switches.
 
 <br>
 
@@ -80,7 +81,7 @@ Android's: network, brightness, volume, and on GrapheneOS, user profiles and the
 ## What leaves the phone
 
 Your notifications, calendar and contacts are read on the phone and never sent anywhere. Tessel connects to
-the internet for three things only:
+the internet for three things only.
 
 - **the weather**, from Open-Meteo, with a position rounded to about 1 km (and BigDataCloud to name the town,
   when the weather follows the phone);
@@ -95,7 +96,7 @@ the internet for three things only:
 **By hand.** Download `tessel-vX.Y.apk` from [Releases](https://github.com/sylvmrtn/tessel-releases/releases) and
 open it.
 
-Then open Tessel and press the home button: Android asks which home app to use. A short tour shows the gestures
+Then open Tessel and press the home button, and Android asks which home app to use. A short tour shows the gestures
 and lets you turn on what you want.
 
 <details>
@@ -103,7 +104,7 @@ and lets you turn on what you want.
 <br>
 
 Every version is signed with the same key, and Android refuses an update signed with any other. Each release
-gives the signing certificate's SHA-256: compare it with what [AppVerifier](https://github.com/soupslurpr/AppVerifier)
+gives the signing certificate's SHA-256. Compare it with what [AppVerifier](https://github.com/soupslurpr/AppVerifier)
 shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 
 </details>
@@ -115,19 +116,20 @@ shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 - Android 14 or later, with or without Google services. Tested on GrapheneOS (Android 17); on other Android
   systems, the GrapheneOS-only parts hide themselves.
 - Portrait only.
-- Optional: the accessibility service, for the island; Shizuku, for the tools panel. Shizuku's server stops at
+- Optional, the accessibility service for the island, and Shizuku for the tools panel. Shizuku's server stops at
   every reboot and has to be started again.
 
 </details>
 
 ## Free, and Tessel+
 
-The launcher is free: the home, the hub, the drawer, the bar and its commands, the AI, the security status. No
-time limit.
+The launcher is free, with the home, the hub, the drawer, the bar and its commands, the AI, and on GrapheneOS the
+security status. No time limit.
 
-Tessel+ adds the scheduled digest, the pauses before apps, the evening recap and the colours. Try it for 14 days,
+Tessel+ adds the scheduled digest, pushing notifications to later, limits and pauses before apps, the evening
+recap, accent colours and the light theme. Try it for 14 days,
 then it's 12 € once. No subscription, no account.
 
 <br>
 
-<p align="center"><sub>tessel<b>.</b> &nbsp;·&nbsp; a calm phone, one gesture away</sub></p>
+<p align="center"><sub>tessel<b>.</b> &nbsp;·&nbsp; made on a Pixel, for any Android</sub></p>
