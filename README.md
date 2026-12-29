@@ -36,8 +36,8 @@ into a recap of your day.
 
 ### hub.
 
-Swipe right. Every notification, missed call and event of the day in one list, sorted into tabs: messages, calls,
-mail, apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or,
+Swipe right. Every notification, missed call and event of the day in one list, sorted into tabs for messages, calls,
+mail and apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or,
 with Tessel+, push it to later, in an hour, tonight or tomorrow morning.
 
 ### bar.
@@ -113,7 +113,7 @@ shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 - Android 14 or later, with or without Google services. Tested on GrapheneOS (Android 17); on other Android
   systems, the GrapheneOS-only parts hide themselves.
 - Portrait only.
-- Optional: the accessibility service, for the island; Shizuku, for the tools panel. Shizuku's server stops at
+- Optional, the accessibility service for the island, and Shizuku for the tools panel. Shizuku's server stops at
   every reboot and has to be started again.
 
 </details>
