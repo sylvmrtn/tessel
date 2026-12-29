@@ -106,14 +106,14 @@ final class Weather {
     }
 
     static String condition() {
-        if (code == 0) return "ensoleillé";
-        if (code <= 2) return "éclaircies";
-        if (code == 3) return "nuageux";
-        if (code == 45 || code == 48) return "brouillard";
-        if (code >= 95) return "orageux";
-        if (code >= 71 && code <= 77 || code == 85 || code == 86) return "neige";
-        if (code >= 51 && code <= 57) return "bruine";
-        return "pluie";
+        if (code == 0) return L.t("ensoleillé");
+        if (code <= 2) return L.t("éclaircies");
+        if (code == 3) return L.t("nuageux");
+        if (code == 45 || code == 48) return L.t("brouillard");
+        if (code >= 95) return L.t("orageux");
+        if (code >= 71 && code <= 77 || code == 85 || code == 86) return L.t("neige");
+        if (code >= 51 && code <= 57) return L.t("bruine");
+        return L.t("pluie");
     }
 
     /** The line icon for the sky. */

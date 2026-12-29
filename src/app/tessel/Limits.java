@@ -438,6 +438,7 @@ final class Limits {
 
     private static String[] report;
     private static long reportAt;
+    private static String reportLang; // the card's words are read again when the language changes
 
     /**
      * The home card's line ("1 h 12 d'écran aujourd'hui, −20 % sur hier"), its chip ("1 h 12") and the chip's second line, or null; read again in the background past five minutes,
@@ -446,6 +447,8 @@ final class Limits {
     static String[] report(Context c, Runnable changed) {
         if (!Health.usageAllowed(c)) return null;
         long now = System.currentTimeMillis();
+        String lang = L.locale().getLanguage();
+        if (!lang.equals(reportLang)) { reportLang = lang; reportAt = 0; report = null; }
         if (now - reportAt > 5 * 60_000L) {
             reportAt = now;
             new Thread(() -> {

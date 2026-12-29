@@ -3519,3 +3519,27 @@ msgstr "This morning"
 
 msgid "Aujourd'hui à 8 h"
 msgstr "Today at 8 am"
+
+msgid "ensoleillé"
+msgstr "sunny"
+
+msgid "éclaircies"
+msgstr "sunny spells"
+
+msgid "nuageux"
+msgstr "cloudy"
+
+msgid "brouillard"
+msgstr "fog"
+
+msgid "orageux"
+msgstr "stormy"
+
+msgid "neige"
+msgstr "snow"
+
+msgid "bruine"
+msgstr "drizzle"
+
+msgid "pluie"
+msgstr "rain"

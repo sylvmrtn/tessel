@@ -82,7 +82,7 @@ final class Today extends LinearLayout {
         sideBig.setIncludeFontPadding(false);
         sideBig.setPadding(px(8), 0, 0, 0);
         big.addView(sideBig);
-        side.addView(big);
+        side.addView(big, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)); // matched, a short line under ("nuageux") cut the °
         sideSub = new TextView(h);
         sideSub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         sideSub.setSingleLine();
