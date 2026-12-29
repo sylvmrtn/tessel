@@ -74,6 +74,7 @@ abstract class SetupBase extends LinearLayout {
         l.topMargin = px(8);
         Scene sc = new Scene(home, kind);
         sc.shown = again;
+        sc.playFor = 8000;
         card.addView(sc, l);
     }
 

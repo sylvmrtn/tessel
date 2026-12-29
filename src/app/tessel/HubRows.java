@@ -553,6 +553,9 @@ abstract class HubRows extends HubCards {
     private static final java.util.Map<android.graphics.drawable.Icon, android.graphics.drawable.Drawable.ConstantState> PICS = new java.util.WeakHashMap<>();
 
     /** The app's icon in the home's shape, or null when there is no app or it is gone; size: where it is shown. */
+    /** An app installed, updated or removed: its icon is read again. */
+    static void forget() { ICONS.clear(); }
+
     static android.graphics.drawable.Drawable appIcon(Context c, String pkg, int size) {
         if (pkg == null) return null;
         String k = pkg + "|" + size;

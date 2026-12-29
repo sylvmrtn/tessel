@@ -508,6 +508,7 @@ public class Home extends HomeDrawer {    private static int missed;
 
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
+            HubRows.forget();
             if (i.getBooleanExtra(Intent.EXTRA_REPLACING, false) && Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction())) return;
             loadApps();
             filter();

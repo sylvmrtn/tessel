@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  Android 14 and later &nbsp;·&nbsp; with or without Google &nbsp;·&nbsp; English and French &nbsp;·&nbsp; free, with Tessel+ at the price you choose
+  Android 14 and later &nbsp;·&nbsp; with or without Google &nbsp;·&nbsp; English and French<br>
+  free, with Tessel+ at the price you choose
 </p>
 
 <br>
@@ -27,16 +28,15 @@ since.
 <p align="center">
   <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/home-still.png"><img src="assets/tour/home.png" width="24%" alt="The home screen, with a song playing, slides over to the hub and back."></picture>
   <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/hub-still.png"><img src="assets/tour/hub.png" width="24%" alt="In the hub, a message is swiped away, then brought back with Undo."></picture>
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/bar-still.png"><img src="assets/tour/bar.png" width="24%" alt="Typing +10 in the bar shows a ten-minute timer, ready to start."></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/music-still.png"><img src="assets/tour/music.png" width="24%" alt="A long press on the island opens the music player."></picture>
   <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/ai-still.png"><img src="assets/tour/ai.png" width="24%" alt="A question typed in the bar, answered by the AI on the phone."></picture>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/notes-still.png"><img src="assets/tour/notes.png" width="19%" alt="A note typed in the bar with a leading !, then the notes list."></picture>
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/tasks-still.png"><img src="assets/tour/tasks.png" width="19%" alt="A task with a 6pm reminder typed in the bar with a leading -, then the task list."></picture>
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/calc-still.png"><img src="assets/tour/calc.png" width="19%" alt="A sum typed in the bar, its result updating at each key."></picture>
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/timer-still.png"><img src="assets/tour/timer.png" width="19%" alt="Typing +10 starts a timer, which counts down in the island and in the hub."></picture>
-  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/music-still.png"><img src="assets/tour/music.png" width="19%" alt="A long press on the island opens the music player."></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/notes-still.png"><img src="assets/tour/notes.png" width="24%" alt="A note typed in the bar with a leading !, then the notes list."></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/tasks-still.png"><img src="assets/tour/tasks.png" width="24%" alt="A task with a 6pm reminder typed in the bar with a leading -, then the task list."></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/calc-still.png"><img src="assets/tour/calc.png" width="24%" alt="A sum typed in the bar, its result updating at each key."></picture>
+  <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/tour/timer-still.png"><img src="assets/tour/timer.png" width="24%" alt="Typing +10 starts a timer, which counts down in the island and in the hub."></picture>
 </p>
 
 ### home.

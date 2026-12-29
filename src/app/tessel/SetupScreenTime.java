@@ -69,8 +69,8 @@ abstract class SetupScreenTime extends SetupSecurity {
         picture(limits, Scene.LIMITS, 150);
         limits.addView(rules);
         apps.addView(value(L.t("Lecture"), null, "…"));
-        // A week of events: read off the main thread, filled in when there.
-        new Thread(() -> {
+        // A week of events: read off the main thread, filled in when there; queued, so quick changes don't stack reads.
+        Home.io.execute(() -> {
             java.util.Calendar day = java.util.Calendar.getInstance();
             day.set(java.util.Calendar.HOUR_OF_DAY, 0); day.set(java.util.Calendar.MINUTE, 0);
             day.set(java.util.Calendar.SECOND, 0); day.set(java.util.Calendar.MILLISECOND, 0);
@@ -133,7 +133,7 @@ abstract class SetupScreenTime extends SetupSecurity {
                 // The page already rose: the figures fill in where they are, and only the new app rows fade in.
                 if (android.animation.ValueAnimator.areAnimatorsEnabled()) { apps.setAlpha(0); apps.animate().alpha(1).setDuration(Ui.T_OPEN).start(); }
             });
-        }).start();
+        });
     }
 
     /** The daily limit for one app: none, or minutes from Limits.CHOICES. */

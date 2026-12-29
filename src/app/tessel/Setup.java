@@ -478,7 +478,9 @@ final class Setup extends SetupButtons {
      */
     private void plusTab() {
         boolean bought = Plus.bought(prefs);
-        box.addView(new Scene(home, Scene.PLUS), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(170)));
+        Scene thanks = new Scene(home, Scene.PLUS);
+        thanks.playFor = 8000;
+        box.addView(thanks, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(170)));
         TextView h = text(bought ? L.t("Merci de soutenir Tessel") : L.t("Soutenir Tessel"), 28, Tile.ink);
         h.setTypeface(Ui.face(700));
         h.setAccessibilityHeading(true);

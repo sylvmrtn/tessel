@@ -33,6 +33,8 @@ final class Scene extends View {
     private int phase = -1;
     /** Drawn again after a change on the same page: it loops on, without rising in once more. */
     boolean shown;
+    /** The settings' pictures: a few loops, then the still frame, so an open page stops drawing. 0, the welcome's: on and on. */
+    long playFor;
 
     Scene(Context c, String kind) {
         super(c);
@@ -54,6 +56,7 @@ final class Scene extends View {
             long now = android.os.SystemClock.uptimeMillis() - start;
             intro = shown ? 1 : Math.min(1, now / 900f);
             t = now;
+            if (playFor > 0 && now > playFor) { t = 1200; intro = 1; invalidate(); a.cancel(); return; } // the frame shown with animations off
             invalidate();
             if (intro >= 1 && still()) a.cancel(); // drawn once risen: nothing in it moves after
         });
