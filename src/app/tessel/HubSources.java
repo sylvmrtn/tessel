@@ -247,7 +247,7 @@ abstract class HubSources extends HubBase {
                 i.who = c.getString(0);
                 i.at = c.getLong(1);
                 i.preview = c.getInt(2) == 1 ? L.t("Toute la journée") : L.t("Aujourd'hui à ") + time(i.at);
-                i.source = "Agenda";
+                i.source = L.t("Agenda");
                 Uri event = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, c.getLong(3));
                 i.open = v -> { // in the chosen calendar: on this event where it can show one, else just opened
                     String app = home.calendarApp();
@@ -289,8 +289,8 @@ abstract class HubSources extends HubBase {
                 long secs = c.getLong(5);
                 String length = secs > 0 ? " · " + DateUtils.formatElapsedTime(secs) : "";
                 boolean missed = type == CallLog.Calls.MISSED_TYPE || type == CallLog.Calls.REJECTED_TYPE;
-                i.preview = missed ? L.t("Appel manqué") : type == CallLog.Calls.VOICEMAIL_TYPE ? "Messagerie vocale" + length
-                        : type == CallLog.Calls.OUTGOING_TYPE ? "Appel sortant" + length : "Appel entrant" + length;
+                i.preview = missed ? L.t("Appel manqué") : type == CallLog.Calls.VOICEMAIL_TYPE ? L.t("Messagerie vocale") + length
+                        : type == CallLog.Calls.OUTGOING_TYPE ? L.t("Appel sortant") + length : L.t("Appel entrant") + length;
                 i.badge = missed ? "phone-missed" : type == CallLog.Calls.VOICEMAIL_TYPE ? "voicemail"
                         : type == CallLog.Calls.OUTGOING_TYPE ? "phone-out" : "phone-in";
                 i.source = L.t("Téléphone");
@@ -400,12 +400,12 @@ abstract class HubSources extends HubBase {
         Item i = new Item();
         i.kind = APPS;
         i.badge = "alarm";
-        i.who = "Alarme";
+        i.who = L.t("Alarme");
         String hm = new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
         i.preview = DateUtils.isToday(at) ? L.t("Sonne à ") + hm // a capital, as the other rows' text
                 : DateUtils.isToday(at - DateUtils.DAY_IN_MILLIS) ? L.t("Sonne demain à ") + hm
                 : L.t("Sonne ") + new SimpleDateFormat("EEEE", L.locale()).format(new Date(at)) + L.t(" à ") + hm;
-        i.source = "Horloge";
+        i.source = L.t("Horloge");
         i.at = at; // the row's time is when it rings
         android.app.PendingIntent show = next.getShowIntent();
         if (show != null) i.open = v -> {
@@ -432,7 +432,7 @@ abstract class HubSources extends HubBase {
             i.kind = APPS;
             i.badge = "timer";
             CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-            i.who = TextUtils.isEmpty(title) ? "Minuteur" : title.toString();
+            i.who = TextUtils.isEmpty(title) ? L.t("Minuteur") : title.toString();
             i.preview = end > 0 ? L.t("Sonne à ") + android.text.format.DateFormat.format(Ui.hm(), end)
                     : L.t("En pause · ") + Island.clock(-end + 999) + L.t(" restantes");
             i.source = home.appLabel(sbn.getPackageName());

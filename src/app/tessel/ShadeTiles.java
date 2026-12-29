@@ -316,11 +316,11 @@ abstract class ShadeTiles extends ShadeProfiles {
             case "internet": return !wifiOn() ? L.t("Wi-Fi désactivé") : ssid != null ? ssid : L.t("Wi-Fi activé");
             case "bluetooth": return btOn() ? L.t("Activé") : L.t("Désactivé");
             case "torch": return torch ? L.t("Allumée") : L.t("Éteinte");
-            case "rotate": return rotation() ? "Automatique" : L.t("Bloquée");
+            case "rotate": return rotation() ? L.t("Automatique") : L.t("Bloquée");
             case "dark": return dark() ? L.t("Activé") : L.t("Désactivé");
             case "airplane": return airplane() ? L.t("Activé") : L.t("Désactivé");
-            case "cam_block": return camBlocked == null ? "Shizuku requis" : camBlocked ? L.t("Coupée pour toutes les applis") : L.t("Autorisée");
-            case "mic_block": return micBlocked == null ? "Shizuku requis" : micBlocked ? L.t("Coupé pour toutes les applis") : L.t("Autorisé");
+            case "cam_block": return camBlocked == null ? L.t("Shizuku requis") : camBlocked ? L.t("Coupée pour toutes les applis") : L.t("Autorisée");
+            case "mic_block": return micBlocked == null ? L.t("Shizuku requis") : micBlocked ? L.t("Coupé pour toutes les applis") : L.t("Autorisé");
             case "reboot": return rebootHours == null ? L.t("Sécurité de GrapheneOS") : rebootHours == 0 ? L.t("Désactivé") : L.t("après ") + rebootHours + L.t(" h verrouillé");
             default: return null;
         }

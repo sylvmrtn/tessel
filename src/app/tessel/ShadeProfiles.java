@@ -49,7 +49,7 @@ abstract class ShadeProfiles extends ShadeSystem {
         strip.addView(chips);
         b.addView(strip, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
         if (users == null || !Shell.ready()) {
-            View me = avatar("Moi", true, null);
+            View me = avatar(L.t("Moi"), true, null);
             if (me() == 0) logoFace(me, true);
             chips.addView(me);
             TextView why = text(L.t("Active Shizuku pour changer de profil"), 13, Tile.dim);
@@ -85,7 +85,7 @@ abstract class ShadeProfiles extends ShadeSystem {
         if (current) g.setStroke(px(2), Tile.ink); // the current one ringed in ink: red stays rare
         t.setBackground(g);
         f.addView(t, new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER));
-        f.setContentDescription(name.equals("+") ? L.t("Ajouter un profil") : name + (current ? ", profil actuel" : L.t(", passer à ce profil")));
+        f.setContentDescription(name.equals("+") ? L.t("Ajouter un profil") : name + (current ? L.t(", profil actuel") : L.t(", passer à ce profil")));
         if (go != null) f.setOnClickListener(go);
         f.setLayoutParams(new LinearLayout.LayoutParams(px(48), px(48)));
         return f;

@@ -67,7 +67,7 @@ final class Weather {
     /** Cities matching a name, from Open-Meteo's geocoding: {label, lat, lon}. Runs on the caller's thread. */
     static java.util.List<String[]> search(String name) throws Exception {
         String q = java.net.URLEncoder.encode(name, "UTF-8");
-        org.json.JSONObject json = new org.json.JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&name=" + q));
+        org.json.JSONObject json = new org.json.JSONObject(get("https://geocoding-api.open-meteo.com/v1/search?count=8&language=" + L.locale().getLanguage() + "&name=" + q));
         java.util.List<String[]> out = new java.util.ArrayList<>();
         org.json.JSONArray r = json.optJSONArray("results");
         for (int i = 0; r != null && i < r.length(); i++) {

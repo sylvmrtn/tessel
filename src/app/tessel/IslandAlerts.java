@@ -244,7 +244,7 @@ abstract class IslandAlerts extends IslandTimer {
         answerButton.setVisibility(ringing ? View.VISIBLE : View.GONE);
         declineButton.setVisibility(ringing && no != null ? View.VISIBLE : View.GONE);
         measureAlert();
-        String said2 = code != null ? "Code " + code + ", " + (title == null ? app : title) : "Appel entrant, " + alertTitle.getText();
+        String said2 = code != null ? "Code " + code + ", " + (title == null ? app : title) : L.t("Appel entrant, ") + alertTitle.getText();
         pill.setContentDescription(said2);
         pill.announceForAccessibility(said2);
         update(); // adds the window if needed

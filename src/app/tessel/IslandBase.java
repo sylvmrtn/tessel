@@ -51,7 +51,7 @@ abstract class IslandBase {
     /** How long ago a banner's notification came, as iOS says it: "maintenant", "il y a 4 min", else its time. */
     static String age(long posted) {
         long min = (System.currentTimeMillis() - posted) / 60_000;
-        return min < 1 ? "maintenant" : min < 60 ? "il y a " + min + " min" : clock24(posted);
+        return min < 1 ? L.t("maintenant") : min < 60 ? String.format(L.locale(), L.t("il y a %d min"), min) : clock24(posted);
     }
 
     private static String clock24(long t) {

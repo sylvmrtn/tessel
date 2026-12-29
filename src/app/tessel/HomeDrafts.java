@@ -95,8 +95,8 @@ public abstract class HomeDrafts extends HomeBase {
         time.addView(pen, new LinearLayout.LayoutParams(px(48), px(48)));
         card.addView(time);
         boolean today = android.text.format.DateUtils.isToday(nextAlarm(hh, mm));
-        String repeat = alarmDays == 0 ? L.t("une fois") : alarmDays == 1 ? "en semaine" : L.t("tous les jours");
-        String day = alarmDays == 0 ? (today ? "Aujourd'hui · " : "Demain · ") + repeat : Character.toUpperCase(repeat.charAt(0)) + repeat.substring(1);
+        String repeat = alarmDays == 0 ? L.t("une fois") : alarmDays == 1 ? L.t("en semaine") : L.t("tous les jours");
+        String day = alarmDays == 0 ? (today ? L.t("Aujourd'hui · ") : L.t("Demain · ")) + repeat : Character.toUpperCase(repeat.charAt(0)) + repeat.substring(1);
         card.addView(line("calendar", day, v -> { alarmDays = (alarmDays + 1) % 3; adapter.notifyDataSetChanged(); }));
         card.addView(line("pencil", a[2].isEmpty() ? L.t("Ajouter un nom") : a[2], v -> editBar(0)));
         card.addView(rule(px(4)));

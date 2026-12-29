@@ -153,7 +153,7 @@ final class Activities extends ActivitiesStack {    /** Hidden while the drawer,
         unread.sort((a, b) -> Long.compare(b.getPostTime(), a.getPostTime()));
         for (StatusBarNotification m : unread) if (msgs.size() < 3) msgs.put(m.getKey(), m);
         if (stopping && timer != null) {
-            Notification.Action reset = action(timer, "réinitialiser", "reset", "supprimer");
+            Notification.Action reset = action(timer, "réinitialiser", "reset", "supprimer"); // fr: matched
             if (reset != null) { stopping = false; send(reset.actionIntent); }
         } else if (timer == null) stopping = false;
         List<String> now = new ArrayList<>();

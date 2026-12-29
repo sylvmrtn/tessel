@@ -180,8 +180,8 @@ final class Health {
     }
 
     static String size(long b) {
-        if (b < 1024 * 1024) return Math.max(1, b / 1024) + " Ko";
-        return String.format(java.util.Locale.FRANCE, "%.1f Mo", b / 1048576f);
+        if (b < 1024 * 1024) return Math.max(1, b / 1024) + L.t(" Ko");
+        return String.format(L.locale(), "%.1f", b / 1048576f) + L.t(" Mo");
     }
 
     // ---------- Security, as GrapheneOS sets it ----------

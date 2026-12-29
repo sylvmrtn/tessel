@@ -84,7 +84,7 @@ final class Llm {
 
     static String size(int i) {
         int mb = Integer.parseInt(MODELS[i][3]);
-        return mb < 1000 ? mb + " Mo" : String.format(L.locale(), "%.1f Go", mb / 1000.0);
+        return mb < 1000 ? mb + L.t(" Mo") : String.format(L.locale(), "%.1f", mb / 1000.0) + L.t(" Go");
     }
 
     static boolean wifiOnly(Context c) { return prefs(c).getBoolean(WIFI, true); }

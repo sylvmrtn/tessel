@@ -431,7 +431,7 @@ final class Ask {
             int pc = total > 0 ? (int) (done * 100 / total) : 0;
             go.setText(L.t("Arrêter, ") + pc + " %");
             go.setContentDescription(L.t("Téléchargement, ") + pc + L.t(" %, toucher pour arrêter"));
-            why.setText(String.format(L.locale(), "%.1f ", done / 1e9) + L.t("sur ") + String.format(L.locale(), "%.1f Go", total / 1e9)
+            why.setText(String.format(L.locale(), "%.1f ", done / 1e9) + L.t("sur ") + String.format(L.locale(), "%.1f", total / 1e9) + L.t(" Go")
                     + L.t(", tu peux fermer cette fenêtre, il continue."));
             other.setVisibility(View.GONE);
         };

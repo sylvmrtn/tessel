@@ -178,7 +178,7 @@ abstract class SetupScreenTime extends SetupSecurity {
 
     private void newGroup() {
         Sheet.ask(home, L.t("Nouveau groupe"), L.t("Nom"), L.t("Réseaux"), 24, L.t("Créer"), name -> {
-            Limits.Group g = new Limits.Group(String.valueOf(System.currentTimeMillis()), name.isEmpty() ? "Groupe" : name, new java.util.HashSet<>(), 30);
+            Limits.Group g = new Limits.Group(String.valueOf(System.currentTimeMillis()), name.isEmpty() ? L.t("Groupe") : name, new java.util.HashSet<>(), 30);
             Limits.save(home, g);
             saved();
             groupApps(g);
@@ -267,7 +267,7 @@ abstract class SetupScreenTime extends SetupSecurity {
                 v -> loosen(!v, () -> put(Limits.DELAY, v))));
     }
 
-    private static String cap(int n, String unit) { return n <= 0 ? "Aucune" : n + unit; }
+    private static String cap(int n, String unit) { return n <= 0 ? L.t("Aucune") : n + unit; }
 
     private void put(String k, boolean v) { Limits.prefs(home).edit().putBoolean(k, v).apply(); saved(); }
 
@@ -410,13 +410,13 @@ abstract class SetupScreenTime extends SetupSecurity {
 
     void perfTab() {
         long f = Health.frames;
-        TextView[] figs = stats(new String[]{String.format(L.locale(), "%.1f", Health.cpuPercent()), "%", "processeur"},
+        TextView[] figs = stats(new String[]{String.format(L.locale(), "%.1f", Health.cpuPercent()), "%", L.t("processeur")},
                 new String[]{"…", "", L.t("mémoire")},
                 new String[]{f == 0 ? "–" : String.format(L.locale(), "%.0f", 100f - 100f * Health.janky / f), f == 0 ? "" : "%", L.t("images fluides")});
         float h = Health.aliveHours();
         section(L.t("Depuis le démarrage de Tessel, il y a ") + (h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : String.format(L.locale(), "%.1f h", h)));
         LinearLayout run = panel();
-        run.addView(value(L.t("Processeur"), String.format(L.locale(), "%.1f min de calcul", Health.cpuMinutes()),
+        run.addView(value(L.t("Processeur"), String.format(L.locale(), "%.1f", Health.cpuMinutes()) + L.t(" min de calcul"),
                 String.format(L.locale(), "%.1f %%", Health.cpuPercent())));
         TextView memV = new TextView(home);
         View memRow = value(L.t("Mémoire"), "…", "…", memV);
@@ -438,8 +438,8 @@ abstract class SetupScreenTime extends SetupSecurity {
             int[] mem = Health.memoryMb();
             long[] st = Health.storage(home);
             post(() -> {
-                fig(figs[1], String.valueOf(mem[0]), "Mo");
-                countUp(figs[1], String.valueOf(mem[0]), "Mo");
+                fig(figs[1], String.valueOf(mem[0]), L.t("Mo"));
+                countUp(figs[1], String.valueOf(mem[0]), L.t("Mo"));
                 memV.setText(mem[0] + L.t(" Mo"));
                 sub(memRow, mem[1] < 0 ? null : L.t("dont ") + mem[1] + L.t(" Mo pour l'affichage"));
                 if (st == null) { stRow.setVisibility(GONE); return; }

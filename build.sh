@@ -16,6 +16,7 @@ VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
 rm -rf build && mkdir -p build/classes build/gen
 # The translations, lang/*.po (French text -> its translation), as Java: Words.
 python3 tools/po2java.py . build/gen
+python3 tools/frcheck.py . # French text left out of L.t: stops here
 "$BT/aapt2" compile --dir res -o build/res.zip
 # GrapheneOS's mark (res-mark/) is theirs: kept out of the public source and releases (TESSEL_PUBLIC=1), and every
 # part that shows it hides itself without it.

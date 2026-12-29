@@ -47,7 +47,7 @@ abstract class ActivitiesApps extends ActivitiesClock {
         }
         into.addView(w, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         frame.setContentDescription(L.t("Navigation, ") + (title == null ? "" : title) + ", " + under);
-        Notification.Action stop = action(nav, "arrêt", "stop", "terminer", "quitter", "fin");
+        Notification.Action stop = action(nav, "arrêt", "stop", "terminer", "quitter", "fin"); // fr: matched
         if (stop != null) button("close", L.t("Arrêter la navigation"), 0, () -> send(stop.actionIntent));
     }
 

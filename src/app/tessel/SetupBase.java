@@ -308,7 +308,7 @@ abstract class SetupBase extends LinearLayout {
         mine.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         FrameWrap mw = new FrameWrap(home, mine, px(32));
         mw.setContentDescription(L.t("Ta couleur, en code HEX"));
-        mw.setStateDescription(own ? "choisie" : null);
+        mw.setStateDescription(own ? L.t("choisie") : null);
         dots.addView(mw, new LinearLayout.LayoutParams(0, px(48), 1));
         r.addView(dots, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return r;

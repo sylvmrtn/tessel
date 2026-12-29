@@ -233,7 +233,7 @@ final class Today extends LinearLayout {
         if (!prefs.getBoolean("knows_hub", false)) left.add(L.t("vers la droite pour le hub"));
         if (!prefs.getBoolean("knows_drawer", false)) left.add(L.t("vers la gauche pour tes applis"));
         if (!prefs.getBoolean("knows_panel", false)) left.add(L.t("depuis le haut pour les outils"));
-        return left.isEmpty() ? null : "glisse " + String.join(", ", left);
+        return left.isEmpty() ? null : L.t("glisse ") + String.join(", ", left);
     }
 
     /** Weather, day dots and buttons follow Réglages live: shown or gone, never rebuilt. */
@@ -565,7 +565,7 @@ final class Today extends LinearLayout {
             boolean charging = b != null && b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
             sideIcon.setVisibility(GONE);
             sideBig.setText(level < 0 ? "–" : level + " %");
-            sideSub.setText(charging ? L.t("en charge") : "batterie");
+            sideSub.setText(charging ? L.t("en charge") : L.t("batterie"));
         } else {
             sideIcon.setVisibility(VISIBLE);
             sideIcon.name = sky.name;
@@ -621,9 +621,9 @@ final class Today extends LinearLayout {
             card("phone", m == 1 ? L.t("appel manqué") : L.t("appels manqués"), m, String.valueOf(m), v -> home.openHub());
         }
         if (Setup.on(prefs, "show_tasks")) card("list", Home.tasks.isEmpty() ? L.t("aucune tâche") : Notebook.Entry.of(Home.tasks.get(0)).title, Home.tasks.size(),
-                Home.tasks.isEmpty() ? "aucune" : String.valueOf(Home.tasks.size()), v -> home.showTasks());
+                Home.tasks.isEmpty() ? L.t("aucune") : String.valueOf(Home.tasks.size()), v -> home.showTasks());
         if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("aucune note") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
-                Home.notes.isEmpty() ? "aucune" : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
+                Home.notes.isEmpty() ? L.t("aucune") : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
         boolean evening = Setup.on(prefs, "show_recap") && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
         String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, this::refresh) : null; // read in the background, then here
         if (evening) recap(spent);
@@ -703,8 +703,8 @@ final class Today extends LinearLayout {
         if (next == null) return;
         long at = next.getTriggerTime();
         String hm = new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
-        String day = android.text.format.DateUtils.isToday(at) ? "aujourd'hui"
-                : android.text.format.DateUtils.isToday(at - android.text.format.DateUtils.DAY_IN_MILLIS) ? "demain"
+        String day = android.text.format.DateUtils.isToday(at) ? L.t("aujourd'hui")
+                : android.text.format.DateUtils.isToday(at - android.text.format.DateUtils.DAY_IN_MILLIS) ? L.t("demain")
                 : new SimpleDateFormat("EEEE", L.locale()).format(new Date(at));
         android.app.PendingIntent show = next.getShowIntent();
         card("alarm", L.t("alarme · ") + day + " " + hm, 0, hm, L.t("alarme ") + day, v -> {
@@ -730,7 +730,7 @@ final class Today extends LinearLayout {
             for (Object[] r : day) if ((boolean) r[3] || (long) r[2] > now) {
                 String name = TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0];
                 brief = (boolean) r[3] ? L.t("journée") : new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date((long) r[1]));
-                said = "Agenda, " + brief + ", " + name;
+                said = L.t("Agenda, ") + brief + ", " + name;
                 sub = name;
                 break;
             }

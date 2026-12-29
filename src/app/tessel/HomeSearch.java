@@ -499,7 +499,7 @@ public abstract class HomeSearch extends HomeDrafts {
             {"Personnalisation", "apparence theme sombre clair nuit couleur accent pastilles fond surfaces", "tessel:Style"},
             {"Accueil", "boutons accueil salutation bonjour cartes meteo ville", "tessel:Accueil"},
             {"Applis et recherche", "apps applis masquees cacher icones tiroir barre recherche commandes", "tessel:Apps"},
-            {"Hub et notifications", "hub notifications codes gestes volet shizuku systeme", "tessel:Système"},
+            {"Hub et notifications", "hub notifications codes gestes volet shizuku systeme", "tessel:Système"}, // fr: matched
             {"Autorisations", "autorisations permissions acces launcher defaut", "tessel:Autorisations"},
             {"Temps d'écran", "temps ecran limites limiter bloquer blocage defilement usage", "tessel:Temps"},
             {"Wi-Fi", "wifi wi-fi reseau internet", Settings.ACTION_WIFI_SETTINGS},
@@ -507,17 +507,17 @@ public abstract class HomeSearch extends HomeDrafts {
             {"Mode avion", "avion", Settings.ACTION_AIRPLANE_MODE_SETTINGS},
             {"Affichage", "affichage ecran luminosite mode sombre veille police taille", Settings.ACTION_DISPLAY_SETTINGS},
             {"Son et vibreur", "son sonnerie volume vibreur", Settings.ACTION_SOUND_SETTINGS},
-            {"Ne pas déranger", "ne pas deranger silence", "android.settings.ZEN_MODE_SETTINGS"},
+            {"Ne pas déranger", "ne pas deranger silence", "android.settings.ZEN_MODE_SETTINGS"}, // fr: matched
             {"Notifications", "notifications", "android.settings.NOTIFICATION_SETTINGS"},
             {"Batterie", "batterie economie autonomie", Intent.ACTION_POWER_USAGE_SUMMARY},
             {"Applications", "applications apps par defaut", Settings.ACTION_APPLICATION_SETTINGS},
             {"Stockage", "stockage espace memoire", Settings.ACTION_INTERNAL_STORAGE_SETTINGS},
             {"Localisation", "localisation position gps", Settings.ACTION_LOCATION_SOURCE_SETTINGS},
-            {"Sécurité", "securite verrouillage empreinte code pin mot de passe", Settings.ACTION_SECURITY_SETTINGS},
+            {"Sécurité", "securite verrouillage empreinte code pin mot de passe", Settings.ACTION_SECURITY_SETTINGS}, // fr: matched
             {"Confidentialité", "confidentialite vie privee autorisations", Settings.ACTION_PRIVACY_SETTINGS},
             {"Langues", "langue langues", Settings.ACTION_LOCALE_SETTINGS},
             {"Clavier", "clavier saisie", Settings.ACTION_INPUT_METHOD_SETTINGS},
-            {"Date et heure", "date heure fuseau", Settings.ACTION_DATE_SETTINGS},
+            {"Date et heure", "date heure fuseau", Settings.ACTION_DATE_SETTINGS}, // fr: matched
             {"Accessibilité", "accessibilite talkback", Settings.ACTION_ACCESSIBILITY_SETTINGS},
             {"À propos du téléphone", "a propos telephone version", Settings.ACTION_DEVICE_INFO_SETTINGS},
     };

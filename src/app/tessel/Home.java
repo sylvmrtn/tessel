@@ -542,7 +542,7 @@ public class Home extends HomeDrawer {    private static int missed;
         String[] labels = new String[kinds.length + 1];
         for (int k = 0; k < kinds.length; k++) {
             int n = prefs.getStringSet("hub_" + kinds[k], Set.of()).size();
-            labels[k] = kinds[k] + (n == 0 ? "" : " · " + n);
+            labels[k] = L.t(kinds[k]) + (n == 0 ? "" : " · " + n);
         }
         int m = prefs.getStringSet(Hub.MUTED, Set.of()).size();
         labels[kinds.length] = L.t("Masquées (hub, île, pastilles)") + (m == 0 ? "" : " · " + m);
@@ -568,7 +568,7 @@ public class Home extends HomeDrawer {    private static int missed;
         String[] names = pick.values().toArray(new String[0]);
         boolean[] checked = new boolean[pkgs.length];
         for (int i = 0; i < pkgs.length; i++) checked[i] = on.contains(pkgs[i]);
-        dialog().setTitle(kind == null ? L.t("Applis masquées du hub") : L.t("Applis de l'onglet ") + kind)
+        dialog().setTitle(kind == null ? L.t("Applis masquées du hub") : L.t("Applis de l'onglet ") + L.t(kind))
                 .setMultiChoiceItems(names, checked, (d, i, c) -> {
                     if (c) on.add(pkgs[i]);
                     else on.remove(pkgs[i]);
@@ -577,7 +577,7 @@ public class Home extends HomeDrawer {    private static int missed;
                     prefs.edit().putStringSet(key, on).apply();
                     if (kind == null) { Badges.recount(); silence(before, on); }
                     if (kind == null) toast(on.isEmpty() ? L.t("Toutes les applis dans le hub") : on.size() + L.t(on.size() > 1 ? " applis masquées" : " appli masquée") + L.t(" du hub"));
-                    else toast(on.isEmpty() ? kind + L.t(", tri automatique") : kind + ", " + on.size() + L.t(on.size() > 1 ? " applis" : " appli"));
+                    else toast(on.isEmpty() ? L.t(kind) + L.t(", tri automatique") : L.t(kind) + ", " + on.size() + L.t(on.size() > 1 ? " applis" : " appli"));
                     hubSettings();
                 })
                 .setNegativeButton(L.t("Annuler"), (d, i) -> hubSettings()).show();
@@ -770,7 +770,7 @@ public class Home extends HomeDrawer {    private static int missed;
             case "mail": openApp("ch.protonmail.android", "Proton Mail", from); break;
             case "pass": openApp("proton.android.pass", "Proton Pass", from); break;
             case "drive": openApp("cloud.drime.app", "Drime", from); break;
-            case "files": openApp("com.android.documentsui", "Fichiers", from); break;
+            case "files": openApp("com.android.documentsui", L.t("Fichiers"), from); break;
             case "list": openNotebook(Notebook.TASKS); break;
             case "phone": type("#"); break;
             case "message": type("@"); break;

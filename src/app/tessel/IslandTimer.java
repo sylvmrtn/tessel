@@ -166,9 +166,9 @@ abstract class IslandTimer extends IslandPlayer {
         if (timerButtons == null) return;
         android.app.Notification n = sbn.getNotification();
         timerButtons.removeAllViews();
-        timerApp.setText((timerAlarm ? "Alarme · " : "Minuteur · ") + appName(sbn.getPackageName()));
+        timerApp.setText((timerAlarm ? L.t("Alarme · ") : L.t("Minuteur · ")) + appName(sbn.getPackageName()));
         CharSequence label = n.extras.getCharSequence(android.app.Notification.EXTRA_TITLE);
-        timerState.setText(timerAlarm ? (TextUtils.isEmpty(label) ? "alarme" : label) : timerRinging ? L.t("terminé") : timerPaused ? L.t("en pause") : "");
+        timerState.setText(timerAlarm ? (TextUtils.isEmpty(label) ? L.t("alarme") : label) : timerRinging ? L.t("terminé") : timerPaused ? L.t("en pause") : "");
         timerBig.setText(timerText());
         timerPlate.setImageDrawable(line(timerAlarm ? "alarm" : "timer", accentInk()));
         if (n.actions != null) for (android.app.Notification.Action a : n.actions) {

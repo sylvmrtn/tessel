@@ -16,13 +16,13 @@ import android.widget.TextView;
 abstract class ShadeSystem extends ShadeBase {
     /** "Wi-Fi", "Données mobiles", "Hors ligne", "Mode avion". */
     String network() {
-        if (airplane()) return "Mode avion";
+        if (airplane()) return L.t("Mode avion");
         android.net.ConnectivityManager cm = service.getSystemService(android.net.ConnectivityManager.class);
         android.net.NetworkCapabilities c = cm == null ? null : cm.getNetworkCapabilities(cm.getActiveNetwork());
-        if (c == null) return "Hors ligne";
+        if (c == null) return L.t("Hors ligne");
         if (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)) return "Wi-Fi"; // not its name: the status line is glanced at by others too
         if (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR)) return L.t("Données mobiles");
-        return "En ligne";
+        return L.t("En ligne");
     }
 
     /** "82 %", "82 % en charge". */

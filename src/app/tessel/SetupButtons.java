@@ -168,14 +168,14 @@ abstract class SetupButtons extends SetupScreenTime {
         boolean hid = hidden(prefs, k);
         java.util.List<String> names = new java.util.ArrayList<>(), icons = new java.util.ArrayList<>();
         java.util.List<Runnable> runs = new java.util.ArrayList<>();
-        names.add("Ce qu'il ouvre"); icons.add("app-open"); runs.add(() -> pickAction(k));
+        names.add(L.t("Ce qu'il ouvre")); icons.add("app-open"); runs.add(() -> pickAction(k));
         names.add(L.t("Son icône")); icons.add(q[1]); runs.add(() -> pickIcon(k));
-        names.add("Son nom"); icons.add("pencil"); runs.add(() -> rename(k));
+        names.add(L.t("Son nom")); icons.add("pencil"); runs.add(() -> rename(k));
         if (Plus.has(home)) { names.add(L.t("Sa couleur")); icons.add("contrast"); runs.add(() -> pickColor(k)); }
-        names.add(hid ? L.t("Afficher sur l'accueil") : "Masquer de l'accueil"); icons.add(hid ? "check" : "eye-off");
+        names.add(hid ? L.t("Afficher sur l'accueil") : L.t("Masquer de l'accueil")); icons.add(hid ? "check" : "eye-off");
         runs.add(() -> { prefs.edit().putBoolean("quick_hidden_" + k, !hid).remove(HIDDEN.equals(prefs.getString("quick_" + k, null)) ? "quick_" + k : "-").apply(); saved(); });
         if (custom(k)) {
-            names.add("Bouton d'origine (" + actionLabel(Today.QUICK[k][0]) + ")"); icons.add("rotate");
+            names.add(L.t("Bouton d'origine (") + actionLabel(Today.QUICK[k][0]) + ")"); icons.add("rotate");
             runs.add(() -> { SharedPreferences.Editor e = prefs.edit(); reset(e, k); e.apply(); saved(); });
         }
         home.dialog().setTitle(q[2]).setMessage(hid ? L.t("Masqué de l'accueil") : L.t("Bouton ") + (k + 1) + L.t(" sur l'accueil"))
@@ -187,8 +187,8 @@ abstract class SetupButtons extends SetupScreenTime {
     /** Tessel's actions with their icons, then any app. Changing the action gives back its own icon. */
     private void pickAction(int k) {
         String[] names = new String[ACTIONS.length + 1], icons = new String[ACTIONS.length + 1];
-        for (int i = 0; i < ACTIONS.length; i++) { names[i] = ACTIONS[i][1]; icons[i] = ACTIONS[i][0]; }
-        names[ACTIONS.length] = "Une appli";
+        for (int i = 0; i < ACTIONS.length; i++) { names[i] = L.t(ACTIONS[i][1]); icons[i] = ACTIONS[i][0]; }
+        names[ACTIONS.length] = L.t("Une appli");
         icons[ACTIONS.length] = "folder";
         home.dialog().setTitle(L.t("Ce que le bouton ouvre")).setIcons(icons).setItems(names, (d, i) -> {
             if (i == ACTIONS.length) { pickApp(k); return; }
@@ -219,7 +219,7 @@ abstract class SetupButtons extends SetupScreenTime {
             if (v.isEmpty()) e.remove("quick_label_" + k); else e.putString("quick_label_" + k, v);
             e.apply();
             saved();
-        }, "D'origine", () -> { prefs.edit().remove("quick_label_" + k).apply(); saved(); });
+        }, L.t("D'origine"), () -> { prefs.edit().remove("quick_label_" + k).apply(); saved(); });
     }
 
     /** A grid of Tessel's line icons, the current one ringed in the accent; "D'origine" gives back the action's own. */
@@ -328,6 +328,6 @@ abstract class SetupButtons extends SetupScreenTime {
 
     private String appLabel(String slot) {
         Home.App a = home.appFor(slot);
-        return a != null ? a.label : "appli absente";
+        return a != null ? a.label : L.t("appli absente");
     }
 }

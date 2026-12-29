@@ -386,7 +386,7 @@ final class Notebook extends LinearLayout {
             words.addView(s);
         }
         c.addView(words, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        String tag = notes ? label(e.cat) : tag(e.cat);
+        String tag = notes ? label(e.cat) : L.t(tag(e.cat));
         if (!tag.isEmpty()) {
             c.addView(text(tag, 12, Tile.dim, 600));
         }
@@ -492,7 +492,7 @@ final class Notebook extends LinearLayout {
             List<String> own = ownCats();
             if (!cat[0].isEmpty() && !own.contains(cat[0]) && !isDefault(cat[0])) own.add(cat[0]);
             for (String c : own) chip(chips, c, c, cat, true);
-        } else for (String t : tags(cat[0])) chip(chips, t, t, cat, false);
+        } else for (String t : tags(cat[0])) chip(chips, t, L.t(t), cat, false);
         // One of the user's own: a tag for a task, a category for a note.
         View more = iconChip("plus", notes ? L.t("Nouvelle catégorie") : L.t("Nouveau tag"), null);
         more.setOnClickListener(v -> Sheet.ask(home, notes ? L.t("Nouvelle catégorie") : L.t("Nouveau tag"), L.t("Nom"), "", 24, L.t("Ajouter"), name -> {

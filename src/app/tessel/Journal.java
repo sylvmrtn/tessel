@@ -174,8 +174,8 @@ final class Journal {
 
     // The Clock (com.android.deskclock) runs the timer; Tessel taps its notification's buttons.
     private static final String CLOCK = "com.android.deskclock";
-    private static final String[] PAUSE = {"Interrompre", "Pause", "Mettre en pause"},
-            RESUME = {"Reprendre", "Démarrer", "Resume", "Start"}, RESET = {"Réinitialiser", "Supprimer", "Reset", "Delete"};
+    private static final String[] PAUSE = {"Interrompre", "Pause", "Mettre en pause"}, // fr: matched
+            RESUME = {"Reprendre", "Démarrer", "Resume", "Start"}, RESET = {"Réinitialiser", "Supprimer", "Reset", "Delete"}; // fr: matched
 
     private static void pause(Home h, long at, long end, Runnable redraw) {
         if (!Badges.press(CLOCK, PAUSE)) { clock(h); return; }
@@ -273,7 +273,7 @@ final class Journal {
         for (JSONObject o : list) if (h.findEntry(false, parse(o.optString("r"))) != null) { left++; last = o; } // in front: the newest not done
         // What is left, not when the task was written: folded "2 à faire", open the head says it.
         String when = opened ? "" : left == 0 ? L.t("fait") : left + L.t(" à faire");
-        String head = opened ? L.t("Tâches · ") + (left == 0 ? "tout est fait" : left + L.t(" à faire")) : L.t("Tâches");
+        String head = opened ? L.t("Tâches · ") + (left == 0 ? L.t("tout est fait") : left + L.t(" à faire")) : L.t("Tâches");
         android.widget.LinearLayout c;
         if (opened) c = Hub.card(h, "task", head, last.optString("t"), when, false, false, true);
         else { // folded: one line as the events below it, the tasks' icon where they have their hour, then ⌄
@@ -346,12 +346,12 @@ final class Journal {
             else { if (context == TASKS_ID) context = 0; deleting = false; }
             redraw.run();
         });
-        c.setContentDescription(head + (opened ? ", ouvert" : ""));
+        c.setContentDescription(head + (opened ? L.t(", ouvert") : ""));
         return c;
     }
 
     private static android.view.View card(Home h, JSONObject o, Runnable redraw) {
-        String k = o.optString("k"), title = o.optString("t"), detail = o.optString("d"), ref = o.optString("r");
+        String k = o.optString("k"), title = o.optString("t"), detail = L.t(o.optString("d")), ref = o.optString("r");
         long at = o.optLong("at");
         boolean clock = k.equals(TIMER) && live != 0 && at == liveAt; // the Clock's own state wins over what was recorded
         long end = !k.equals(TIMER) ? 0 : clock ? Math.max(0, live) : parse(ref),
@@ -433,7 +433,7 @@ final class Journal {
             }
             body.addView(t, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
             String link = k.equals(MESSAGE) ? L.t("Ouvrir la conversation") : k.equals(NOTE) ? L.t("Ouvrir les notes")
-                    : k.equals(CALL) ? (ref.isEmpty() ? null : "Rappeler") : L.t("Ouvrir les tâches");
+                    : k.equals(CALL) ? (ref.isEmpty() ? null : L.t("Rappeler")) : L.t("Ouvrir les tâches");
             android.view.View.OnClickListener go = v -> {
                 switch (k) {
                     case MESSAGE: h.openChat(detail, ref, ""); break;
@@ -573,8 +573,8 @@ final class Journal {
         time.addView(pen, new android.widget.LinearLayout.LayoutParams(px.applyAsInt(48), px.applyAsInt(48)));
         box.addView(time);
         boolean today = android.text.format.DateUtils.isToday(parse(o.optString("r")));
-        String repeat = days == 0 ? L.t("une fois") : days == 1 ? "en semaine" : L.t("tous les jours");
-        box.addView(row(h, "calendar", days == 0 ? (today ? "Aujourd'hui · " : "Demain · ") + repeat
+        String repeat = days == 0 ? L.t("une fois") : days == 1 ? L.t("en semaine") : L.t("tous les jours");
+        box.addView(row(h, "calendar", days == 0 ? (today ? L.t("Aujourd'hui · ") : L.t("Demain · ")) + repeat
                 : Character.toUpperCase(repeat.charAt(0)) + repeat.substring(1), clock));
         box.addView(row(h, "pencil", name.isEmpty() ? L.t("Sans nom") : name, clock));
         box.addView(rule(h, px.applyAsInt(4)));

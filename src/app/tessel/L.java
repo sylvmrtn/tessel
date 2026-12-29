@@ -31,7 +31,7 @@ final class L {
         String l = lang != null ? lang : java.util.Locale.getDefault().getLanguage();
         if (fr == null || "fr".equals(l)) return fr;
         String s = words(l).get(fr);
-        if (s == null && !"en".equals(l)) s = words("en").get(fr);
+        if (s == null && !"en".equals(l)) s = words("en").get(fr); // fr: matched
         return s != null ? s : fr;
     }
 }

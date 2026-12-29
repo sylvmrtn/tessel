@@ -110,7 +110,7 @@ final class Island extends IslandAlerts {    private final FrameLayout root;
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams((int) (48 * dp), (int) (48 * dp));
         cl.setMarginStart((int) (8 * dp));
         alertRow.addView(codeButton, cl);
-        declineButton = callButton(c, "phonedown", accentInk(), "Refuser", () -> decline);
+        declineButton = callButton(c, "phonedown", accentInk(), L.t("Refuser"), () -> decline);
         answerButton = callButton(c, "phone", 0xFF30D158, L.t("Répondre"), () -> answer); // green, as the home's call card
         alertView.setOnClickListener(v -> openAlert());
         measureAlert();
@@ -315,9 +315,9 @@ final class Island extends IslandAlerts {    private final FrameLayout root;
         if (notice) return noticeText.getText();
         if (callShown) {
             CharSequence who = ongoing.getNotification().extras.getCharSequence(android.app.Notification.EXTRA_TITLE);
-            return "Appel en cours" + (TextUtils.isEmpty(who) ? "" : ", " + who);
+            return L.t("Appel en cours") + (TextUtils.isEmpty(who) ? "" : ", " + who);
         }
-        if (timerShown) return timerAlarm ? "Alarme, " + timerText() : "Minuteur, " + timerText() + " restantes";
+        if (timerShown) return timerAlarm ? L.t("Alarme, ") + timerText() : L.t("Minuteur, ") + timerText() + L.t(" restantes");
         if (limitShown()) return L.t("Temps restant dans l'appli, ") + limitText();
         MediaMetadata m = media == null ? null : media.getMetadata();
         CharSequence t = m == null ? null : m.getText(MediaMetadata.METADATA_KEY_TITLE);

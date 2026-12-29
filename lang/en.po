@@ -3543,3 +3543,132 @@ msgstr "drizzle"
 
 msgid "pluie"
 msgstr "rain"
+
+msgid ", en pause"
+msgstr ", paused"
+
+msgid "sonne"
+msgstr "ringing"
+
+msgid " nouveaux messages · "
+msgstr " new messages · "
+
+msgid "Nouveau message · "
+msgstr "New message · "
+
+msgid " messages de "
+msgstr " messages from "
+
+msgid "Message de "
+msgstr "Message from "
+
+msgid "Appel entrant"
+msgstr "Incoming call"
+
+msgid "Refuser"
+msgstr "Decline"
+
+msgid "Avancer de 15 secondes"
+msgstr "Forward 15 seconds"
+
+msgid "Reculer de 15 secondes"
+msgstr "Back 15 seconds"
+
+msgid "Aujourd'hui · "
+msgstr "Today · "
+
+msgid "Demain · "
+msgstr "Tomorrow · "
+
+msgid "Appel sortant"
+msgstr "Outgoing call"
+
+msgid "Appel entrant, "
+msgstr "Incoming call, "
+
+msgid "maintenant"
+msgstr "now"
+
+msgid "il y a %d min"
+msgstr "%d min ago"
+
+msgid "Alarme · "
+msgstr "Alarm · "
+
+msgid "Minuteur · "
+msgstr "Timer · "
+
+msgid "Aucune"
+msgstr "None"
+
+msgid "Une respiration avant "
+msgstr "A breath before "
+
+msgid "aucune"
+msgstr "none"
+
+msgid "Ce qu'il ouvre"
+msgstr "What it opens"
+
+msgid "Son nom"
+msgstr "Its name"
+
+msgid "Bouton d'origine ("
+msgstr "Default button ("
+
+msgid "appli absente"
+msgstr "app not installed"
+
+msgid "jours"
+msgstr "days"
+
+msgid "jour"
+msgstr "day"
+
+msgid "Groupe"
+msgstr "Group"
+
+msgid " min de calcul"
+msgstr " min of processing"
+
+msgid "isolés"
+msgstr "sandboxed"
+
+msgid "installés"
+msgstr "installed"
+
+msgid "absents"
+msgstr "not installed"
+
+msgid "Moi"
+msgstr "Me"
+
+msgid "Hors ligne"
+msgstr "Offline"
+
+msgid "En ligne"
+msgstr "Online"
+
+msgid ", onglet ouvert"
+msgstr ", tab open"
+
+msgid "glisse "
+msgstr "swipe "
+
+msgid "Agenda, "
+msgstr "Calendar, "
+
+msgid " Go"
+msgstr " GB"
+
+msgid "batterie"
+msgstr "battery"
+
+msgid " Ko"
+msgstr " KB"
+
+msgid "processeur"
+msgstr "processor"
+
+msgid "Mo"
+msgstr "MB"

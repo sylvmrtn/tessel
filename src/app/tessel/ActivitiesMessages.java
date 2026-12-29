@@ -65,7 +65,7 @@ abstract class ActivitiesMessages extends ActivitiesApps {
         // Masked: by the setting, or by the app (secret). One-time codes Android already redacts for listeners like Tessel.
         boolean hide = prefs.getBoolean("act_msg_hide", false) || n.visibility == Notification.VISIBILITY_SECRET;
         leadPicture(m, true, count); // how many: the red badge, as on the app icons
-        words(who, hide || TextUtils.isEmpty(last) ? (count > 1 ? count + " nouveaux messages · " : "Nouveau message · ") + app : last);
+        words(who, hide || TextUtils.isEmpty(last) ? (count > 1 ? count + L.t(" nouveaux messages · ") : L.t("Nouveau message · ")) + app : last);
         if (big != null) { // the message takes all the room left of the buttons, then ends in "…"
             big.setSingleLine(false);
             big.setMaxLines(opened ? 6 : 3);
@@ -74,7 +74,7 @@ abstract class ActivitiesMessages extends ActivitiesApps {
             big.setTextColor(Tile.ink);
             big = null; // not a time the tick moves
         }
-        frame.setContentDescription((count > 1 ? count + " messages de " : "Message de ") + who + (hide ? ", " + app : ", " + last));
+        frame.setContentDescription((count > 1 ? count + L.t(" messages de ") : L.t("Message de ")) + who + (hide ? ", " + app : ", " + last));
         Notification.Action reply = null, read = null;
         if (n.actions != null) for (Notification.Action a : n.actions) {
             if (reply == null && a.getRemoteInputs() != null && a.getRemoteInputs().length > 0) reply = a;
@@ -257,7 +257,7 @@ abstract class ActivitiesMessages extends ActivitiesApps {
         ic.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         lead(ic, 46);
         CharSequence who = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-        words(TextUtils.isEmpty(who) ? "Appel" : who, time.isEmpty() ? "en cours" : "en cours · " + time);
+        words(TextUtils.isEmpty(who) ? L.t("Appel") : who, time.isEmpty() ? L.t("en cours") : L.t("en cours · ") + time);
         callText(call);
         Notification.Action hang = action(call, "raccroch", "hang", "terminer", "end");
         if (hang != null) {
@@ -278,11 +278,11 @@ abstract class ActivitiesMessages extends ActivitiesApps {
         progress.setVisibility(GONE);
         leadPicture(call, true);
         CharSequence who = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-        words(TextUtils.isEmpty(who) ? L.t("Numéro inconnu") : who, "Appel entrant");
+        words(TextUtils.isEmpty(who) ? L.t("Numéro inconnu") : who, L.t("Appel entrant"));
         callText(call);
         PendingIntent no = n.extras.getParcelable("android.declineIntent", PendingIntent.class);
         PendingIntent yes = n.extras.getParcelable("android.answerIntent", PendingIntent.class);
-        if (no != null) into.addView(callButton("phonedown", "Refuser", Tile.accentInk, no), buttonLp());
+        if (no != null) into.addView(callButton("phonedown", L.t("Refuser"), Tile.accentInk, no), buttonLp());
         if (yes != null) into.addView(callButton("phone", L.t("Répondre"), 0xFF30D158, yes), buttonLp()); // green: the one colour every phone answers in
         frame.setContentDescription(L.t("Appel entrant de ") + (TextUtils.isEmpty(who) ? L.t("un numéro inconnu") : who));
     }

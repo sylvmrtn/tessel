@@ -55,7 +55,7 @@ public abstract class HomeOpen extends HomeNotebook {
         Sheet.ask(this, L.t("Renommer"), L.t("Nom de l'appli"), a.label, 30, L.t("OK"), v -> {
             if (v.isEmpty()) prefs.edit().remove(key).apply(); else prefs.edit().putString(key, v).apply();
             reload.run();
-        }, "D'origine", () -> { prefs.edit().remove(key).apply(); reload.run(); });
+        }, L.t("D'origine"), () -> { prefs.edit().remove(key).apply(); reload.run(); });
     }
 
     /** The drawer again, its icons redrawn: after the icon style changes. */

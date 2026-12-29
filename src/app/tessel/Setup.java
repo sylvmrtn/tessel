@@ -615,7 +615,7 @@ final class Setup extends SetupButtons {
                 plusIcons ? new String[]{L.t("iOS"), L.t("Rondes"), L.t("Carrées"), L.t("Mono"), L.t("Accent")} : new String[]{L.t("iOS"), L.t("Rondes"), L.t("Mono")},
                 HomeOpen.iconStyle(prefs), v -> { prefs.edit().putString("icon_style", v).apply(); saved(); home.reloadApps(); }));
         int hid = prefs.getStringSet("hidden_apps", new java.util.HashSet<>()).size();
-        drawer.addView(row(L.t("Applis masquées"), hid == 0 ? "aucune"
+        drawer.addView(row(L.t("Applis masquées"), hid == 0 ? L.t("aucune")
                 : hid + L.t(hid > 1 ? L.t(" masquées") : L.t(" masquée")) + L.t(", trouvables par la recherche"), L.t("Choisir"), v -> home.hiddenApps()));
         // The apps Tessel's own buttons and commands open: chosen once, in one place
         section(L.t("Applis utilisées par Tessel"));

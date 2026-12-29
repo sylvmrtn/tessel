@@ -63,9 +63,9 @@ abstract class SetupSecurity extends SetupBase {
         }
         Check check = new Check();
         boolean secure = home.getSystemService(android.app.KeyguardManager.class).isDeviceSecure();
-        check.add(!secure, "Aucun code de verrouillage", L.t("sans lui, rien n'est chiffré au repos"), security);
-        check.add(age > 45, L.t("Correctif de sécurité en retard"), "il date de " + age + L.t(" j, installe la mise à jour"), system);
-        check.add(!vpn, "VPN inactif", L.t("le trafic sort directement"), new Intent(Settings.ACTION_VPN_SETTINGS));
+        check.add(!secure, L.t("Aucun code de verrouillage"), L.t("sans lui, rien n'est chiffré au repos"), security);
+        check.add(age > 45, L.t("Correctif de sécurité en retard"), L.t("il date de ") + age + L.t(" j, installe la mise à jour"), system);
+        check.add(!vpn, L.t("VPN inactif"), L.t("le trafic sort directement"), new Intent(Settings.ACTION_VPN_SETTINGS));
         section(L.t("Système"));
         LinearLayout sys = panel();
         sys.addView(opens(value(gos ? L.t("GrapheneOS") : L.t("Android"), L.t("version ") + android.os.Build.VERSION.INCREMENTAL,
@@ -137,8 +137,8 @@ abstract class SetupSecurity extends SetupBase {
         Boolean wifiScan = Health.global(home, "wifi_scan_always_enabled"), bleScan = Health.global(home, "ble_scan_always_enabled");
         Intent scans = new Intent("android.settings.LOCATION_SCANNING_SETTINGS"); // Position › Recherche Wi-Fi et Bluetooth
         if (wifiScan != null) links.addView(opens(value(L.t("Recherche Wi-Fi permanente"), wifiScan ? L.t("le Wi-Fi cherche les réseaux même éteint") : null, wifiScan ? L.t("activée") : L.t("désactivée")), scans));
-        if (wifiScan != null) check.add(wifiScan, "Recherche Wi-Fi permanente", L.t("le Wi-Fi cherche les réseaux même éteint"), scans);
-        if (bleScan != null) check.add(bleScan, "Recherche Bluetooth permanente", L.t("le Bluetooth cherche les appareils même éteint"), scans);
+        if (wifiScan != null) check.add(wifiScan, L.t("Recherche Wi-Fi permanente"), L.t("le Wi-Fi cherche les réseaux même éteint"), scans);
+        if (bleScan != null) check.add(bleScan, L.t("Recherche Bluetooth permanente"), L.t("le Bluetooth cherche les appareils même éteint"), scans);
         if (bleScan != null) links.addView(opens(value(L.t("Recherche Bluetooth permanente"), bleScan ? L.t("le Bluetooth cherche les appareils même éteint") : null, bleScan ? L.t("activée") : L.t("désactivée")), scans));
 
         section(L.t("Applis"));
@@ -158,7 +158,7 @@ abstract class SetupSecurity extends SetupBase {
         }).start();
         boolean play = Health.has(home, "com.google.android.gms");
         apps.addView(value(L.t("Services Google Play"), play ? (gos ? L.t("dans un bac à sable, sans droits particuliers") : L.t("avec les droits du système")) : null,
-                play ? (gos ? "isolés" : "installés") : "absents"));
+                play ? (gos ? L.t("isolés") : L.t("installés")) : L.t("absents")));
 
         section(L.t("VPN et traqueurs"));
         LinearLayout priv = panel();

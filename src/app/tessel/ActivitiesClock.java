@@ -58,12 +58,12 @@ abstract class ActivitiesClock extends ActivitiesMusic {
         big.setAutoSizeTextTypeUniformWithConfiguration(24, 44, 2, android.util.TypedValue.COMPLEX_UNIT_SP); // "1:04:57" shrinks rather than wrap
         w.addView(big, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, px(50)));
         into.addView(w, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        Notification.Action stop = action(timer, "arrêt", "stop", "ignorer", "dismiss");
+        Notification.Action stop = action(timer, "arrêt", "stop", "ignorer", "dismiss"); // fr: matched
         Notification.Action add = action(timer, "ajouter", "1 min", "+1");
         Notification.Action pause = action(timer, "pause", "suspendre", "interrompre");
-        Notification.Action go = action(timer, "reprendre", "resume", "continuer", "démarrer", "start");
-        Notification.Action reset = action(timer, "réinitialiser", "reset", "supprimer");
-        frame.setContentDescription((TextUtils.isEmpty(label) ? "Minuteur" : label) + ", " + time + (paused ? ", en pause" : ""));
+        Notification.Action go = action(timer, "reprendre", "resume", "continuer", "démarrer", "start"); // fr: matched
+        Notification.Action reset = action(timer, "réinitialiser", "reset", "supprimer"); // fr: matched
+        frame.setContentDescription((TextUtils.isEmpty(label) ? L.t("Minuteur") : label) + ", " + time + (paused ? L.t(", en pause") : ""));
         Notification.Action p = paused ? go : pause;
         Runnable halt = () -> {
             if (reset != null) send(reset.actionIntent);
@@ -160,11 +160,11 @@ abstract class ActivitiesClock extends ActivitiesMusic {
         ic.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         lead(ic, 30);
         CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE), text = n.extras.getCharSequence(Notification.EXTRA_TEXT);
-        words(TextUtils.isEmpty(title) ? "Alarme" : title, TextUtils.isEmpty(text) ? "sonne" : text);
+        words(TextUtils.isEmpty(title) ? L.t("Alarme") : title, TextUtils.isEmpty(text) ? L.t("sonne") : text);
         boolean snoozed = String.valueOf(n.getChannelId()).toLowerCase(Locale.ROOT).contains("snooz");
-        frame.setContentDescription((snoozed ? L.t("Alarme en répétition, ") : "Alarme qui sonne, ") + (title == null ? "" : title) + (snoozed && text != null ? ", " + text : ""));
-        Notification.Action snooze = action(alarm, "répéter", "rappel", "snooze", "plus tard");
-        Notification.Action stop = action(alarm, "quitter", "arrêter", "ignorer", "dismiss", "stop", "désactiver"); // the Clock says Quitter
+        frame.setContentDescription((snoozed ? L.t("Alarme en répétition, ") : L.t("Alarme qui sonne, ")) + (title == null ? "" : title) + (snoozed && text != null ? ", " + text : ""));
+        Notification.Action snooze = action(alarm, "répéter", "rappel", "snooze", "plus tard"); // fr: matched
+        Notification.Action stop = action(alarm, "quitter", "arrêter", "ignorer", "dismiss", "stop", "désactiver"); // fr: matched, the Clock says Quitter
         if (snooze != null) button("moon", L.t("Répéter"), 0, () -> send(snooze.actionIntent));
         if (stop != null) button("stop", L.t("Arrêter l'alarme"), Tile.accentInk, () -> send(stop.actionIntent));
     }
@@ -178,7 +178,7 @@ abstract class ActivitiesClock extends ActivitiesMusic {
         StatusBarNotification sbn = watching ? watch : rec;
         Notification n = sbn.getNotification();
         Notification.Action pause = action(sbn, "pause", "suspendre", "interrompre");
-        Notification.Action go = action(sbn, "reprendre", "resume", "continuer", "démarrer", "start");
+        Notification.Action go = action(sbn, "reprendre", "resume", "continuer", "démarrer", "start"); // fr: matched
         boolean running = pause != null || go == null;
         long ms = counted(sbn, running);
         String time = ms < 0 ? "" : Island.clock(ms);
@@ -187,7 +187,7 @@ abstract class ActivitiesClock extends ActivitiesMusic {
         progress.setVisibility(GONE);
         LinearLayout w = new LinearLayout(getContext());
         w.setOrientation(LinearLayout.VERTICAL);
-        String what = watching ? L.t("Chronomètre") : "Enregistrement";
+        String what = watching ? L.t("Chronomètre") : L.t("Enregistrement");
         w.addView(text(running ? what : what + L.t(" · en pause"), 13, !watching && running ? Tile.accentInk : Tile.dim));
         CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
         big = text(time.isEmpty() ? (title == null ? what : title.toString()) : time, 44, Tile.ink);
@@ -198,16 +198,16 @@ abstract class ActivitiesClock extends ActivitiesMusic {
         big.setAutoSizeTextTypeUniformWithConfiguration(20, 44, 2, android.util.TypedValue.COMPLEX_UNIT_SP);
         w.addView(big, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, px(50)));
         into.addView(w, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
-        frame.setContentDescription(what + ", " + time + (running ? "" : ", en pause"));
+        frame.setContentDescription(what + ", " + time + (running ? "" : L.t(", en pause")));
         if (watching) {
             Notification.Action lap = action(sbn, "tour", "lap", "intervalle");
-            Notification.Action reset = action(sbn, "réinitialiser", "reset");
+            Notification.Action reset = action(sbn, "réinitialiser", "reset"); // fr: matched
             if (running && lap != null) button("plus", L.t("Nouveau tour"), 0, () -> send(lap.actionIntent)); // one more lap
             if (!running && reset != null) button("rotate", L.t("Réinitialiser"), 0, () -> send(reset.actionIntent));
             Notification.Action p = running ? pause : go;
             if (p != null) button(running ? "pause" : "play", running ? L.t("Pause") : L.t("Reprendre"), Tile.accentInk, () -> send(p.actionIntent));
         } else {
-            Notification.Action stop = action(sbn, "arrêter", "stop", "terminer"); // never "enregistrer": another app's Save
+            Notification.Action stop = action(sbn, "arrêter", "stop", "terminer"); // fr: matched, never "enregistrer": another app's Save
             Notification.Action p = running ? pause : go;
             if (p != null) button(running ? "pause" : "play", running ? L.t("Pause") : L.t("Reprendre"), 0, () -> send(p.actionIntent));
             if (stop != null) button("stop", L.t("Arrêter l'enregistrement"), Tile.accentInk, () -> send(stop.actionIntent));

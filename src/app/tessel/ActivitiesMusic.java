@@ -180,8 +180,8 @@ abstract class ActivitiesMusic extends ActivitiesBase {
             this.dur = dur;
             setContentDescription(L.t("Position dans le morceau"));
             setImportantForAccessibility(dur > 0 ? IMPORTANT_FOR_ACCESSIBILITY_YES : IMPORTANT_FOR_ACCESSIBILITY_NO);
-            Ui.action(this, "Avancer de 15 secondes", () -> by(15000)); // TalkBack cannot drag it
-            Ui.action(this, "Reculer de 15 secondes", () -> by(-15000));
+            Ui.action(this, L.t("Avancer de 15 secondes"), () -> by(15000)); // TalkBack cannot drag it
+            Ui.action(this, L.t("Reculer de 15 secondes"), () -> by(-15000));
         }
 
         private void by(long ms) {

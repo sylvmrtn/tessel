@@ -127,7 +127,7 @@ final class Limits {
     /** An app the limits watch: a daily limit of its own, or a group. */
     static boolean limited(Context c, String pkg) { return minutes(c, pkg) > 0 || groupOf(c, pkg) != null; }
 
-    static String label(int min) { return min <= 0 ? "Aucune" : min % 60 == 0 ? min / 60 + " h" : Health.duration(min * 60_000L); }
+    static String label(int min) { return min <= 0 ? L.t("Aucune") : min % 60 == 0 ? min / 60 + " h" : Health.duration(min * 60_000L); }
 
     static long midnight() {
         java.util.Calendar d = java.util.Calendar.getInstance();
@@ -201,14 +201,14 @@ final class Limits {
             later(s, pkg, grace - now + 500);
             return;
         }
-        if (night(s)) { block(s, pkg, "Heures de repos", L.t("jusqu'à ") + num(s, NIGHT_TO) + " h"); return; }
+        if (night(s)) { block(s, pkg, L.t("Heures de repos"), L.t("jusqu'à ") + num(s, NIGHT_TO) + " h"); return; }
         long rest = prefs(s).getLong("lim_rest_" + pkg, 0);
         if (rest > now) {
-            block(s, pkg, "Une pause", L.t("possible à nouveau à ") + android.text.format.DateFormat.format(Ui.hm(), rest));
+            block(s, pkg, L.t("Une pause"), L.t("possible à nouveau à ") + android.text.format.DateFormat.format(Ui.hm(), rest));
             return;
         }
         int opens = num(s, OPENS), opened = today(s, "lim_opened_" + pkg);
-        if (opens > 0 && opened > opens) { block(s, pkg, "Ouverte trop souvent aujourd'hui", opened + L.t(" ouvertures pour ") + opens + L.t(" prévues")); return; }
+        if (opens > 0 && opened > opens) { block(s, pkg, L.t("Ouverte trop souvent aujourd'hui"), opened + L.t(" ouvertures pour ") + opens + L.t(" prévues")); return; }
         Group g = groupOf(s, pkg);
         int own = minutes(s, pkg), session = num(s, SESSION);
         Long start = sitting.get(pkg);
@@ -226,11 +226,11 @@ final class Limits {
                     long until = System.currentTimeMillis() + num(s, REST) * 60_000L;
                     prefs(s).edit().putLong("lim_rest_" + pkg, until).apply();
                     sitting.remove(pkg);
-                    block(s, pkg, "Une pause", session + L.t(" min d'affilée, possible à nouveau à ") + android.text.format.DateFormat.format(Ui.hm(), until));
+                    block(s, pkg, L.t("Une pause"), session + L.t(" min d'affilée, possible à nouveau à ") + android.text.format.DateFormat.format(Ui.hm(), until));
                 } else if (leftOwn <= 0) {
-                    block(s, pkg, "Limite atteinte", Health.duration(u) + L.t(" aujourd'hui, pour ") + label(own) + L.t(" prévues"));
+                    block(s, pkg, L.t("Limite atteinte"), Health.duration(u) + L.t(" aujourd'hui, pour ") + label(own) + L.t(" prévues"));
                 } else if (leftGroup <= 0) {
-                    block(s, pkg, "Limite de " + g.name + " atteinte", Health.duration(groupUsed) + L.t(" aujourd'hui, pour ") + label(g.limit) + L.t(" prévues"));
+                    block(s, pkg, L.t("Limite de ") + g.name + L.t(" atteinte"), Health.duration(groupUsed) + L.t(" aujourd'hui, pour ") + label(g.limit) + L.t(" prévues"));
                 } else {
                     long l = Math.min(leftOwn, Math.min(leftGroup, leftSitting));
                     if (l != Long.MAX_VALUE) {
@@ -256,14 +256,14 @@ final class Limits {
     /** A few seconds before the app: what for? Going on waits out the count; home is right there. */
     private static void pause(AccessibilityService s, String pkg) {
         CharSequence name = name(s, pkg);
-        LinearLayout v = screen(s, pkg, "play", false, "Une respiration", name + L.t(", pour quoi faire ?"));
+        LinearLayout v = screen(s, pkg, "play", false, L.t("Une respiration"), name + L.t(", pour quoi faire ?"));
         int secs = num(s, PAUSE_S);
         LinearLayout row = row(s, v);
         row.addView(button(s, "home", L.t("Accueil"), true, () -> home(s)));
         View go = button(s, "play", String.valueOf(secs), false, () -> { passed.put(pkg, System.currentTimeMillis()); hide(s); });
         row.addView(go);
-        add(s, v, "Une respiration avant " + name);
-        wait(go, secs * 1000L, "Continuer");
+        add(s, v, L.t("Une respiration avant ") + name);
+        wait(go, secs * 1000L, L.t("Continuer"));
     }
 
     private static void block(AccessibilityService s, String pkg, String title, String why) {

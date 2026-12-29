@@ -70,7 +70,7 @@ final class Chat extends LinearLayout {
         back.setOnClickListener(v -> home.closeChat());
         head.addView(back, new LayoutParams(px(48), px(48)));
         TextView who = new TextView(h);
-        SpannableStringBuilder s = new SpannableStringBuilder("Message ");
+        SpannableStringBuilder s = new SpannableStringBuilder(L.t("Message "));
         s.setSpan(new ForegroundColorSpan(Tile.dim), 0, s.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         int at = s.length();
         s.append(name);
