@@ -5,7 +5,7 @@
 # Without --push it only builds the commit and lists it, for a look first.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PUB=${TESSEL_RELEASES:-sylvmrtn/tessel-releases}
+PUB=${TESSEL_RELEASES:-sylvmrtn/tessel}
 [ -z "$(git status --porcelain)" ] || { echo "Commit everything first." >&2; exit 1; }
 SRC=$PWD VERSION=$(git describe --tags --always)
 W=${TESSEL_PUBLISH_DIR:-$(mktemp -d)}

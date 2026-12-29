@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/sylvmrtn/tessel-releases"><img src="assets/badge-obtainium.png" height="80" alt="Get it on Obtainium"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/sylvmrtn/tessel"><img src="assets/badge-obtainium.png" height="80" alt="Get it on Obtainium"></a>
   &nbsp;
-  <a href="https://github.com/sylvmrtn/tessel-releases/releases/latest"><img src="assets/btn-apk.png" height="80" alt="Download the APK"></a>
+  <a href="https://github.com/sylvmrtn/tessel/releases/latest"><img src="assets/btn-apk.png" height="80" alt="Download the APK"></a>
 </p>
 
 <p align="center">
@@ -90,10 +90,10 @@ the internet for three things only.
 
 ## Install
 
-**With Obtainium.** Tap the button above on your phone, or add `https://github.com/sylvmrtn/tessel-releases` in
+**With Obtainium.** Tap the button above on your phone, or add `https://github.com/sylvmrtn/tessel` in
 [Obtainium](https://obtainium.imranr.dev/). Obtainium offers each new version as it comes out.
 
-**By hand.** Download `tessel-vX.Y.apk` from [Releases](https://github.com/sylvmrtn/tessel-releases/releases) and
+**By hand.** Download `tessel-vX.Y.apk` from [Releases](https://github.com/sylvmrtn/tessel/releases) and
 open it.
 
 Then open Tessel and press the home button, and Android asks which home app to use. A short tour shows the gestures

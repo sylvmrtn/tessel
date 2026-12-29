@@ -8,7 +8,7 @@
   is a git submodule:
 
 ```bash
-git clone --recursive https://github.com/sylvmrtn/tessel-releases.git tessel
+git clone --recursive https://github.com/sylvmrtn/tessel.git
 ```
 
 In a clone made without `--recursive`, run `git submodule update --init` first.

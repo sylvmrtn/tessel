@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # The code stays private: the APKs go to a public repo of their own, the one Obtainium follows.
-RELEASES=${TESSEL_RELEASES:-sylvmrtn/tessel-releases}
+RELEASES=${TESSEL_RELEASES:-sylvmrtn/tessel}
 : "${TESSEL_KEYSTORE:?Set TESSEL_KEYSTORE to the release keystore (kept outside the repo), and TESSEL_KEY_ALIAS if it has several keys}"
 [ -z "$(git status --porcelain)" ] || { echo "Commit first: the tree has changes." >&2; exit 1; }
 TAG=$(git describe --tags --exact-match 2>/dev/null) || { echo "Tag this commit first, e.g. git tag v0.2" >&2; exit 1; }
