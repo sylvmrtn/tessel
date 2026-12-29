@@ -34,14 +34,14 @@ since.
 ### home.
 
 The date, the weather, today's events and twelve quick actions you can rename, reorder or hide. A small card
-says how long you've spent on the phone today, compared with yesterday. In the evening, with Tessel+, the card turns
-into a recap of your day.
+says how long you've spent on the phone today, compared with yesterday. In the evening, it turns into a recap of
+your day.
 
 ### hub.
 
 Swipe right. Every notification, missed call and event of the day in one list, sorted into tabs for messages, calls,
-mail and apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or,
-with Tessel+, push it to later, in an hour, tonight or tomorrow morning.
+mail and apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or
+push it to later, in an hour, tonight or tomorrow morning.
 
 ### bar.
 
@@ -83,10 +83,10 @@ switches.
 Your notifications, calendar and contacts are read on the phone and never sent anywhere. Tessel connects to
 the internet for three things only.
 
-- **the weather**, from Open-Meteo, with a position rounded to about 1 km (and BigDataCloud to name the town,
+- the weather, from Open-Meteo, with a position rounded to about 1 km (and BigDataCloud to name the town,
   when the weather follows the phone);
-- **the AI model**, downloaded once from Hugging Face;
-- **Tessel+**, when you activate it.
+- the AI model, downloaded once from Hugging Face;
+- a Tessel+ code, checked once with Polar when you type it.
 
 ## Install
 
@@ -123,13 +123,12 @@ shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 
 ## Free, and Tessel+
 
-All of Tessel is free, with no time limit. The home, the hub and its digest, "later" for any notification, the
-drawer, the bar and its commands, the AI, screen time with its limits, pauses and evening recap, the light theme, and
-on GrapheneOS the security status.
+All of Tessel is free, with no time limit and nothing locked. That covers everything above, the digest, screen time
+with its limits and pauses, the light theme, and on GrapheneOS the security status.
 
-Tessel+ is how you support the work, and it adds ways to make Tessel yours. Four clocks, a row of hours in four
-styles, button shapes and a colour per button, eight accent colours or your own, five fonts, square or accent-coloured
-icons. You choose the amount, from 5 €, once. No subscription, no account.
+Tessel+ is how you support the work. You choose the amount, from 5 €, once, with no subscription and no account.
+As a thank-you, it adds ways to make Tessel yours, four clocks, a row of hours in four styles, button shapes, a colour
+per button, accent colours or your own, five fonts, and square or accent-coloured icons.
 
 I make Tessel on my own, with no ads and nothing collected about you. Your support pays for the hours I put in and
 the next versions.
@@ -137,14 +136,15 @@ the next versions.
 ## Translate Tessel
 
 Tessel speaks French and English. To bring it to your language, add a file in [lang/](lang/) and open a pull
-request: [lang/README.md](lang/README.md) explains how, and half a language is already welcome.
+request. [lang/README.md](lang/README.md) explains how, and a language that is only half done is welcome too.
 
 ## Source code
 
 Tessel is free software under the [GNU General Public License v3](LICENSE), and its whole source is in this repo.
 [BUILDING.md](BUILDING.md) says how to build it and what each permission is for. The name "Tessel" and its icon
 are not covered by the licence, so a fork needs its own. [NOTICE](NOTICE) lists the parts that come from
-elsewhere, Geist, Shizuku's API and llama.cpp, with their licences.
+elsewhere, with their licences, the fonts (Geist, Geist Mono, Doto, Space Grotesk, Source Serif), Shizuku's API and
+llama.cpp.
 
 <br>
 
