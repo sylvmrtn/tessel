@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Android 14 and later &nbsp;·&nbsp; with or without Google &nbsp;·&nbsp; English and French<br>
+  Android 14 and later &nbsp;·&nbsp; English and French<br>
   free, with Tessel+ at the price you choose<br>
   <a href="https://sylvmrtn.github.io/tessel/">sylvmrtn.github.io/tessel</a>, try the bar in your browser
 </p>
@@ -112,7 +112,7 @@ and lets you turn on what you want.
 <summary><b>Check the APK</b></summary>
 <br>
 
-Every version is signed with the same key, and Android refuses an update signed with any other. Each release
+Every version is signed with the same key, and Android refuses an update signed with any other. Its release page
 gives the signing certificate's SHA-256. Compare it with what [AppVerifier](https://github.com/soupslurpr/AppVerifier)
 shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 
@@ -125,8 +125,8 @@ shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 - Android 14 or later, with or without Google services. Tested on GrapheneOS (Android 17); on other Android
   systems, the GrapheneOS-only parts hide themselves.
 - Portrait only.
-- Optional, the accessibility service for the island, and Shizuku for the tools panel. Shizuku's server stops at
-  every reboot and has to be started again.
+- The accessibility service (for the island) and Shizuku (for the tools panel) are optional. Shizuku's server
+  stops at every reboot and has to be started again.
 
 </details>
 
@@ -136,8 +136,8 @@ All of Tessel is free, with no time limit and nothing locked. That covers everyt
 with its limits and pauses, the light theme, and on GrapheneOS the security status.
 
 Tessel+ is how you support the work. You choose the amount, from 5 €, once, with no subscription and no account.
-As a thank-you, it adds ways to make Tessel yours, four clocks, a row of hours in four styles, button shapes, a colour
-per button, accent colours or your own, five fonts, and square or accent-coloured icons.
+As a thank-you, it adds four clocks, a row of hours in four styles, button shapes, a colour per button, accent
+colours or your own, five fonts, and square or accent-coloured icons.
 
 I make Tessel on my own, with no ads and nothing collected about you. Your support pays for the hours I put in and
 the next versions.
