@@ -150,6 +150,9 @@ final class Today extends LinearLayout {
         parts();
     }
 
+    /** The small copy in Réglages › Accueil: the date and the cards only, never folded, its reads also redrawing the home. */
+    boolean preview;
+
     private final View skyRow, dayDots, dotsGap;
     private final TextView gestures;
     private final LinearLayout start;
@@ -246,7 +249,7 @@ final class Today extends LinearLayout {
         int tall = px(DayDots.written(home).equals("none") ? 12 : 30);
         if (dayDots.getLayoutParams().height != tall) { dayDots.getLayoutParams().height = tall; dayDots.requestLayout(); }
         dotsGap.setVisibility(dots ? GONE : VISIBLE);
-        quickBox.setVisibility(Setup.on(prefs, "show_quick") ? VISIBLE : GONE);
+        quickBox.setVisibility(Setup.on(prefs, "show_quick") && !preview ? VISIBLE : GONE);
     }
 
     private int px(float v) { return Math.round(v * dp); }
@@ -577,19 +580,21 @@ final class Today extends LinearLayout {
             sideSub.setText(known ? (where != null ? where.split(",")[0] : Weather.condition()) : weather.getText());
         }
         side.setContentDescription(sideBig.getText() + ", " + sideSub.getText());
-        Weather.refresh(home, this::refresh);
+        Weather.refresh(home, again());
 
         parts();
         startCard();
         quickRows();
         String hint = gestureHint();
-        gestures.setVisibility(hint == null ? GONE : VISIBLE);
+        gestures.setVisibility(hint == null || preview ? GONE : VISIBLE);
+        if (preview) start.setVisibility(GONE);
         gestures.setText(hint);
         gestures.setTextColor(Tile.dim);
         fill(false);
         if (cards.getChildCount() > 1) fill(true); // several cards: small chips on one line, the activity card keeps its size
-        View screen = (View) getParent();
-        if (screen != null && screen.getHeight() > 0 && getWidth() > 0) {
+        View screen = preview ? null : (View) getParent();
+        if (preview) { } // as the home shows it unfolded: what each switch adds stays readable
+        else if (screen != null && screen.getHeight() > 0 && getWidth() > 0) {
             measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             if (getMeasuredHeight() > screen.getHeight()) { // would scroll: fold the cards
                 fill(true);
@@ -610,6 +615,9 @@ final class Today extends LinearLayout {
         }
     }
 
+    /** What a background read calls once done: this card, and the home's too when this is the settings' copy. */
+    private Runnable again() { return preview ? () -> { refresh(); home.today.refresh(); } : this::refresh; }
+
     private void fill(boolean compact) {
         this.compact = compact;
         chips = null;
@@ -625,7 +633,7 @@ final class Today extends LinearLayout {
         if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("aucune note") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
                 Home.notes.isEmpty() ? L.t("aucune") : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
         boolean evening = Setup.on(prefs, "show_recap") && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
-        String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, this::refresh) : null; // read in the background, then here
+        String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, again()) : null; // read in the background, then here
         if (evening) recap(spent);
         else if (spent != null) card("clock", spent[0], 0, spent[1], spent[2], v -> { Setup.tab = L.t("Temps"); home.openSetup(true); });
     }

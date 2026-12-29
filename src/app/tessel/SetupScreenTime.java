@@ -65,7 +65,9 @@ abstract class SetupScreenTime extends SetupSecurity {
         rules.addView(go, new LinearLayout.LayoutParams(px(18), px(18)));
         rules.setOnClickListener(v -> { tab = "Blocage"; build(); body.scrollTo(0, 0); rise(); });
         Ui.pressFade(rules);
-        panel().addView(rules);
+        LinearLayout limits = panel();
+        picture(limits, Scene.LIMITS, 150);
+        limits.addView(rules);
         apps.addView(value(L.t("Lecture"), null, "…"));
         // A week of events: read off the main thread, filled in when there.
         new Thread(() -> {
@@ -189,6 +191,7 @@ abstract class SetupScreenTime extends SetupSecurity {
     void brakesTab() {
         section(L.t("Applis limitées"));
         LinearLayout lims = panel();
+        picture(lims, Scene.LIMITS, 150);
         java.util.Map<String, Integer> own = Limits.all(home);
         java.util.List<android.widget.ImageView> slots = new java.util.ArrayList<>();
         java.util.List<String> slotPkgs = new java.util.ArrayList<>();

@@ -66,10 +66,15 @@ abstract class SetupBase extends LinearLayout {
     }
 
     /** A picture of what the rows under it do, on top of their card: inside it, the section reads as one block. */
+    /** The page is built again after a change: its pictures show at once, without playing in. */
+    static boolean again;
+
     void picture(LinearLayout card, String kind, int heightDp) {
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(heightDp));
         l.topMargin = px(8);
-        card.addView(new Scene(home, kind), l);
+        Scene sc = new Scene(home, kind);
+        sc.shown = again;
+        card.addView(sc, l);
     }
 
     LinearLayout panel() {

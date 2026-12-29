@@ -3672,3 +3672,6 @@ msgstr "processor"
 
 msgid "Mo"
 msgstr "MB"
+
+msgid "Aperçu de l'accueil"
+msgstr "Home preview"

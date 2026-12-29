@@ -42,6 +42,7 @@ abstract class SetupSecurity extends SetupBase {
         Intent security = new Intent(Settings.ACTION_SECURITY_SETTINGS), dev = new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS);
         // The verdict first: what needs a look, each line opening where to fix it. The details follow, to read.
         LinearLayout verdict = panel();
+        picture(verdict, Scene.PRIVACY, 150);
         LinearLayout top = new LinearLayout(home);
         top.setOrientation(VERTICAL);
         top.setPadding(px(16), px(12), px(16), px(10));

@@ -76,16 +76,10 @@ final class Setup extends SetupButtons {
             bar.addView(title);
             head.addView(bar);
         }
-        String pic = SCENES.get(cat == null ? "" : cat[0]);
-        if (pic == null) pictured = ""; // back on the list: the next page rises in again
-        if (pic != null) { // each page opens on its picture, as the welcome's: what it is about, before the rows
-            Scene sc = new Scene(home, pic);
-            sc.shown = tab.equals(pictured); // a setting changed: the same page again, its picture stays put
-            pictured = tab;
-            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(190));
-            pl.bottomMargin = px(4);
-            box.addView(sc, pl);
-        }
+        // As Personnalisation: no picture over the page, one inside the panel it shows. A setting changed: the same page
+        // again, its pictures stay put; back on the list, the next page's play again.
+        again = cat != null && tab.equals(pictured);
+        pictured = cat == null ? "" : tab;
         switch (cat == null ? "" : cat[0]) {
             case "Style": styleTab(); break;
             case "Accueil": homeTab(); break;
@@ -106,11 +100,8 @@ final class Setup extends SetupButtons {
         box.addView(end, new LinearLayout.LayoutParams(1, px(40)));
     }
 
-    /** The picture on top of each page (Scene), where one says what the page holds. */
+    /** The page whose pictures last played. */
     private static String pictured = "";
-    private static final java.util.Map<String, String> SCENES = java.util.Map.of(
-            "Accueil", Scene.DAY, "Activites", Scene.ISLAND, "Apps", Scene.SEARCH, "Commandes", Scene.SEARCH, "Système", Scene.NOTIFS,
-            "Temps", Scene.LIMITS, "Blocage", Scene.LIMITS, "Autorisations", Scene.PRIVACY, "Sécurité", Scene.PRIVACY, "Apropos", Scene.HELLO);
     /** Key, name, what it holds, icon: the list, as Android's settings. */
     private static final String[][] CATEGORIES = {
             // What you set, then (a second card) what you check.
@@ -207,6 +198,49 @@ final class Setup extends SetupButtons {
      * The home's clock as it will look, on the home's own black (or light) ground, so a style can be picked here
      * without going back home. A new pick blurs the old one up and away while the new one rises into focus.
      */
+    /** The home's own card, small, at the top of its switches: each one shows there at once, without a trip home. */
+    private Today live;
+
+    private View homePreview() {
+        if (live == null) {
+            live = new Today(home, (what, from) -> { });
+            live.preview = true;
+            live.setPadding(px(16), px(14), px(16), px(18));
+            live.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        }
+        if (live.getParent() != null) ((android.view.ViewGroup) live.getParent()).removeView(live);
+        int inner = getResources().getDisplayMetrics().widthPixels; // drawn at the home's width, then shrunk: the same line breaks
+        FrameLayout frame = new FrameLayout(home) {
+            @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) { return true; } // a picture: its taps stay here
+            @Override protected void onMeasure(int ws, int hs) {
+                int w = MeasureSpec.getSize(ws);
+                live.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                float s = w / (float) inner;
+                live.setPivotX(0);
+                live.setPivotY(0);
+                live.setScaleX(s);
+                live.setScaleY(s);
+                setMeasuredDimension(w, Math.round(live.getMeasuredHeight() * s));
+            }
+            @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+                live.layout(0, 0, live.getMeasuredWidth(), live.getMeasuredHeight());
+            }
+        };
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Tile.bg);
+        g.setCornerRadius(px(18));
+        g.setStroke(Math.max(1, px(1)), Tile.line);
+        frame.setBackground(g);
+        frame.setClipToOutline(true);
+        frame.setContentDescription(L.t("Aperçu de l'accueil"));
+        frame.addView(live);
+        live.refresh();
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(px(16), px(10), px(16), px(4));
+        frame.setLayoutParams(lp);
+        return frame;
+    }
+
     private View clockPreview() {
         String style = prefs.getString("clock", "date");
         android.widget.FrameLayout box = new android.widget.FrameLayout(home);
@@ -512,6 +546,7 @@ final class Setup extends SetupButtons {
     private void aboutTab() {
         section(L.t("Tessel"));
         LinearLayout me = panel();
+        picture(me, Scene.HELLO, 150);
         me.addView(row(L.t("Présentation"), L.t("ce que fait Tessel, ce qu'il garde pour lui"), L.t("Revoir"), v -> home.replayWelcome()));
         me.addView(row("Tessel+", Plus.status(home), L.t("Ouvrir"), v -> { tab = "Plus"; build(); body.scrollTo(0, 0); rise(); }));
         try {
@@ -539,6 +574,7 @@ final class Setup extends SetupButtons {
         quickSection();
         section(L.t("Cartes de l'accueil"));
         LinearLayout parts = panel();
+        parts.addView(homePreview());
         parts.addView(choice(L.t("À côté de la date"), new String[]{"none", "weather", "battery"}, new String[]{L.t("Rien"), L.t("Météo"), L.t("Batterie")},
                 prefs.getString("date_side", "none"), v -> { prefs.edit().putString("date_side", v).apply(); saved(); }));
         String who = prefs.getString("greet_name", "");
@@ -584,6 +620,7 @@ final class Setup extends SetupButtons {
     private void activitiesTab() {
         section(L.t("Activités affichées"));
         LinearLayout acts = panel();
+        picture(acts, Scene.ISLAND, 150);
         for (String[] a : ACTS) {
             acts.addView(toggle(L.t(a[1]), L.t(a[2]), on(prefs, a[0]), v -> { prefs.edit().putBoolean(a[0], v).apply(); saved(); Island.settingsChanged(); }));
             if (a[0].equals("act_msg") && on(prefs, a[0]))
@@ -631,6 +668,7 @@ final class Setup extends SetupButtons {
                 prefs.getString("msg_app", Sender.SMS), v -> { prefs.edit().putString("msg_app", v).apply(); saved(); }));
         section(L.t("Barre de recherche"));
         LinearLayout bar = panel();
+        picture(bar, Scene.SEARCH, 150);
         bar.addView(row(L.t("Les commandes"), L.t("@ message, # appel, - tâche, + minuteur, ? IA…"), L.t("Ouvrir"), v -> { tab = L.t("Commandes"); build(); body.scrollTo(0, 0); rise(); }));
         bar.addView(toggle(L.t("Commandes au toucher"), L.t("@ # - ! + : ? au-dessus de la barre"), on(prefs, "bar_commands"), v -> { prefs.edit().putBoolean("bar_commands", v).apply(); saved(); }));
         bar.addView(toggle(L.t("Exemples qui défilent"), L.t("dans le champ vide"), on(prefs, "bar_hints"), v -> { prefs.edit().putBoolean("bar_hints", v).apply(); saved(); }));
@@ -655,6 +693,7 @@ final class Setup extends SetupButtons {
     private void commandsTab() {
         section(L.t("Au début de la barre"));
         LinearLayout help = panel();
+        picture(help, Scene.SEARCH, 150);
         String[][] cmds = {{"@", "Écrire un message", "@marie on mange ensemble ?"}, {"#", "Appeler", "#maman ou #0612…"},
                 {"-", "Nouvelle tâche", "-acheter du pain"}, {"!", "Nouvelle note", "!une idée"},
                 {"+", "Minuteur", "+5, +30s, +1h30"}, {":", "Alarme", ":7h30 marche"}, {"?", "Demander à l'IA", "?capitale du Japon"}, {"=", "Calcul", "12 × 3 + 4"}};
@@ -677,6 +716,7 @@ final class Setup extends SetupButtons {
         }
         section(L.t("Hub"));
         LinearLayout hub = panel();
+        picture(hub, Scene.NOTIFS, 150);
         hub.addView(row(L.t("Applis du hub"), L.t("quelle appli va où, lesquelles masquer"), L.t("Choisir"), v -> home.hubApps()));
         hub.addView(choice(L.t("Onglets"), new String[]{"bottom", "top"}, new String[]{L.t("En bas"), L.t("En haut")},
                 prefs.getBoolean("hub_tabs_bottom", true) ? "bottom" : "top",
@@ -714,6 +754,7 @@ final class Setup extends SetupButtons {
                 isHome, v -> home.start(new Intent(Settings.ACTION_HOME_SETTINGS), v)));
         section(L.t("Ce que Tessel lit"));
         LinearLayout read = panel();
+        picture(read, Scene.PRIVACY, 150);
         View.OnClickListener ask = v -> home.askPermissions();
         read.addView(access("phone", L.t("Appels"), L.t("les appels manqués sur l'accueil"), home.granted(Manifest.permission.READ_CALL_LOG), ask));
         read.addView(access("calendar", L.t("Agenda"), L.t("le prochain événement"), home.granted(Manifest.permission.READ_CALENDAR), ask));
