@@ -226,7 +226,7 @@ public abstract class HomeOpen extends HomeNotebook {
 
     }
 
-    /** After an action, the bar stays: empty, with the day's cards and the new one open (as Minimal's Commands). */
+    /** After an action, the bar stays: empty, with the day's cards and the new one open. */
     private void stay(long at) {
         Journal.openOnly(at);
         search.setText("");

@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A conversation over the home, as Minimal OS's: the messages in bubbles above a "Message <name>" line, and the bar
+ * A conversation over the home: the messages in bubbles above a "Message <name>" line, and the bar
  * becomes the field to write in. Received messages come from the conversation's notification; what is written goes to
  * the chosen app (Signal, WhatsApp or Messages) with the text ready, to be sent there.
  */

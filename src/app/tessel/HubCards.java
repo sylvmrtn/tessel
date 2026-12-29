@@ -73,7 +73,7 @@ abstract class HubCards extends HubSources {
         return card;
     }
 
-    /** A card's action as Minimal OS writes it: a dim word and ↗, 48dp tall to touch; `say` is read aloud. */
+    /** A card's action: a dim word and ↗, 48dp tall to touch; `say` is read aloud. */
     static LinearLayout link(Context c, String text, String say, View.OnClickListener go) {
         float d = c.getResources().getDisplayMetrics().density;
         LinearLayout out = new LinearLayout(c);

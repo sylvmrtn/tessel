@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Notes or tasks, over the home, as Minimal OS's notes: a header with a count, search and add, category tabs, and one
+ * Notes or tasks, over the home: a header with a count, search and add, category tabs, and one
  * outlined card per entry with its category icon, label and time. Tasks have two tabs, to do and done, and an optional
  * tag of the user's own (Travail, Courses…).
  */

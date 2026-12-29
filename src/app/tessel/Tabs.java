@@ -9,7 +9,7 @@ import android.widget.TextView;
 
 import java.util.Locale;
 
-/** Tessel's one tab style, as Minimal OS's: small caps sharing the width, the open one in ink over an accent underline. */
+/** Tessel's one tab style: small caps sharing the width, the open one in ink over an accent underline. */
 final class Tabs {
     private Tabs() {}
 

@@ -62,7 +62,7 @@ public abstract class HomeDrafts extends HomeBase {
         return c.getTimeInMillis();
     }
 
-    /** The draft card, as Minimal OS's: Alarme · brouillon, the time large, its day and name, then ↵ Régler l'alarme. */
+    /** The draft card: Alarme · brouillon, the time large, its day and name, then ↵ Régler l'alarme. */
     View alarmDraft(Cmd c) {
         String[] a = c.arg.split(":", 3);
         int hh = Integer.parseInt(a[0]), mm = Integer.parseInt(a[1]);
@@ -207,7 +207,7 @@ public abstract class HomeDrafts extends HomeBase {
         }
     }
 
-    /** Three large buttons above the bar, as Minimal's: the text becomes a task, a note, or a web search. */
+    /** Three large buttons above the bar: the text becomes a task, a note, or a web search. */
     View choice() {
         String typed = search.getText().toString().trim();
         LinearLayout row = new LinearLayout(this);
@@ -246,7 +246,7 @@ public abstract class HomeDrafts extends HomeBase {
         return row;
     }
 
-    /** The timer draft, as Minimal's: Minuteur · brouillon, the time large, Prêt, then ↵ Lancer le minuteur. */
+    /** The timer draft: Minuteur · brouillon, the time large, Prêt, then ↵ Lancer le minuteur. */
     View timerDraft(Cmd c) {
         int s = Integer.parseInt(c.arg);
         LinearLayout card = new LinearLayout(this);

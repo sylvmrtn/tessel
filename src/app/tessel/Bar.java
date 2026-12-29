@@ -46,7 +46,7 @@ final class Bar extends LinearLayout {
         setGravity(Gravity.CENTER_VERTICAL);
         setPadding(px(14), 0, px(10), 0);
 
-        mark = new Mark(c); // shown only while a command is typed, like Minimal OS's plain field
+        mark = new Mark(c); // shown only while a command is typed: at rest, a plain field
         mark.setVisibility(GONE);
         addView(mark, new LayoutParams(px(34), px(34)));
 
@@ -199,7 +199,7 @@ final class Bar extends LinearLayout {
             }
             face.draw(c);
         } else {
-            paint.setStyle(Paint.Style.STROKE); // an outlined pill, as Minimal OS; a faint fill while typing
+            paint.setStyle(Paint.Style.STROKE); // an outlined pill; a faint fill while typing
             paint.setStrokeWidth(1.5f * dp);
             paint.setColor(Tile.edge); // the launcher's main control: the marked edge, as what floats
             rect.inset(0.75f * dp, 0.75f * dp);

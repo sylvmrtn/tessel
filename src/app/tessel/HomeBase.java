@@ -159,7 +159,7 @@ public abstract class HomeBase extends Activity implements Hub.Host {
     static final String[][] HELP = {
             {"@", "@nom message, écrire un message", "message"}, {"#", "#nom ou #numéro, appeler", "appel"},
             {"-", "-texte, nouvelle tâche", "tâche"}, {"!", "!texte, nouvelle note", "note"},
-            {"+", "+5, +30s, +1h30, minuteur", "minuteur"}, {":", ":7h30 texte, alarme", "alarme"}, {"?", "?question, demander à l'IA", "IA"}, // as Minimal OS; the web stays on the Web button
+            {"+", "+5, +30s, +1h30, minuteur", "minuteur"}, {":", ":7h30 texte, alarme", "alarme"}, {"?", "?question, demander à l'IA", "IA"}, // the web stays on the Web button
     };
 
     /** "Alex Morgan" → "AM"; a number → "#". */

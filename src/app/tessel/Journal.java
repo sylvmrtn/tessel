@@ -374,7 +374,7 @@ final class Journal {
                 big.setPaintFlags(big.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
             }
         }
-        if (k.equals(TASK) && !ref.isEmpty() && h.findEntry(false, parse(ref)) != null) { // its icon ticks it, as Minimal's card
+        if (k.equals(TASK) && !ref.isEmpty() && h.findEntry(false, parse(ref)) != null) { // its icon ticks it
             android.view.View check = ((android.view.ViewGroup) c.getChildAt(0)).getChildAt(0);
             check.setContentDescription(L.t("Cocher ") + title);
             check.setOnClickListener(v -> {
@@ -402,7 +402,7 @@ final class Journal {
             c.setContentDescription(kind + ", " + when + L.t(", ouvert"));
             return c;
         }
-        if (opened && !k.equals(TIMER) && !k.equals(ALARM)) { // open, as Minimal's: head, rule, the thing, rule, link + buttons
+        if (opened && !k.equals(TIMER) && !k.equals(ALARM)) { // open: head, rule, the thing, rule, link + buttons
             String raw = (k.equals(NOTE) || k.equals(TASK)) && !ref.isEmpty() ? h.findEntry(k.equals(NOTE), parse(ref)) : null;
             boolean gone = k.equals(DONE) || k.equals(TASK) && raw == null;
             android.widget.LinearLayout body = new android.widget.LinearLayout(h);
@@ -482,7 +482,7 @@ final class Journal {
         return c;
     }
 
-    /** The open timer card, as Minimal OS's: header, rule, the time large, its state, rule, Open Clock and round buttons. */
+    /** The open timer card: header, rule, the time large, its state, rule, Open Clock and round buttons. */
     private static android.view.View timer(Home h, android.widget.LinearLayout card, String kind, String when, String time,
                                            boolean paused, android.view.View.OnClickListener toggle,
                                            android.view.View.OnClickListener stop, long end, Runnable redraw) {

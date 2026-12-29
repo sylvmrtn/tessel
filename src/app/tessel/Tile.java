@@ -17,7 +17,7 @@ final class Tile extends View {
     static final String APP = "app", TASKS = "tasks", NOTES = "notes", WEB = "web", CONTACT = "contact", CALC = "calc",
             EVENT = "event", SETTING = "setting", ASK = "ask";
     /** Tessel's one colour, picked in the home menu (red by default). */
-    /** The outline every surface is drawn with, as Minimal OS: no fill, a quiet grey border. */
+    /** The outline every surface is drawn with: no fill, a quiet grey border. */
     static int line;
 
     /**

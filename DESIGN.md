@@ -1,6 +1,6 @@
 # Tessel: design guideline
 
-Read this before adding a page, a card or a feature. Tessel is a quiet launcher, in the spirit of Minimal OS: black,
+Read this before adding a page, a card or a feature. Tessel is a quiet launcher, its look inspired by Minimal OS: black,
 one red accent, white text, few words, nothing that competes for attention. Every rule below exists because breaking it
 has already happened once.
 
@@ -109,7 +109,7 @@ All icons are drawn by Tessel from path strings on a **24 × 24 grid**, stroked 
   - plain verbs: `pause`, `play`, `stop`, `bellslash` (turn off), `bell` (turn on), `trash`, `pencil` (edit)
 - Card kind icons are in `accentInk`; action icons in round buttons are `ink` on `Tile.line`; chevrons and secondary
   icons are `dim`.
-- **Universal icons stand alone** (as Minimal OS): `trash`, `pause`, `play`, `stop`, `bell`, `bellslash` in the 56 dp
+- **Universal icons stand alone**: `trash`, `pause`, `play`, `stop`, `bell`, `bellslash` in the 56 dp
   footer buttons of an open card have no word. A lit button (accent fill) shows the mode in use.
 - **Any other icon is never alone**: every round button has one short word beneath it (11sp, dim): "Ajouter", "Écrire",
   "Tâches", "Notes", "Répondre", "Rappeler", "Horloge", "Pause", "Arrêter", "Désactiver", "Supprimer". One word, a verb

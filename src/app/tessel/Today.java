@@ -21,7 +21,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * The home screen, as Minimal OS's: the date, the weather, the day as a row of dots, what comes next (an event, a task,
+ * The home screen: the date, the weather, the day as a row of dots, what comes next (an event, a task,
  * missed calls), and twelve quick actions. The search bar stays below.
  */
 final class Today extends LinearLayout {

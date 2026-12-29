@@ -385,7 +385,7 @@ public abstract class HomeSearch extends HomeDrafts {
                 if (draft != null) rows.add(0, draft);
                 else {
                     boolean none = rows.isEmpty();
-                    rows.add(0, CHOICE); // what to do with the text: right above the bar, as Minimal's Task · Note · Ask
+                    rows.add(0, CHOICE); // what to do with the text: right above the bar, Task · Note · Ask
                     if (none) rows.add(1, NOTHING); // said plainly; a contact found later takes its place
                 }
             }

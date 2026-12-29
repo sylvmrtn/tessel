@@ -39,7 +39,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The hub, a swipe left away (as Minimal OS's): messages, calls, mail, app alerts and today's events in one list of
+ * The hub, a swipe left away: messages, calls, mail, app alerts and today's events in one list of
  * cards, newest first, with tabs; reply right here when the app allows it. Everything stays on the phone.
  */
 final class Hub extends HubRows {    /** The apps whose notifications the hub leaves out (a set of packages in the "tessel" prefs). */
