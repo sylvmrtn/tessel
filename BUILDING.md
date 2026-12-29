@@ -68,7 +68,6 @@ Tessel asks for a lot, so here is what each one is for.
 | Call log, contacts | missed calls in the hub, the `@` and `#` commands |
 | SMS | playing a voice message from the default SMS app |
 | Calendar | today's events on the home screen and in the hub |
-| Photos and videos | opening the gallery on the latest photo from the camera's thumbnail |
 | Microphone | voice memos in notes, asked the first time you record |
 | Usage access | screen time and limits |
 | Do Not Disturb, system settings | the panel's Do Not Disturb, rotation and brightness |
@@ -83,6 +82,7 @@ Nothing you type, and nothing read from a notification, is ever passed to a Shiz
 ```
 src/app/tessel/     the whole app, plain Java, no libraries except Shizuku's API
 res/                icons, the Geist font
+app-assets/fonts/   the other fonts to choose from (SIL OFL)
 jni/                the on-phone AI: llama.cpp (submodule) and its JNI bridge
 test/               parser checks, run by build.sh
 libs/shizuku/       Shizuku API jars

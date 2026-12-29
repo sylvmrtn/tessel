@@ -21,7 +21,10 @@ final class AppIcon extends AdaptiveIconDrawable {
     private boolean sandbox;
 
     /** Top, bottom, drawing (0: the app's glyph in white). */
-    /** The drawer's icon style, from the réglages ("icon_style"): ios (the default), round, or mono (Tessel's quiet one). */
+    /**
+     * The drawer's icon style, from the réglages ("icon_style"): ios (the default), round, or mono (Tessel's quiet one);
+     * for supporters also square (barely rounded) and accent (mono's glyph in the accent, as Nothing's).
+     */
     static String style = "ios";
 
     private static final java.util.Map<String, int[]> SYSTEM = java.util.Map.ofEntries(
@@ -92,6 +95,7 @@ final class AppIcon extends AdaptiveIconDrawable {
             if (d != null) { android.graphics.Rect r = d.copyBounds(); r.offset(b.left, b.top); d.setBounds(r); }
         clip.reset();
         if (style.equals("ios")) squircle(clip, new RectF(b), b.width() * 0.225f);
+        else if (style.equals("square")) clip.addRoundRect(new RectF(b), b.width() * 0.09f, b.width() * 0.09f, Path.Direction.CW);
         else clip.addCircle(b.exactCenterX(), b.exactCenterY(), b.width() / 2f, Path.Direction.CW);
     }
 
@@ -99,7 +103,7 @@ final class AppIcon extends AdaptiveIconDrawable {
         android.graphics.Rect b = getBounds();
         int save = alpha < 255 ? c.saveLayerAlpha(b.left, b.top, b.right, b.bottom, alpha) : c.save();
         c.clipPath(clip);
-        if (style.equals("mono")) { mono(c); c.restoreToCount(save); return; }
+        if (style.equals("mono") || style.equals("accent")) { mono(c); c.restoreToCount(save); return; }
         if (getBackground() != null) getBackground().draw(c);
         if (getForeground() != null) {
             int lift = c.save();
@@ -131,7 +135,7 @@ final class AppIcon extends AdaptiveIconDrawable {
         if (m != null) {
             monoPaint.setColor(Tile.line);
             c.drawRect(b, monoPaint);
-            m.setColorFilter(new android.graphics.PorterDuffColorFilter(Tile.ink, android.graphics.PorterDuff.Mode.SRC_IN));
+            m.setColorFilter(new android.graphics.PorterDuffColorFilter(style.equals("accent") ? Tile.accentInk : Tile.ink, android.graphics.PorterDuff.Mode.SRC_IN));
             m.draw(c);
             return;
         }

@@ -23,7 +23,7 @@ abstract class SetupBase extends LinearLayout {
     static final int[] ACCENTS = {0xFFD71921, 0xFFE8735A, 0xFFFF6A13, 0xFFF2C200, 0xFF2DBE60, 0xFF2F6BFF, 0xFF9B5CFF, 0xFFF2F2F2};
 
     /** The accent colours' names, for TalkBack, in ACCENTS' order. */
-    private static final String[] ACCENT_NAMES = {"Rouge", "Corail", "Orange", "Jaune", "Vert", "Bleu", "Violet", "Blanc"};
+    static final String[] ACCENT_NAMES = {"Rouge", "Corail", "Orange", "Jaune", "Vert", "Bleu", "Violet", "Blanc"};
 
     Home home; // these six are set once, by Setup's constructor
     SharedPreferences prefs;
@@ -254,7 +254,7 @@ abstract class SetupBase extends LinearLayout {
             });
             seg.addView(t);
         }
-        if (getResources().getConfiguration().fontScale >= 1.3f) { // no room beside the label: under it
+        if (getResources().getConfiguration().fontScale >= 1.3f || keys.length > 4) { // no room beside the label: under it
             r.setOrientation(LinearLayout.VERTICAL);
             r.setGravity(Gravity.START);
             r.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -273,7 +273,7 @@ abstract class SetupBase extends LinearLayout {
         r.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         LinearLayout dots = new LinearLayout(home);
         dots.setPadding(0, px(4), 0, 0);
-        int current = prefs.getInt("accent", ACCENTS[0]);
+        int current = prefs.getInt("accent", ACCENTS[0]); // shown to supporters only
         for (int at = 0; at < ACCENTS.length; at++) {
             int c = ACCENTS[at];
             View d = new View(home);
@@ -284,16 +284,63 @@ abstract class SetupBase extends LinearLayout {
             else if (Math.abs(android.graphics.Color.luminance(c) - android.graphics.Color.luminance(Tile.bg)) < 0.2f)
                 g.setStroke(Math.max(1, Math.round(dp)), Tile.dim);
             d.setBackground(g);
-            d.setOnClickListener(v -> { if (!plus(L.t("Les couleurs d'accent font partie de Tessel+."))) return; prefs.edit().putInt("accent", c).apply(); apply(); });
+            d.setOnClickListener(v -> { prefs.edit().putInt("accent", c).apply(); apply(); });
             d.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(48), 1); // a 32 dp dot in a 48 dp target
             FrameWrap w = new FrameWrap(home, d, px(32));
-            w.setContentDescription(ACCENT_NAMES[at]);
+            w.setContentDescription(L.t(ACCENT_NAMES[at]));
             w.setStateDescription(c == current ? "choisie" : null);
             dots.addView(w, lp);
         }
+        // The ninth: a colour of one's own, typed as HEX; shown in it once chosen, else as a +
+        boolean own = java.util.Arrays.stream(ACCENTS).noneMatch(x -> x == current);
+        TextView mine = new TextView(home);
+        mine.setGravity(Gravity.CENTER);
+        mine.setText(own ? "" : "+");
+        mine.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        mine.setTextColor(Tile.dim);
+        GradientDrawable mg = new GradientDrawable();
+        mg.setShape(GradientDrawable.OVAL);
+        mg.setColor(own ? current : 0);
+        mg.setStroke(own ? px(3) : Math.max(1, Math.round(dp)), own ? Tile.ink : Tile.dim);
+        mine.setBackground(mg);
+        mine.setOnClickListener(v -> ownAccent(own ? current : 0));
+        mine.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameWrap mw = new FrameWrap(home, mine, px(32));
+        mw.setContentDescription(L.t("Ta couleur, en code HEX"));
+        mw.setStateDescription(own ? "choisie" : null);
+        dots.addView(mw, new LinearLayout.LayoutParams(0, px(48), 1));
         r.addView(dots, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return r;
+    }
+
+    /** Asks for a HEX colour, shown in a dot beside what is typed; one too dark for black is lifted, and said so. */
+    private void ownAccent(int was) {
+        android.widget.EditText e = Sheet.ask(home, L.t("Ta couleur"), "#3A7BFF", was == 0 ? "#" : String.format("#%06X", was & 0xFFFFFF), 7, L.t("Choisir"), typed -> {
+            int c = Tile.hex(typed);
+            if (c == 0) { home.toast(L.t("Code incompris, par exemple #3A7BFF")); return; }
+            int shown = Tile.visible(c);
+            if (shown != c) home.toast(L.t("Éclaircie pour se voir sur le noir"));
+            prefs.edit().putInt("accent", shown).apply();
+            apply();
+        }, null, null);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        GradientDrawable swatch = new GradientDrawable();
+        swatch.setShape(GradientDrawable.OVAL);
+        swatch.setSize(px(22), px(22));
+        swatch.setStroke(Math.max(1, Math.round(dp)), Tile.dim);
+        e.setCompoundDrawablePadding(px(10));
+        Runnable paint = () -> {
+            int c = Tile.hex(e.getText().toString());
+            swatch.setColor(c == 0 ? 0 : Tile.visible(c));
+            e.setCompoundDrawablesRelativeWithIntrinsicBounds(swatch, null, null, null);
+        };
+        paint.run();
+        e.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) { paint.run(); }
+        });
     }
 
     /** Centres a square view of size s in its cell. */
@@ -308,7 +355,6 @@ abstract class SetupBase extends LinearLayout {
     // ---------- Called here, written in a part above ----------
 
     abstract void build();
-    abstract boolean plus(String why);
     abstract View value(String label, String sub, String v);
     abstract View value(String label, String sub, String v, boolean warn);
     abstract View value(String label, String sub, String v, TextView t);

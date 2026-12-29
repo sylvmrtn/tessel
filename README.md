@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Android 14 and later &nbsp;·&nbsp; with or without Google &nbsp;·&nbsp; English and French &nbsp;·&nbsp; free, with Tessel+ for 12 € once
+  Android 14 and later &nbsp;·&nbsp; with or without Google &nbsp;·&nbsp; English and French &nbsp;·&nbsp; free, with Tessel+ at the price you choose
 </p>
 
 <br>
@@ -123,15 +123,21 @@ shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 
 ## Free, and Tessel+
 
-The launcher is free, with the home, the hub, the drawer, the bar and its commands, the AI, and on GrapheneOS the
-security status. No time limit.
+All of Tessel is free, with no time limit. The home, the hub and its digest, "later" for any notification, the
+drawer, the bar and its commands, the AI, screen time with its limits, pauses and evening recap, the light theme, and
+on GrapheneOS the security status.
 
-Tessel+ adds the scheduled digest, pushing notifications to later, limits and pauses before apps, the evening
-recap, accent colours and the light theme. Try it for 14 days,
-then it's 12 € once. No subscription, no account.
+Tessel+ is how you support the work, and it adds ways to make Tessel yours. Four clocks, a row of hours in four
+styles, button shapes and a colour per button, eight accent colours or your own, five fonts, square or accent-coloured
+icons. You choose the amount, from 5 €, once. No subscription, no account.
 
-Tessel+ is also how you support the work. I make Tessel on my own, with no ads and nothing collected about you, and
-the 12 € pays for the hours I put in and the next versions.
+I make Tessel on my own, with no ads and nothing collected about you. Your support pays for the hours I put in and
+the next versions.
+
+## Translate Tessel
+
+Tessel speaks French and English. To bring it to your language, add a file in [lang/](lang/) and open a pull
+request: [lang/README.md](lang/README.md) explains how, and half a language is already welcome.
 
 ## Source code
 

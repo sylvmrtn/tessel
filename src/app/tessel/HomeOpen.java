@@ -78,8 +78,14 @@ public abstract class HomeOpen extends HomeNotebook {
         return found;
     }
 
+    /** The icon style that applies: a supporter's square or accent icons go back to iOS without Tessel+. */
+    static String iconStyle(android.content.SharedPreferences p) {
+        String s = p.getString("icon_style", "ios");
+        return !Plus.has(p) && (s.equals("square") || s.equals("accent")) ? "ios" : s;
+    }
+
     void loadApps() {
-        AppIcon.style = prefs.getString("icon_style", "ios");
+        AppIcon.style = iconStyle(prefs);
         List<App> found = null;
         if (ahead != null) {
             try { found = ahead.get(); } catch (Exception e) { found = null; } // read again below

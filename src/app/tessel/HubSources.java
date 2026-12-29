@@ -83,7 +83,6 @@ abstract class HubSources extends HubBase {
 
     /** The chosen notifications leave the hub and come back later, as new: in an hour, this evening or tomorrow morning. */
     void laterPicked() {
-        if (!Plus.has(getContext()) && getContext() instanceof Home h) { Plus.offer(h, L.t("Remettre à plus tard fait partie de Tessel+.")); return; }
         java.util.Calendar c = java.util.Calendar.getInstance();
         int hour = c.get(java.util.Calendar.HOUR_OF_DAY);
         long now = c.getTimeInMillis();
@@ -402,7 +401,7 @@ abstract class HubSources extends HubBase {
         i.kind = APPS;
         i.badge = "alarm";
         i.who = "Alarme";
-        String hm = new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at));
+        String hm = new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
         i.preview = DateUtils.isToday(at) ? L.t("Sonne à ") + hm // a capital, as the other rows' text
                 : DateUtils.isToday(at - DateUtils.DAY_IN_MILLIS) ? L.t("Sonne demain à ") + hm
                 : L.t("Sonne ") + new SimpleDateFormat("EEEE", L.locale()).format(new Date(at)) + L.t(" à ") + hm;
@@ -434,7 +433,7 @@ abstract class HubSources extends HubBase {
             i.badge = "timer";
             CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
             i.who = TextUtils.isEmpty(title) ? "Minuteur" : title.toString();
-            i.preview = end > 0 ? L.t("Sonne à ") + android.text.format.DateFormat.format("HH:mm", end)
+            i.preview = end > 0 ? L.t("Sonne à ") + android.text.format.DateFormat.format(Ui.hm(), end)
                     : L.t("En pause · ") + Island.clock(-end + 999) + L.t(" restantes");
             i.source = home.appLabel(sbn.getPackageName());
             i.pkg = sbn.getPackageName();
@@ -494,7 +493,7 @@ abstract class HubSources extends HubBase {
     // ---------- Views ----------
 
     static String time(long at) {
-        return DateUtils.isToday(at) ? new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at))
+        return DateUtils.isToday(at) ? new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at))
                 : new SimpleDateFormat("EEE d", L.locale()).format(new Date(at)).replace(".", "");
     }
 

@@ -226,8 +226,8 @@ final class Shade extends ShadeEdit {
         status.setGravity(Gravity.CENTER_VERTICAL);
         status.setPadding(px(4), 0, px(4), px(6));
         android.widget.TextClock clock = new android.widget.TextClock(ui);
-        clock.setFormat24Hour("HH:mm");
-        clock.setFormat12Hour("h:mm");
+        clock.setFormat24Hour(Ui.h24 ? "HH:mm" : "h:mm"); // as chosen in Personnalisation, whatever the phone says
+        clock.setFormat12Hour(Ui.h24 ? "HH:mm" : "h:mm");
         clock.setTextColor(Tile.ink);
         clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         clock.setTypeface(Ui.face(600));

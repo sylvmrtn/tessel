@@ -130,7 +130,9 @@ final class Ui {
             return card.getRootView().getHeight() - (at[1] - card.getTranslationY());
         }
 
-        private void dimTo(float f) { getWindow().setDimAmount(dim * f); }
+        private void dimTo(float f) {
+            if (getWindow().getDecorView().isAttachedToWindow()) getWindow().setDimAmount(dim * f); // gone with a rebuilt page
+        }
 
         @Override public void show() {
             getWindow().setWindowAnimations(0);
@@ -157,7 +159,10 @@ final class Ui {
             float to = away(), from = card.getTranslationY();
             card.animate().translationY(to).setDuration(T_CLOSE).setInterpolator(SPRING)
                     .setUpdateListener(a -> dimTo(1 - (card.getTranslationY() - from) / Math.max(1, to - from)))
-                    .withEndAction(() -> { card.setTranslationY(0); Rising.super.dismiss(); }).start();
+                    .withEndAction(() -> {
+                        card.setTranslationY(0);
+                        if (getWindow().getDecorView().isAttachedToWindow()) Rising.super.dismiss();
+                    }).start();
         }
     }
 
@@ -277,11 +282,66 @@ final class Ui {
     static android.content.res.Resources res;
     private static final android.util.SparseArray<Typeface> faces = new android.util.SparseArray<>();
 
-    /** Geist (res/font, SIL OFL) at the nearest of its five weights: 300, 400, 500, 600, 700. */
+    /** The typeface chosen in the settings (FONTS), and where its file is; Geist by default. */
+    static String family = "geist";
+    static android.content.res.AssetManager assets;
+    /** The fonts to choose from: key, name. Geist in res/font; the others variable fonts in app-assets/fonts (SIL OFL). */
+    static final String[][] FONTS = {{"geist", "Geist"}, {"geistmono", "Geist Mono"}, {"spacegrotesk", "Space Grotesk"},
+            {"sourceserif4", "Source Serif"}, {"system", "Celle du téléphone"}};
+
+    /** Switches the typeface; views made from now on use it. */
+    static void family(String key, android.content.res.AssetManager a) {
+        if (a != null) assets = a;
+        if (key.equals(family)) return;
+        family = key;
+        faces.clear();
+    }
+
+    /** 24 h or 12 h, as chosen in Personnalisation (Today.h24): set with the theme. */
+    static boolean h24 = true;
+
+    /** The hour and minute pattern for that choice. */
+    static String hm() { return h24 ? "HH:mm" : "h:mm a"; }
+
+    private static Typeface doto;
+
+    /** Doto (app-assets/fonts, SIL OFL), the dots of the "points" clock; Geist when it cannot load. */
+    static Typeface doto() {
+        if (doto == null && assets != null) {
+            try { doto = new Typeface.Builder(assets, "fonts/doto.ttf").setFontVariationSettings("'wght' 700, 'ROND' 0").build(); }
+            catch (RuntimeException e) { doto = null; }
+        }
+        return doto != null ? doto : face(600);
+    }
+
+    /** A font of FONTS at a weight, whichever is chosen: the settings show each in itself. */
+    static Typeface faceOf(String key, int weight) {
+        if (key.equals(family)) return face(weight);
+        String was = family;
+        android.util.SparseArray<Typeface> kept = faces.clone();
+        family = key;
+        faces.clear();
+        Typeface f = face(weight);
+        family = was;
+        faces.clear();
+        for (int i = 0; i < kept.size(); i++) faces.put(kept.keyAt(i), kept.valueAt(i));
+        return f;
+    }
+
+    /** The chosen typeface at the nearest of five weights: 300, 400, 500, 600, 700. */
     static Typeface face(int weight) {
         int w = weight <= 350 ? 300 : weight <= 450 ? 400 : weight <= 550 ? 500 : weight <= 650 ? 600 : 700;
         Typeface f = faces.get(w);
         if (f != null) return f;
+        if (family.equals("system")) f = Typeface.create(Typeface.DEFAULT, w, false);
+        else if (!family.equals("geist") && assets != null) {
+            try {
+                f = new Typeface.Builder(assets, "fonts/" + family + ".ttf").setFontVariationSettings("'wght' " + w).build();
+            } catch (RuntimeException e) {
+                f = null;
+            }
+        }
+        if (f != null) { faces.put(w, f); return f; }
         try {
             int id = w == 300 ? R.font.geist_light : w == 400 ? R.font.geist_regular : w == 500 ? R.font.geist_medium
                     : w == 600 ? R.font.geist_semibold : R.font.geist_bold;

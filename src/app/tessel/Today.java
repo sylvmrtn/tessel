@@ -243,6 +243,8 @@ final class Today extends LinearLayout {
         side.setVisibility("none".equals(beside) ? GONE : VISIBLE);
         boolean dots = Setup.on(prefs, "show_dots");
         dayDots.setVisibility(dots ? VISIBLE : GONE);
+        int tall = px(DayDots.written(home).equals("none") ? 12 : 30);
+        if (dayDots.getLayoutParams().height != tall) { dayDots.getLayoutParams().height = tall; dayDots.requestLayout(); }
         dotsGap.setVisibility(dots ? GONE : VISIBLE);
         quickBox.setVisibility(Setup.on(prefs, "show_quick") ? VISIBLE : GONE);
     }
@@ -265,7 +267,7 @@ final class Today extends LinearLayout {
             LinearLayout row = new LinearLayout(home);
             LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
             rl.topMargin = px(r == 0 ? 14 : 10);
-            for (int k = 0; k < 4 && r * 4 + k < shown.size(); k++) row.addView(quick(slot(shown.get(r * 4 + k))), cell(k));
+            for (int k = 0; k < 4 && r * 4 + k < shown.size(); k++) row.addView(quick(slot(shown.get(r * 4 + k)), shown.get(r * 4 + k)), cell(k));
             quickBox.addView(row, rl);
         }
         // Each name shrank on its own to fit; then all take the smallest, so the grid reads as one.
@@ -304,16 +306,34 @@ final class Today extends LinearLayout {
         return lp;
     }
 
+    /** Button k's own icon colour (a supporter's extra), 0 for the ink. */
+    static int tint(android.content.SharedPreferences p, int k) {
+        int c = Plus.has(p) ? p.getInt("quick_color_" + k, 0) : 0;
+        return c == 0 ? 0 : Tile.readable(c, Tile.bg); // white or yellow on the light theme: darkened until it reads
+    }
+
+    /** The home buttons' corners, in dp: the shape chosen (a supporter's extra), else the rounded 18. */
+    static float corner(android.content.SharedPreferences p) {
+        if (!Plus.has(p)) return 18;
+        switch (p.getString("tile_shape", "round")) {
+            case "sharp": return 5;
+            case "pill": return 48; // past half a button's height: its ends fully round
+            default: return 18;
+        }
+    }
+
     private android.graphics.drawable.Drawable panel(float radius) {
         return Tile.surface(px(radius));
     }
 
-    private View quick(String[] q) {
+    private View quick(String[] q, int i) {
         LinearLayout b = new LinearLayout(home);
         b.setOrientation(VERTICAL);
         b.setGravity(Gravity.CENTER);
-        b.setBackground(panel(18));
-        b.addView(new Icon(home, q[1], false), new LayoutParams(px(26), px(26)));
+        b.setBackground(panel(corner(prefs)));
+        Icon ic = new Icon(home, q[1], false);
+        ic.tint = tint(prefs, i);
+        b.addView(ic, new LayoutParams(px(26), px(26)));
         String pkg = home.packageFor(q[0]);
         int n = pkg == null ? 0 : Badges.count(pkg);
         b.setContentDescription(n > 0 ? q[2] + ", " + n + L.t(n > 1 ? " notifications" : " notification") : q[2]); // the name stays for TalkBack
@@ -452,11 +472,58 @@ final class Today extends LinearLayout {
         chips.addView(c, lp);
     }
 
+    /**
+     * The date as the clock style chosen (a supporter's extra, Réglages › Personnalisation): "date" the day over two
+     * lines; "thin" the hour, fine and large, the date under it; "dots" the hour in Doto's dots; "big" the day's number.
+     */
+    /** 24 or 12 hours on the home's clock and its row: as chosen in Personnalisation, else as the phone. */
+    static boolean h24(android.content.Context c) {
+        String f = c.getSharedPreferences("tessel", 0).getString("hour_format", "auto");
+        return f.equals("auto") ? android.text.format.DateFormat.is24HourFormat(c) : f.equals("24");
+    }
+
+    static CharSequence clock(android.content.Context c, String style, Date now) {
+        String day = new SimpleDateFormat("EEEE,", L.locale()).format(now), month = new SimpleDateFormat("d MMMM", L.locale()).format(now);
+        if (style.equals("date")) return day + "\n" + month;
+        String hour = new SimpleDateFormat(h24(c) ? "HH:mm" : "h:mm", L.locale()).format(now); // big: no am/pm
+        String plain = day.replace(",", "") + " " + month;
+        android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();
+        switch (style) {
+            case "thin":
+                put(s, hour, 72, Ui.face(300), Tile.ink);
+                put(s, "\n" + plain, 16, Ui.face(400), Tile.dim);
+                break;
+            case "dots": {
+                Typeface dots = Ui.doto();
+                int at = s.length();
+                put(s, hour, 62, dots, Tile.ink);
+                int colon = hour.indexOf(':');
+                if (colon >= 0) s.setSpan(new android.text.style.ForegroundColorSpan(Tile.ACCENT), at + colon, at + colon + 1, 0);
+                put(s, "\n" + new SimpleDateFormat("EEE d MMM", L.locale()).format(now).replace(".", "").toUpperCase(L.locale()), 17, dots, Tile.dim);
+                break;
+            }
+            default: // big
+                put(s, new SimpleDateFormat("d", L.locale()).format(now), 88, Ui.face(600), Tile.ink);
+                put(s, "\n" + day.replace(",", "") + " · " + new SimpleDateFormat("MMMM", L.locale()).format(now) + " · " + hour, 16, Ui.face(400), Tile.dim);
+        }
+        return s;
+    }
+
+    private static void put(android.text.SpannableStringBuilder s, String t, int sp, Typeface f, int color) {
+        int a = s.length();
+        s.append(t);
+        int b = s.length();
+        s.setSpan(new android.text.style.AbsoluteSizeSpan(sp, true), a, b, 0);
+        s.setSpan(new android.text.style.TypefaceSpan(f), a, b, 0);
+        s.setSpan(new android.text.style.ForegroundColorSpan(color), a, b, 0);
+    }
+
     void refresh() {
         Date now = new Date();
         String day = new SimpleDateFormat("EEEE,", L.locale()).format(now);
         String month = new SimpleDateFormat("d MMMM", L.locale()).format(now);
-        date.setText(day + "\n" + month);
+        date.setText(clock(getContext(), Plus.has(getContext()) ? prefs.getString("clock", "date") : "date", now));
+        date.setContentDescription(android.text.format.DateFormat.getTimeFormat(getContext()).format(now) + ", " + day + " " + month);
         date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
         boolean wasTight = tight;
         tight = false;
@@ -557,7 +624,7 @@ final class Today extends LinearLayout {
                 Home.tasks.isEmpty() ? "aucune" : String.valueOf(Home.tasks.size()), v -> home.showTasks());
         if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("aucune note") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
                 Home.notes.isEmpty() ? "aucune" : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
-        boolean evening = Setup.on(prefs, "show_recap") && Plus.has(prefs) && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
+        boolean evening = Setup.on(prefs, "show_recap") && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
         String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, this::refresh) : null; // read in the background, then here
         if (evening) recap(spent);
         else if (spent != null) card("clock", spent[0], 0, spent[1], spent[2], v -> { Setup.tab = L.t("Temps"); home.openSetup(true); });
@@ -635,7 +702,7 @@ final class Today extends LinearLayout {
         android.app.AlarmManager.AlarmClockInfo next = home.getSystemService(android.app.AlarmManager.class).getNextAlarmClock();
         if (next == null) return;
         long at = next.getTriggerTime();
-        String hm = new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at));
+        String hm = new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
         String day = android.text.format.DateUtils.isToday(at) ? "aujourd'hui"
                 : android.text.format.DateUtils.isToday(at - android.text.format.DateUtils.DAY_IN_MILLIS) ? "demain"
                 : new SimpleDateFormat("EEEE", L.locale()).format(new Date(at));
@@ -662,7 +729,7 @@ final class Today extends LinearLayout {
             String brief = null, sub = null, said = null;
             for (Object[] r : day) if ((boolean) r[3] || (long) r[2] > now) {
                 String name = TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0];
-                brief = (boolean) r[3] ? L.t("journée") : new SimpleDateFormat("HH:mm", L.locale()).format(new Date((long) r[1]));
+                brief = (boolean) r[3] ? L.t("journée") : new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date((long) r[1]));
                 said = "Agenda, " + brief + ", " + name;
                 sub = name;
                 break;
@@ -689,7 +756,7 @@ final class Today extends LinearLayout {
         head.addView(title);
         w.addView(head);
         int shown = 0, more = 0;
-        SimpleDateFormat hm = new SimpleDateFormat("HH:mm", L.locale());
+        SimpleDateFormat hm = new SimpleDateFormat(Ui.hm(), L.locale());
         loadDay(from.getTimeInMillis(), to.getTimeInMillis());
         {
             for (Object[] r : day) {
@@ -817,21 +884,66 @@ final class Today extends LinearLayout {
         }
     }
 
-    /** The day as 24 dots: hours gone in ink, this hour in the accent, the rest faint; 0, 6, 12 and 18 h marked. */
-    private static final class DayDots extends View {
+    /**
+     * The day as 24 marks: hours gone in ink, this hour in the accent, the rest faint; 0, 6, 12 and 18 h marked.
+     * Its style a supporter's extra: dots, ticks, squares, or one line filling up to now.
+     */
+    static final class DayDots extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        /** null: the one in the settings; the settings' preview sets its own. */
+        String style;
+        /** The settings' preview: which hours are written, null as in the settings. */
+        String written;
+
+        /** The hours written under the row (a supporter's extra): "none", "some" (0, 6, 12, 18 h and now) or "all". */
+        static String written(Context c) { return Plus.has(c) ? c.getSharedPreferences("tessel", 0).getString("hours_written", "none") : "none"; }
 
         private int said = -1; // the hour TalkBack last got: told again only when it changes
         DayDots(Context c) { super(c); }
 
         @Override protected void onDraw(Canvas c) {
-            int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-            float step = (getWidth() - getHeight()) / 23f, r = getHeight() * 0.27f, y = getHeight() / 2f;
-            for (int i = 0; i < 24; i++) {
+            Calendar now = Calendar.getInstance();
+            int hour = now.get(Calendar.HOUR_OF_DAY);
+            String st = style != null ? style : Plus.has(getContext()) ? getContext().getSharedPreferences("tessel", 0).getString("hours_style", "dots") : "dots";
+            String which = written != null ? written : written(getContext());
+            boolean words = !which.equals("none"), all = which.equals("all");
+            float d = getResources().getDisplayMetrics().density;
+            float h = Math.min(getHeight(), 12 * d), step = (getWidth() - h) / 23f, r = h * 0.27f, y = h / 2f;
+            if (words) { // 0, 6, 12, 18 h and this hour, under where their marks stand
+                p.setTextAlign(Paint.Align.CENTER);
+                p.setTextSize((all ? 9.5f : 11) * getResources().getDisplayMetrics().scaledDensity);
+                boolean line = st.equals("line");
+                for (int i = 0; i < 24; i++) {
+                    if (!all && i % 6 != 0 && i != hour) continue;
+                    if (!all && i != hour && Math.abs(i - hour) < 2) continue; // no two numbers on top of each other
+                    float x = line ? h / 2f + (getWidth() - h) * i / 24f : h / 2f + i * step;
+                    p.setColor(i == hour ? Tile.ACCENT : Tile.ink);
+                    p.setAlpha(i == hour ? 255 : 150);
+                    p.setTypeface(Ui.face(i == hour ? 600 : 400));
+                    int twelve = i % 12 == 0 ? 12 : i % 12;
+                    String t = Ui.h24 ? (all ? String.valueOf(i) : i + " h") : all ? String.valueOf(twelve) : twelve + (i < 12 ? " am" : " pm");
+                    float half = p.measureText(t) / 2f;
+                    x = Math.max(half, Math.min(getWidth() - half, x)); // "0 h" kept whole at the edge
+                    c.drawText(t, x, getHeight() - p.descent(), p);
+                }
+            }
+            if (st.equals("line")) { // a hairline across the day, ink up to this minute, the accent dot riding on it
+                float x0 = h / 2f, x1 = getWidth() - h / 2f, at = x0 + (x1 - x0) * (hour + now.get(Calendar.MINUTE) / 60f) / 24f;
+                p.setStrokeCap(Paint.Cap.ROUND);
+                p.setStrokeWidth(h * 0.14f);
+                p.setColor(Tile.ink); p.setAlpha(60); c.drawLine(at, y, x1, y, p);
+                p.setAlpha(235); c.drawLine(x0, y, at, y, p);
+                for (int i = 6; i < 24; i += 6) { float x = x0 + (x1 - x0) * i / 24f; p.setAlpha(i <= hour ? 235 : 90); c.drawCircle(x, y, h * 0.16f, p); }
+                p.setColor(Tile.ACCENT); c.drawCircle(at, y, r * 1.15f, p);
+            } else for (int i = 0; i < 24; i++) {
                 p.setColor(i == hour ? Tile.ACCENT : Tile.ink);
                 p.setAlpha(i == hour ? 255 : i < hour ? 235 : 60);
-                // 6 h, noon and 18 h a touch larger: the row reads as a day, not a count
-                c.drawCircle(getHeight() / 2f + i * step, y, i == hour ? r * 1.15f : i % 6 == 0 ? r : r * 0.78f, p);
+                float x = h / 2f + i * step, k = i == hour ? 1.15f : i % 6 == 0 ? 1f : 0.78f; // 6 h, noon and 18 h a touch larger: a day, not a count
+                switch (st) {
+                    case "ticks": { float w = h * 0.12f, half = h * 0.42f * k; c.drawRoundRect(x - w, y - half, x + w, y + half, w, w, p); break; }
+                    case "squares": { float s = r * k * 0.9f; c.drawRect(x - s, y - s, x + s, y + s, p); break; }
+                    default: c.drawCircle(x, y, r * k, p);
+                }
             }
             if (hour != said) { said = hour; setContentDescription(hour + L.t(" h, ") + (24 - hour) + L.t(" heures avant minuit")); }
         }

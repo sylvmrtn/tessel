@@ -142,28 +142,47 @@ final class Check {
         eq(Calc.code("Code de connexion : 06 12 34 56 78"), null, "a phone number is not a code");
         eq(Calc.code(null), null, "nothing");
 
+        // A colour of one's own: HEX in its usual spellings, and one too dark for black lifted.
+        eq(Tile.hex("#3A7BFF"), 0xFF3A7BFF, "hex #3A7BFF");
+        eq(Tile.hex("3a7bff"), 0xFF3A7BFF, "hex without #");
+        eq(Tile.hex(" #abc "), 0xFFAABBCC, "hex short");
+        eq(Tile.hex("#12345"), 0, "hex too short");
+        eq(Tile.hex("rouge"), 0, "hex not one");
+        eq(Tile.visible(0xFF2F6BFF), 0xFF2F6BFF, "a blue stays");
+        eq(Tile.contrast(Tile.visible(0xFF000000), 0xFF000000) >= 1.6, true, "black lifted");
         if (failed > 0) { System.err.println(failed + " check(s) failed"); System.exit(1); }
         eq(String.join("|", Activities.episode("Loups garous - S3 • E5")), "Loups garous|S03E05", "Trakt episode");
         eq(Activities.episode("Un film"), null, "no episode");
-        // Every text shown through L.t has its English, or an English phone would show it in French.
+        // Every text shown through L.t has its English in lang/en.po, or an English phone would show it in French.
         try {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("L\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"").matcher("");
             for (java.io.File f : new java.io.File("src/app/tessel").listFiles()) {
-                if (f.getName().equals("En.java") || f.getName().equals("L.java")) continue;
+                if (f.getName().equals("L.java")) continue;
                 m.reset(new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8"));
                 while (m.find()) {
                     String fr = m.group(1).replace("\\n", "\n").replace("\\\"", "\"").replace("\\u2212", "\u2212");
-                    if (!En.WORDS.containsKey(fr)) throw new AssertionError("no English for \"" + fr + "\" in " + f.getName());
+                    if (!L.words("en").containsKey(fr)) throw new AssertionError("no English for \"" + fr + "\" in " + f.getName() + ": add it to lang/en.po");
                 }
             }
         } catch (java.io.IOException e) { throw new AssertionError(e); }
+        // How far each other language has come, and what it still holds that Tessel no longer shows: a note, no failure.
+        java.util.Map<String, String> en = L.words("en");
+        for (String code : Words.LANGS) {
+            if (code.equals("en")) continue;
+            int have = 0, gone = 0;
+            for (String k : L.words(code).keySet()) if (en.containsKey(k)) have++; else gone++;
+            System.out.println("lang/" + code + ".po: " + have + " of " + en.size() + " texts" + (gone > 0 ? ", " + gone + " no longer in Tessel" : ""));
+        }
         java.util.Locale was = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.GERMAN); // a language with no file: English
+        eq(L.t("Annuler"), "Cancel", "no file, English");
         java.util.Locale.setDefault(java.util.Locale.ENGLISH);
         eq(L.t("Annuler"), "Cancel", "English");
         eq(L.t("un texte inconnu"), "un texte inconnu", "unknown text stays");
         java.util.Locale.setDefault(java.util.Locale.FRENCH);
         eq(L.t("Annuler"), "Annuler", "French");
         java.util.Locale.setDefault(was);
+        if (failed > 0) { System.err.println(failed + " check(s) failed"); System.exit(1); }
         System.out.println("Checks OK");
     }
 }

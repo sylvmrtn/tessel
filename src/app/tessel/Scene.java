@@ -17,7 +17,7 @@ import android.view.View;
 final class Scene extends View {
     static final String HELLO = "hello", PRIVACY = "privacy", GESTURES = "gestures", HOME = "home", NOTIFS = "notifs",
             DAY = "day", ISLAND = "island", PLUS = "plus", SEARCH = "search", AI = "ai", LIMITS = "limits",
-            DIGEST = "digest", TOOLS = "tools", ICONS = "icons", SURFACES = "surfaces";
+            DIGEST = "digest", TOOLS = "tools", ICONS = "icons", SURFACES = "surfaces", THEMES = "themes";
 
     private final String kind;
     private final float dp;
@@ -55,6 +55,7 @@ final class Scene extends View {
             intro = shown ? 1 : Math.min(1, now / 900f);
             t = now;
             invalidate();
+            if (intro >= 1 && still()) a.cancel(); // drawn once risen: nothing in it moves after
         });
         clock.start();
     }
@@ -64,6 +65,8 @@ final class Scene extends View {
         if (clock != null) clock.cancel();
     }
 
+    private boolean still() { return kind.equals(ICONS) || kind.equals(SURFACES) || kind.equals(THEMES); }
+
     private static float ease(float x) { x = Math.max(0, Math.min(1, x)); return 1 - (1 - x) * (1 - x) * (1 - x); }
 
     @Override protected void onDraw(Canvas c) {
@@ -72,6 +75,7 @@ final class Scene extends View {
         if (kind.equals(DIGEST)) { digest(c, w, h); return; }
         if (kind.equals(ICONS)) { icons(c, w, h); return; }
         if (kind.equals(SURFACES)) { surfaces(c, w, h); return; }
+        if (kind.equals(THEMES)) { themes(c, w, h); return; }
         // The phone: as tall as the room allows, Pixel-shaped.
         float ph = h * 0.94f, pw = ph * 0.47f;
         if (pw > w * 0.62f) { pw = w * 0.62f; ph = pw / 0.47f; }
@@ -538,28 +542,79 @@ final class Scene extends View {
 
     /** The drawer's icon styles side by side, the one chosen lit: iOS squircles, round, Tessel's quiet mono. */
     private void icons(Canvas c, float w, float h) {
-        String chosen = getContext().getSharedPreferences("tessel", 0).getString("icon_style", "ios");
-        String[] styles = {"ios", "round", "mono"}, glyphs = {"camera", "message", "music"};
+        android.content.SharedPreferences sp = getContext().getSharedPreferences("tessel", 0);
+        String chosen = HomeOpen.iconStyle(sp);
+        String[] styles = Plus.has(sp) ? new String[]{"ios", "round", "square", "mono", "accent"} : new String[]{"ios", "round", "mono"},
+                glyphs = {"camera", "message", "music"};
         int[] tints = {Hub.tint("Alex"), Hub.tint("Sam"), Hub.tint("Noa")};
-        float col = w / 3f, side = Math.min(col * 0.26f, h * 0.36f), gap = side * 0.16f;
-        for (int s = 0; s < 3; s++) {
+        int n = styles.length, per = n > 3 ? 2 : 3; // five styles: two icons each, so they stay big enough to tell apart
+        float col = w / n, side = Math.min(col * (per == 2 ? 0.3f : 0.26f), h * 0.36f), gap = side * (per == 2 ? 0.22f : 0.16f);
+        for (int s = 0; s < n; s++) {
             boolean lit = styles[s].equals(chosen);
             float k = ease(intro * 1.6f - s * 0.15f), cxCol = col * s + col / 2, top = h * 0.2f + (1 - k) * 10 * dp;
-            for (int i = 0; i < 3; i++) {
-                float x = cxCol - side * 1.5f - gap + i * (side + gap), y2 = top + (i == 1 ? side * 0.35f : 0); // a little stagger, as a hand of cards
+            String st = styles[s];
+            boolean quiet = st.equals("mono") || st.equals("accent");
+            for (int i = 0; i < per; i++) {
+                float x = cxCol - (side * per + gap * (per - 1)) / 2f + i * (side + gap), y2 = top + (i == 1 ? side * 0.35f : 0); // a little stagger, as a hand of cards
                 r.set(x, y2, x + side, y2 + side);
                 path.reset();
-                if (s == 0) AppIcon.squircle(path, r, side * 0.225f);
+                if (st.equals("ios")) AppIcon.squircle(path, r, side * 0.225f);
+                else if (st.equals("square")) path.addRoundRect(r, side * 0.09f, side * 0.09f, Path.Direction.CW);
                 else path.addOval(r, Path.Direction.CW);
-                fill.setColor(s == 2 ? Tile.tile : tints[i]);
+                fill.setColor(quiet ? Tile.tile : tints[i]);
                 fill.setAlpha(Math.round(255 * k * (lit ? 1 : 0.55f)));
                 c.drawPath(path, fill);
-                icon.setColor(s == 2 ? Tile.ink : Tile.onAccent);
+                icon.setColor(st.equals("accent") ? Tile.accentInk : quiet ? Tile.ink : Tile.onAccent);
                 icon.setAlpha(Math.round(255 * k * (lit ? 1 : 0.55f)));
                 icon.setStrokeWidth(1.4f * dp);
                 Icons.draw(c, glyphs[i], r.centerX(), r.centerY(), side * 0.5f, icon);
             }
             if (lit) { fill.setColor(Tile.ACCENT); fill.setAlpha(Math.round(255 * k)); c.drawCircle(cxCol, h * 0.86f, 3.5f * dp, fill); }
+        }
+    }
+
+    /**
+     * The home in both themes, dark and light, the one that applies lit: its time in the format chosen, the row of
+     * hours with this hour in the accent, and its buttons in their shape. What the page sets, seen without going home.
+     */
+    private void themes(Canvas c, float w, float h) {
+        android.content.SharedPreferences sp = getContext().getSharedPreferences("tessel", 0);
+        boolean nightNow = Tile.bg == 0xFF000000;
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        String time = new java.text.SimpleDateFormat(Today.h24(getContext()) ? "HH:mm" : "h:mm", L.locale()).format(now.getTime());
+        int hour = now.get(java.util.Calendar.HOUR_OF_DAY);
+        float sw = Math.min(w * 0.36f, h * 0.62f), sh = h * 0.86f, gap = w * 0.06f, corner = Today.corner(sp) / 18f;
+        for (int s = 0; s < 2; s++) {
+            boolean dark = s == 0, lit = dark == nightNow;
+            int bg = dark ? 0xFF000000 : 0xFFE9E9E9, tile = dark ? 0xFF1C1C1C : 0xFFFFFFFF, ink = dark ? 0xFFF2F2F2 : 0xFF141414,
+                    edge = dark ? 0xFF2A2A2A : 0xFFCFCFCF;
+            float k = ease(intro * 1.6f - s * 0.15f), a = k * (lit ? 1 : 0.5f);
+            float x0 = w / 2f + (s == 0 ? -gap / 2 - sw : gap / 2), y0 = (h - sh) / 2f + (1 - k) * 10 * dp;
+            r.set(x0, y0, x0 + sw, y0 + sh);
+            fill.setColor(bg); fill.setAlpha(Math.round(255 * a)); c.drawRoundRect(r, sw * 0.12f, sw * 0.12f, fill);
+            stroke.setColor(lit ? Tile.ACCENT : edge); stroke.setAlpha(Math.round(255 * a)); stroke.setStrokeWidth((lit ? 1.6f : 1f) * dp);
+            c.drawRoundRect(r, sw * 0.12f, sw * 0.12f, stroke);
+            float pad = sw * 0.1f, x = x0 + pad, inner = sw - 2 * pad;
+            fill.setTypeface(Ui.face(500));
+            fill.setTextAlign(Paint.Align.LEFT);
+            fill.setTextSize(sh * 0.15f); fill.setColor(ink); fill.setAlpha(Math.round(255 * a));
+            c.drawText(time, x, y0 + sh * 0.27f, fill);
+            float step = inner / 23f, dy = y0 + sh * 0.4f; // the day's dots
+            for (int i = 0; i < 24; i++) {
+                fill.setColor(i == hour ? Tile.ACCENT : ink);
+                fill.setAlpha(Math.round(255 * a * (i == hour ? 1 : i < hour ? 0.9f : 0.25f)));
+                c.drawCircle(x + i * step, dy, Math.max(1f, step * 0.32f), fill);
+            }
+            float bw = (inner - 3 * pad * 0.5f) / 4f, bh = bw * 1.05f, by = y0 + sh * 0.52f; // two rows of buttons, in their shape
+            for (int row = 0; row < 2; row++) for (int i = 0; i < 4; i++) {
+                float bx = x + i * (bw + pad * 0.5f), top = by + row * (bh + pad * 0.5f);
+                r.set(bx, top, bx + bw, top + bh);
+                fill.setColor(tile); fill.setAlpha(Math.round(255 * a));
+                float rad = Math.min(bw / 2f, bw * 0.3f * corner);
+                c.drawRoundRect(r, rad, rad, fill);
+                fill.setColor(ink); fill.setAlpha(Math.round(200 * a));
+                c.drawCircle(r.centerX(), r.centerY(), bw * 0.12f, fill);
+            }
         }
     }
 
@@ -658,32 +713,40 @@ final class Scene extends View {
         Icons.draw(c, name, cx, cy, rad * 1.05f, icon);
     }
 
-    /** Tessel+: its four parts as tiles, coming in one after the other, the "+" on the last. */
+    /**
+     * What supporting adds, playing: the time in Doto's dots, its colon in a colour that walks the accents (the one
+     * lit in the row below), and three buttons whose corners breathe from sharp to round.
+     */
     private void plus(Canvas c, float w, float h) {
-        String[] parts = {"bell", "clock", "contrast", "moon"};
-        float side = Math.min(w * 0.3f, h * 0.4f), gap = side * 0.14f;
-        float x0 = (w - 2 * side - gap) / 2, y0 = (h - 2 * side - gap) / 2;
-        for (int i = 0; i < 4; i++) {
-            float k = ease(intro * 1.8f - i * 0.18f);
-            float x = x0 + (i % 2) * (side + gap), y = y0 + (i / 2) * (side + gap) + (1 - k) * 14 * dp;
-            r.set(x, y, x + side, y + side);
-            path.reset();
-            AppIcon.squircle(path, r, side * 0.225f);
-            fill.setColor(i == 0 ? Tile.ACCENT : Tile.tile);
-            fill.setAlpha(Math.round(255 * k));
-            c.drawPath(path, fill);
-            icon.setColor(i == 0 ? Tile.onAccent : Tile.ink);
-            icon.setAlpha(Math.round(255 * k));
-            icon.setStrokeWidth(2 * dp);
-            Icons.draw(c, parts[i], r.centerX(), r.centerY(), side * 0.42f, icon);
+        int[] accents = SetupBase.ACCENTS;
+        int at = (int) ((t / 1400) % accents.length);
+        float k = ease(intro * 1.6f), lift = (1 - k) * 12 * dp;
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        String hh = String.format(L.locale(), Today.h24(getContext()) ? "%02d" : "%d", Today.h24(getContext()) ? now.get(java.util.Calendar.HOUR_OF_DAY) : (now.get(java.util.Calendar.HOUR) == 0 ? 12 : now.get(java.util.Calendar.HOUR))),
+                mm = String.format(L.locale(), "%02d", now.get(java.util.Calendar.MINUTE));
+        fill.setTypeface(Ui.doto());
+        fill.setTextAlign(Paint.Align.LEFT);
+        fill.setTextSize(h * 0.34f);
+        float wh = fill.measureText(hh), wc = fill.measureText(":"), wm = fill.measureText(mm), x = (w - wh - wc - wm) / 2, base = h * 0.42f + lift;
+        fill.setColor(Tile.ink); fill.setAlpha(Math.round(255 * k));
+        c.drawText(hh, x, base, fill);
+        c.drawText(mm, x + wh + wc, base, fill);
+        fill.setColor(accents[at] == 0xFFF2F2F2 && Tile.bg != 0xFF000000 ? Tile.ink : accents[at]); fill.setAlpha(Math.round(255 * k));
+        c.drawText(":", x + wh, base, fill);
+        float dot = Math.min(w / 30f, 5.5f * dp), step = dot * 3.4f, dx = w / 2f - step * (accents.length - 1) / 2f, dy = h * 0.58f + lift;
+        for (int i = 0; i < accents.length; i++) {
+            fill.setColor(accents[i]); fill.setAlpha(Math.round(255 * k * (i == at ? 1 : 0.45f)));
+            c.drawCircle(dx + i * step, dy, i == at ? dot * 1.3f : dot, fill);
         }
-        float k = ease(intro * 1.8f - 0.9f), cx = x0 + 2 * side + gap, cy = y0, rad = side * 0.17f * k;
-        fill.setColor(Tile.bg);
-        c.drawCircle(cx, cy, rad + 4 * dp * k, fill);
-        fill.setColor(Tile.ink);
-        c.drawCircle(cx, cy, rad, fill);
-        icon.setColor(Tile.bg);
-        icon.setStrokeWidth(2.2f * dp);
-        if (k > 0.05f) Icons.draw(c, "plus", cx, cy, rad * 1.2f, icon);
+        float breathe = 0.5f - 0.5f * (float) Math.cos(t / 2200.0 * Math.PI * 2), bw = h * 0.2f, gap = bw * 0.22f, by = h * 0.7f + lift;
+        float bx = w / 2f - (3 * bw + 2 * gap) / 2f;
+        for (int i = 0; i < 3; i++) {
+            r.set(bx + i * (bw + gap), by, bx + i * (bw + gap) + bw, by + bw * 0.8f);
+            float rad = bw * (0.06f + 0.34f * breathe);
+            fill.setColor(Tile.tile); fill.setAlpha(Math.round(255 * k));
+            c.drawRoundRect(r, rad, rad, fill);
+            icon.setColor(i == 1 ? accents[at] : Tile.ink); icon.setAlpha(Math.round(255 * k)); icon.setStrokeWidth(1.4f * dp);
+            Icons.draw(c, new String[]{"list", "calendar", "maps"}[i], r.centerX(), r.centerY(), bw * 0.34f, icon);
+        }
     }
 }

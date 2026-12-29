@@ -1,0 +1,3521 @@
+# Tessel in English. Each msgid is the French text, its msgstr the English.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "Merci, tes bonus sont dans Personnalisation"
+msgstr "Thank you, your extras are in Personalisation"
+
+msgid "des couleurs et des styles en plus"
+msgstr "more colours and styles"
+
+msgid "Ton soutien"
+msgstr "Your support"
+
+msgid "Voir les bonus"
+msgstr "See the extras"
+
+msgid " Mo"
+msgstr " MB"
+
+msgid " activité"
+msgstr " activity"
+
+msgid " activités"
+msgstr " activities"
+
+msgid " appli"
+msgstr " app"
+
+msgid " applis"
+msgstr " apps"
+
+msgid " autre"
+msgstr " more"
+
+msgid " autres"
+msgstr " more"
+
+msgid " copié"
+msgstr " copied"
+
+msgid " du hub"
+msgstr " from the hub"
+
+msgid " favoris au plus, retire-en un d'abord"
+msgstr " favourites at most, remove one first"
+
+msgid " h"
+msgstr " h"
+
+msgid " h, "
+msgstr " h, "
+
+msgid " heures avant minuit"
+msgstr " hours before midnight"
+
+msgid " ignoré"
+msgstr " dismissed"
+
+msgid " ignoré, Rétablir pendant 4 secondes."
+msgstr " dismissed, Undo for 4 seconds."
+
+msgid " j"
+msgstr " d"
+
+msgid " jour"
+msgstr " day"
+
+msgid " jours"
+msgstr " days"
+
+msgid " mAh · "
+msgstr " mAh · "
+
+msgid " mAh"
+msgstr " mAh"
+
+msgid " masquée"
+msgstr " hidden"
+
+msgid " masquées"
+msgstr " hidden"
+
+msgid " n'est pas installée"
+msgstr " isn't installed"
+
+msgid " ne s'ouvre pas"
+msgstr " won't open"
+
+msgid " non lus"
+msgstr " unread"
+
+msgid " notification"
+msgstr " notification"
+
+msgid " notifications"
+msgstr " notifications"
+
+msgid " par "
+msgstr " via "
+
+msgid " par"
+msgstr " via"
+
+msgid " points vérifiés"
+msgstr " checks passed"
+
+msgid " s"
+msgstr " s"
+
+msgid " sous l'objectif de "
+msgstr " under the goal of "
+
+msgid " sur "
+msgstr " of "
+
+msgid " sur 4"
+msgstr " of 4"
+
+msgid " sur l'accueil"
+msgstr " on the home screen"
+
+msgid " tâches terminées seront supprimées. C'est définitif."
+msgstr " done tasks will be deleted. This can't be undone."
+
+msgid " · en pause"
+msgstr " · paused"
+
+msgid " » sera supprimée. C'est définitif."
+msgstr "\" will be deleted. This can't be undone."
+
+msgid ", actions"
+msgstr ", actions"
+
+msgid ", appli système, Android garde ses notifications"
+msgstr ", system app, Android keeps its notifications"
+
+msgid ", changer d'appli"
+msgstr ", change app"
+
+msgid ", modifier, appui long pour déplacer"
+msgstr ", edit, long press to move"
+
+msgid ", onglet"
+msgstr ", tab"
+
+msgid ", ouvert"
+msgstr ", open"
+
+msgid ", ouverte"
+msgstr ", open"
+
+msgid ", ouvrir le hub"
+msgstr ", open the hub"
+
+msgid ", par exemple "
+msgstr ", for example "
+
+msgid ", pour le bouton Maps"
+msgstr ", for the Maps button"
+
+msgid ", taille "
+msgstr ", size "
+
+msgid ", tri automatique"
+msgstr ", sorted automatically"
+
+msgid ", trouvables par la recherche"
+msgstr ", still found by search"
+
+msgid "1 h"
+msgstr "1 h"
+
+msgid "10 min"
+msgstr "10 min"
+
+msgid "10 s"
+msgstr "10 s"
+
+msgid "15 s d'attente la deuxième fois, 1 min la troisième, plus rien ensuite"
+msgstr "15 s wait the second time, 1 min the third, then no more"
+
+msgid "20 min"
+msgstr "20 min"
+
+msgid "3 s"
+msgstr "3 s"
+
+msgid "30 min"
+msgstr "30 min"
+
+msgid "5 min"
+msgstr "5 min"
+
+msgid "5 s"
+msgstr "5 s"
+
+msgid "7 derniers jours"
+msgstr "Last 7 days"
+
+msgid "@ # - ! + : ? au-dessus de la barre"
+msgstr "@ # - ! + : ? above the bar"
+
+msgid "Accent"
+msgstr "Accent"
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "Accès aux notifications"
+msgstr "Notification access"
+
+msgid "Accès réseau"
+msgstr "Network access"
+
+msgid "Accès à l'utilisation"
+msgstr "Usage access"
+
+msgid "Active Shizuku pour changer de profil"
+msgstr "Turn on Shizuku to switch profiles"
+
+msgid "Activer"
+msgstr "Turn on"
+
+msgid "Activités affichées"
+msgstr "Activities shown"
+
+msgid "Activités et lecteur"
+msgstr "Activities and player"
+
+msgid "Actualiser"
+msgstr "Refresh"
+
+msgid "Afficher les boutons"
+msgstr "Show the buttons"
+
+msgid "Ajouter "
+msgstr "Add "
+
+msgid "Ajouter aux favoris"
+msgstr "Add to favourites"
+
+msgid "Ajouter un nom"
+msgstr "Add a name"
+
+msgid "Ajouter un profil"
+msgstr "Add a profile"
+
+msgid "Ajouter une limite"
+msgstr "Add a limit"
+
+msgid "Ajouter une minute"
+msgstr "Add a minute"
+
+msgid "Ajouter à cette note"
+msgstr "Add to this note"
+
+msgid "Ajouter à la note"
+msgstr "Add to the note"
+
+msgid "Ajouter"
+msgstr "Add"
+
+msgid "Ajoutée aux favoris"
+msgstr "Added to favourites"
+
+msgid "Alarme "
+msgstr "Alarm "
+
+msgid "Alarme introuvable"
+msgstr "Alarm not found"
+
+msgid "Alarme · désactivée"
+msgstr "Alarm · off"
+
+msgid "Alarme"
+msgstr "Alarm"
+
+msgid "Alarme, "
+msgstr "Alarm, "
+
+msgid "Android compte le temps passé dans chaque appli, Tessel le lit sans rien envoyer"
+msgstr "Android counts the time spent in each app, Tessel reads it and sends nothing"
+
+msgid "Android refuse de changer le mode son"
+msgstr "Android won't change the sound mode"
+
+msgid "Annuler la réponse"
+msgstr "Cancel the reply"
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Appel avec "
+msgstr "Call with "
+
+msgid "Appel entrant de "
+msgstr "Incoming call from "
+
+msgid "Appel entrant · "
+msgstr "Incoming call · "
+
+msgid "Appeler "
+msgstr "Call "
+
+msgid "Appeler"
+msgstr "Call"
+
+msgid "Appli de navigation"
+msgstr "Navigation app"
+
+msgid "Appli d'agenda"
+msgstr "Calendar app"
+
+msgid "Toi : "
+msgstr "You: "
+
+msgid "dans "
+msgstr "in "
+
+msgid "Tâches dans Aujourd'hui"
+msgstr "Tasks in Today"
+
+msgid "Du jour"
+msgstr "Due today"
+
+msgid "Manqués"
+msgstr "Missed"
+
+msgid "Reçu"
+msgstr "Received"
+
+msgid "fait"
+msgstr "done"
+
+msgid "Autre appli"
+msgstr "Other app"
+
+msgid "L'agenda ouvre "
+msgstr "The calendar opens "
+
+msgid ", pour les rendez-vous et le bouton Agenda"
+msgstr ", for events and the Calendar button"
+
+msgid "Appli désinstallée"
+msgstr "App uninstalled"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Applis ("
+msgstr "Apps ("
+
+msgid "Applis aujourd'hui, touche pour limiter"
+msgstr "Apps today, tap to limit"
+
+msgid "Applis de "
+msgstr "Apps of "
+
+msgid "Applis de l'onglet "
+msgstr "Apps in the tab "
+
+msgid "Applis du hub"
+msgstr "Hub apps"
+
+msgid "Applis masquées du hub"
+msgstr "Apps hidden from the hub"
+
+msgid "Applis masquées du tiroir"
+msgstr "Apps hidden from the drawer"
+
+msgid "Applis masquées"
+msgstr "Hidden apps"
+
+msgid "Applis"
+msgstr "Apps"
+
+msgid "Applis et recherche"
+msgstr "Apps and search"
+
+msgid "Arrêter l'alarme"
+msgstr "Stop the alarm"
+
+msgid "Arrêter l'enregistrement"
+msgstr "Stop recording"
+
+msgid "Arrêter la navigation"
+msgstr "Stop navigation"
+
+msgid "Arrêter la réponse"
+msgstr "Stop the answer"
+
+msgid "Arrêter le message vocal"
+msgstr "Stop the voice message"
+
+msgid "Arrêter tous les minuteurs"
+msgstr "Stop all timers"
+
+msgid "Arrêter"
+msgstr "Stop"
+
+msgid "Attestation matérielle"
+msgstr "Hardware attestation"
+
+msgid "Au début de la barre"
+msgstr "At the start of the bar"
+
+msgid "Au-dessus de la barre"
+msgstr "Above the bar"
+
+msgid "Aucun enregistreur"
+msgstr "No recorder"
+
+msgid "Aucun outil"
+msgstr "No tools"
+
+msgid "Aucune appli de musique"
+msgstr "No music app"
+
+msgid "Aucune appli masquée"
+msgstr "No hidden apps"
+
+msgid "Aucune appli ne peut l'ouvrir"
+msgstr "No app can open it"
+
+msgid "Aucune ville « "
+msgstr "No town \""
+
+msgid "Aujourd'hui"
+msgstr "Today"
+
+msgid "Auto"
+msgstr "Auto"
+
+msgid "Autorisations"
+msgstr "Permissions"
+
+msgid "Autorise Tessel à modifier les paramètres système"
+msgstr "Allow Tessel to change system settings"
+
+msgid "Autorise « Ne pas déranger » pour Tessel"
+msgstr "Allow Do Not Disturb for Tessel"
+
+msgid "Autoriser Tessel"
+msgstr "Allow Tessel"
+
+msgid "Autoriser les appels"
+msgstr "Allow calls"
+
+msgid "Autoriser les notifications"
+msgstr "Allow notifications"
+
+msgid "Autoriser"
+msgstr "Allow"
+
+msgid "Autre tâche"
+msgstr "Another task"
+
+msgid "Avancer"
+msgstr "Forward"
+
+msgid "Barre de recherche"
+msgstr "Search bar"
+
+msgid "Batterie de Tessel dans Android"
+msgstr "Tessel's battery in Android"
+
+msgid "Batterie"
+msgstr "Battery"
+
+msgid "Batterie, depuis la dernière charge"
+msgstr "Battery, since the last charge"
+
+msgid "Bloquer la nuit"
+msgstr "Block at night"
+
+msgid "Bouton "
+msgstr "Button "
+
+msgid "boutons, cartes, activités"
+msgstr "buttons, cards, activities"
+
+msgid "Boutons de l'accueil"
+msgstr "Home buttons"
+
+msgid "Calcul"
+msgstr "Calculate"
+
+msgid "Carte d'activités"
+msgstr "Activity card"
+
+msgid "Cartes de l'accueil"
+msgstr "Home cards"
+
+msgid "Ce que Tessel fait"
+msgstr "What Tessel does"
+
+msgid "Ce que Tessel lit"
+msgstr "What Tessel reads"
+
+msgid "Ce que le bouton ouvre"
+msgstr "What the button opens"
+
+msgid "Ce téléphone n'a pas de lampe"
+msgstr "This phone has no torch"
+
+msgid "Changer l'heure"
+msgstr "Change the time"
+
+msgid "Changer la taille"
+msgstr "Change the size"
+
+msgid "Chercher une note"
+msgstr "Search notes"
+
+msgid "Chercher une tâche"
+msgstr "Search tasks"
+
+msgid "Chercher"
+msgstr "Search"
+
+msgid "Chiffre"
+msgstr "Number"
+
+msgid "Choisir des notifications"
+msgstr "Select notifications"
+
+msgid "Choisir une appli"
+msgstr "Choose an app"
+
+msgid "Choisir"
+msgstr "Choose"
+
+msgid "Cinq minutes de plus"
+msgstr "Five more minutes"
+
+msgid "Clair"
+msgstr "Light"
+
+msgid "Cocher "
+msgstr "Check "
+
+msgid "Cocher"
+msgstr "Check"
+
+msgid "Code copié"
+msgstr "Code copied"
+
+msgid "Code · "
+msgstr "Code · "
+
+msgid "Commandes au toucher"
+msgstr "Touch controls"
+
+msgid "Commandes"
+msgstr "Commands"
+
+msgid "Compter les défilements"
+msgstr "Count scrolls"
+
+msgid "Connexions"
+msgstr "Connections"
+
+msgid "Continuer"
+msgstr "Continue"
+
+msgid "Contours"
+msgstr "Outlines"
+
+msgid "Copier le code "
+msgstr "Copy the code "
+
+msgid "Copier les codes tout seuls"
+msgstr "Copy codes automatically"
+
+msgid "Couleur d'accent"
+msgstr "Accent colour"
+
+msgid "Couleur"
+msgstr "Colour"
+
+msgid "Créer"
+msgstr "Create"
+
+msgid "D'origine"
+msgstr "Default"
+
+msgid "Demander"
+msgstr "Ask"
+
+msgid "Demander à l'IA"
+msgstr "Ask the AI"
+
+msgid "Depuis le démarrage de Tessel, il y a "
+msgstr "Since Tessel started, "
+
+msgid "Données"
+msgstr "Data"
+
+msgid "Durée d'affilée"
+msgstr "Continuous time"
+
+msgid "Durée"
+msgstr "Length"
+
+msgid "Décocher"
+msgstr "Uncheck"
+
+msgid "Démarrage vérifié"
+msgstr "Verified boot"
+
+msgid "Désinstaller"
+msgstr "Uninstall"
+
+msgid "Développer"
+msgstr "Expand"
+
+msgid "Effacer"
+msgstr "Clear"
+
+msgid "En bas"
+msgstr "Bottom"
+
+msgid "En cours"
+msgstr "Ongoing"
+
+msgid "En favori"
+msgstr "Favourite"
+
+msgid "En haut"
+msgstr "Top"
+
+msgid "En pause"
+msgstr "Paused"
+
+msgid ", limite "
+msgstr ", limit "
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Envoyer"
+msgstr "Send"
+
+msgid "Envoyé à "
+msgstr "Sent to "
+
+msgid "Envoyé"
+msgstr "Sent"
+
+msgid "Estimation d'Android"
+msgstr "Android's estimate"
+
+msgid "Exemples qui défilent"
+msgstr "Scrolling examples"
+
+msgid "Fait, "
+msgstr "Done, "
+
+msgid "Faite"
+msgstr "Done"
+
+msgid "Favori"
+msgstr "Favourite"
+
+msgid "Favoris"
+msgstr "Favourites"
+
+msgid "Fermer la conversation"
+msgstr "Close the conversation"
+
+msgid "Fermer le hub"
+msgstr "Close the hub"
+
+msgid "Fermer le panneau"
+msgstr "Close the panel"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "Fermer, tout reste dans Réglages › Autorisations"
+msgstr "Close, everything stays in Settings › Permissions"
+
+msgid "Fond d'écran noir appliqué"
+msgstr "Black wallpaper set"
+
+msgid "Fond d'écran"
+msgstr "Wallpaper"
+
+msgid "Fond noir"
+msgstr "Black background"
+
+msgid "GrapheneOS, correctifs, connexions"
+msgstr "GrapheneOS, patches, connections"
+
+msgid "Heures de repos"
+msgstr "Quiet hours"
+
+msgid "Hub"
+msgstr "Hub"
+
+msgid "Hub et notifications"
+msgstr "Hub and notifications"
+
+msgid "IA"
+msgstr "AI"
+
+msgid "Icône du bouton"
+msgstr "Button icon"
+
+msgid "Icônes"
+msgstr "Icons"
+
+msgid "Ignorer"
+msgstr "Dismiss"
+
+msgid "Index alphabétique"
+msgstr "Alphabet index"
+
+msgid "Infos sur l'appli"
+msgstr "App info"
+
+msgid "Infos"
+msgstr "Info"
+
+msgid "La lampe ne répond pas"
+msgstr "The torch isn't responding"
+
+msgid "Lance Shizuku, puis réessaie"
+msgstr "Start Shizuku, then try again"
+
+msgid "Lancer le minuteur"
+msgstr "Start the timer"
+
+msgid "Lecteur complet"
+msgstr "Full player"
+
+msgid "Lecteur"
+msgstr "Player"
+
+msgid "Les "
+msgstr "The "
+
+msgid "Les commandes"
+msgstr "The commands"
+
+msgid "Les outils n'ont pas pu s'ouvrir, réessaie"
+msgstr "The tools couldn't open, try again"
+
+msgid "Limite pour "
+msgstr "Limit for "
+
+msgid "Limite, "
+msgstr "Limit, "
+
+msgid "Limiter une appli"
+msgstr "Limit an app"
+
+msgid "Limiter"
+msgstr "Limit"
+
+msgid "Limites"
+msgstr "Limits"
+
+msgid "limites, freins, semaine"
+msgstr "limits, brakes, week"
+
+msgid "Lire"
+msgstr "Play"
+
+msgid "Maps ouvre "
+msgstr "Maps opens "
+
+msgid "Marquer comme lu"
+msgstr "Mark as read"
+
+msgid "Masquer du tiroir"
+msgstr "Hide from the drawer"
+
+msgid "Masquer le contenu"
+msgstr "Hide the content"
+
+msgid "Masquer"
+msgstr "Hide"
+
+msgid "Masqué de l'accueil"
+msgstr "Hidden from home"
+
+msgid "Message "
+msgstr "Message "
+
+msgid "Message vocal introuvable"
+msgstr "Voice message not found"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Mesures"
+msgstr "Measures"
+
+msgid "Minuteur · arrêt…"
+msgstr "Timer · stopping…"
+
+msgid "Minuteur · en pause"
+msgstr "Timer · paused"
+
+msgid "Minuteur · sonne"
+msgstr "Timer · ringing"
+
+msgid "Minuteur"
+msgstr "Timer"
+
+msgid "Minuteur, "
+msgstr "Timer, "
+
+msgid "Minuteurs · prochain"
+msgstr "Timers · next"
+
+msgid "Mises à jour du système"
+msgstr "System updates"
+
+msgid "Modifiable dans "
+msgstr "Can be changed in "
+
+msgid "Modifiable dans une minute, le temps d'y repenser"
+msgstr "Can be changed in a minute, time to think it over"
+
+msgid "Modifier dans l'Horloge"
+msgstr "Edit in the Clock"
+
+msgid "Modifier les outils"
+msgstr "Edit the tools"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Mono"
+msgstr "Mono"
+
+msgid "Musique · "
+msgstr "Music · "
+
+msgid "Musique"
+msgstr "Music"
+
+msgid "Musique, "
+msgstr "Music, "
+
+msgid "Météo"
+msgstr "Weather"
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Navigation, "
+msgstr "Navigation, "
+
+msgid "NetShield de Proton VPN les compte dans son appli"
+msgstr "Proton VPN's NetShield counts them in its app"
+
+msgid "Nom de l'appli"
+msgstr "App name"
+
+msgid "Nom des boutons"
+msgstr "Button names"
+
+msgid "Nom du bouton"
+msgstr "Button name"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Note introuvable"
+msgstr "Note not found"
+
+msgid "Note supprimée"
+msgstr "Note deleted"
+
+msgid "Notification expirée"
+msgstr "Notification expired"
+
+msgid "hub, codes, pastilles, panneau d'outils"
+msgstr "hub, codes, badges, tools panel"
+
+msgid "Notifications du hub"
+msgstr "Hub notifications"
+
+msgid "Nouveau groupe"
+msgstr "New group"
+
+msgid "Nouveau tag"
+msgstr "New tag"
+
+msgid "Nouveau tour"
+msgstr "New lap"
+
+msgid "Nouvelle conversation"
+msgstr "New conversation"
+
+msgid "Nouvelle note"
+msgstr "New note"
+
+msgid "Nouvelle tâche"
+msgstr "New task"
+
+msgid "Numéro inconnu"
+msgstr "Unknown number"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Onglets"
+msgstr "Tabs"
+
+msgid "Outils d'origine"
+msgstr "Default tools"
+
+msgid "Ouvert dans l'Horloge"
+msgstr "Opened in the Clock"
+
+msgid "Ouvertures par jour"
+msgstr "Opens per day"
+
+msgid "Ouvrir l'Horloge"
+msgstr "Open the Clock"
+
+msgid "Ouvrir le hub"
+msgstr "Open the hub"
+
+msgid "Ouvrir toutes les applis"
+msgstr "Open all apps"
+
+msgid "Ouvrir"
+msgstr "Open"
+
+msgid "Paris, Lyon, Bruxelles"
+msgstr "London, Paris, Berlin"
+
+msgid "Pas d'accès à Internet, à autoriser dans Autorisations › Réseau"
+msgstr "No internet access, allow it in Permissions › Network"
+
+msgid "Passer à "
+msgstr "Switch to "
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Pendant"
+msgstr "During"
+
+msgid "Performances"
+msgstr "Performance"
+
+msgid "Personnalisation"
+msgstr "Personalisation"
+
+msgid "Pleines"
+msgstr "Filled"
+
+msgid "Plus d'actions"
+msgstr "More actions"
+
+msgid "Plus de délai\naujourd'hui"
+msgstr "No more extra time\ntoday"
+
+msgid "Plus tard"
+msgstr "Later"
+
+msgid "Plusieurs minuteurs, le prochain dans "
+msgstr "Several timers, the next in "
+
+msgid "Pochette"
+msgstr "Cover"
+
+msgid "Point"
+msgstr "Dot"
+
+msgid "Position dans le morceau"
+msgstr "Position in the track"
+
+msgid "processeur, mémoire, batterie"
+msgstr "processor, memory, battery"
+
+msgid "Profils"
+msgstr "Profiles"
+
+msgid "Précédent"
+msgstr "Previous"
+
+msgid "Quelle ville ?"
+msgstr "Which town?"
+
+msgid "Raccourci indisponible"
+msgstr "Shortcut unavailable"
+
+msgid "Raccrocher"
+msgstr "Hang up"
+
+msgid "Recherche impossible"
+msgstr "Search failed"
+
+msgid "Reculer"
+msgstr "Back"
+
+msgid "Remplacer le volet Android"
+msgstr "Replace Android's panel"
+
+msgid "Renommer"
+msgstr "Rename"
+
+msgid "Reprendre"
+msgstr "Resume"
+
+msgid "Respiration"
+msgstr "Breath"
+
+msgid "Retirer "
+msgstr "Remove "
+
+msgid "Retirer des favoris"
+msgstr "Remove from favourites"
+
+msgid "Retirée des favoris"
+msgstr "Removed from favourites"
+
+msgid "Retour aux réglages"
+msgstr "Back to settings"
+
+msgid "Retour à l'accueil"
+msgstr "Back to home"
+
+msgid "Retour"
+msgstr "Back"
+
+msgid "Rien"
+msgstr "Nothing"
+
+msgid "Rondes"
+msgstr "Round"
+
+msgid "Réactiver"
+msgstr "Turn back on"
+
+msgid "Réappliquer"
+msgstr "Apply again"
+
+msgid "Réduire"
+msgstr "Collapse"
+
+msgid "Réessayer"
+msgstr "Try again"
+
+msgid "Réglages "
+msgstr "Settings "
+
+msgid "Réglages de Tessel"
+msgstr "Tessel settings"
+
+msgid "Réglages de sécurité"
+msgstr "Security settings"
+
+msgid "Régler l'alarme"
+msgstr "Set the alarm"
+
+msgid "Réinitialiser"
+msgstr "Reset"
+
+msgid "Répondre"
+msgstr "Reply"
+
+msgid "Réponds dans la barre"
+msgstr "Reply in the bar"
+
+msgid "Réponse non envoyée, ouvre l'appli"
+msgstr "Reply not sent, open the app"
+
+msgid "Réponse à "
+msgstr "Reply to "
+
+msgid "Répéter"
+msgstr "Repeat"
+
+msgid "Réseaux"
+msgstr "Networks"
+
+msgid "Rétablir"
+msgstr "Undo"
+
+msgid "SMS et mails, effacés au bout d'une minute"
+msgstr "SMS and mail, cleared after a minute"
+
+msgid "Salutation"
+msgstr "Greeting"
+
+msgid "Sans nom"
+msgstr "Untitled"
+
+msgid "Shizuku arrêté, les notifications de ces applis arrivent encore"
+msgstr "Shizuku stopped, these apps' notifications still come in"
+
+msgid "Sombre"
+msgstr "Dark"
+
+msgid "Sortie audio"
+msgstr "Audio output"
+
+msgid "Suivant"
+msgstr "Next"
+
+msgid "Suivre ma position"
+msgstr "Follow my location"
+
+msgid "Supprime-la dans l'Horloge"
+msgstr "Delete it in the Clock"
+
+msgid "Supprimer "
+msgstr "Delete "
+
+msgid "Supprimer des tâches"
+msgstr "Delete tasks"
+
+msgid "Supprimer l'historique"
+msgstr "Delete the history"
+
+msgid "Supprimer la note"
+msgstr "Delete the note"
+
+msgid "Supprimer la tâche"
+msgstr "Delete the task"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Surfaces"
+msgstr "Surfaces"
+
+msgid "Système"
+msgstr "System"
+
+msgid "Sécurité"
+msgstr "Security"
+
+msgid "Série, "
+msgstr "Streak, "
+
+msgid "Temps d'écran"
+msgstr "Screen time"
+
+msgid "Temps restant dans l'île"
+msgstr "Time left in the island"
+
+msgid "Temps"
+msgstr "Time"
+
+msgid "Terminer la session ?"
+msgstr "End the session?"
+
+msgid "Terminer la suppression"
+msgstr "Finish deleting"
+
+msgid "Terminer la sélection"
+msgstr "Finish selecting"
+
+msgid "Terminer"
+msgstr "Finish"
+
+msgid "Tessel dans Android"
+msgstr "Tessel in Android"
+
+msgid "Tessel"
+msgstr "Tessel"
+
+msgid "Thème"
+msgstr "Theme"
+
+msgid "thème, boutons, fond d'écran, vibrations"
+msgstr "theme, buttons, wallpaper, haptics"
+
+msgid "Tiroir d'applis"
+msgstr "App drawer"
+
+msgid "tiroir, barre, commandes"
+msgstr "drawer, bar, commands"
+
+msgid "Titre qui défile"
+msgstr "Scrolling title"
+
+msgid "Titre"
+msgstr "Title"
+
+msgid "Ton prénom"
+msgstr "Your first name"
+
+msgid "Touche pour la taille, maintiens pour déplacer"
+msgstr "Tap for the size, hold to move"
+
+msgid "Touche pour modifier, maintiens pour déplacer"
+msgstr "Tap to edit, hold to move"
+
+msgid "Tous les boutons d'origine"
+msgstr "All default buttons"
+
+msgid "tout ce que Tessel peut lire"
+msgstr "everything Tessel can read"
+
+msgid "Tout choisir"
+msgstr "Select all"
+
+msgid "Tout désélectionner"
+msgstr "Deselect all"
+
+msgid "Tout est en ordre"
+msgstr "All in order"
+
+msgid "Tout le reste"
+msgstr "Everything else"
+
+msgid "Passer, tout se change ensuite dans les réglages"
+msgstr "Skip, everything can be changed later in settings"
+
+msgid "Toutes les applis dans le hub"
+msgstr "All apps in the hub"
+
+msgid "Traqueurs bloqués"
+msgstr "Trackers blocked"
+
+msgid "Tâche supprimée"
+msgstr "Task deleted"
+
+msgid "Tâche"
+msgstr "Task"
+
+msgid "Un groupe d'applis"
+msgstr "A group of apps"
+
+msgid "Une appli"
+msgstr "An app"
+
+msgid "Une minute pour assouplir"
+msgstr "One minute to ease off"
+
+msgid "VPN et traqueurs"
+msgstr "VPN and trackers"
+
+msgid "Valider"
+msgstr "Enter"
+
+msgid "Verrouillage animé"
+msgstr "Animated lock screen"
+
+msgid "Verrouillage fixe"
+msgstr "Still lock screen"
+
+msgid "Verrouillage"
+msgstr "Lock screen"
+
+msgid "Vider l'historique"
+msgstr "Clear the history"
+
+msgid "Ville de la météo"
+msgstr "Weather town"
+
+msgid "Ville"
+msgstr "Town"
+
+msgid "Voir tous les minuteurs"
+msgstr "See all timers"
+
+msgid "Panneau d'outils"
+msgstr "Tools panel"
+
+msgid "Toucher"
+msgstr "Touch"
+
+msgid "À propos"
+msgstr "About"
+
+msgid "build "
+msgstr "build "
+
+msgid "Version"
+msgstr "Version"
+
+msgid "Installée"
+msgstr "Installed"
+
+msgid "Paquet"
+msgstr "Package"
+
+msgid "Crédits"
+msgstr "Credits"
+
+msgid "Police Geist"
+msgstr "Geist font"
+
+msgid "par Vercel, sous licence SIL Open Font"
+msgstr "by Vercel, under the SIL Open Font License"
+
+msgid "par RikkaApps, l'accès ADB sans root"
+msgstr "by RikkaApps, ADB-level access without root"
+
+msgid "son logo, tel qu'il le publie"
+msgstr "its mark, as it publishes it"
+
+msgid "Volume "
+msgstr "Volume "
+
+msgid "Écrire un message"
+msgstr "Write a message"
+
+msgid "actif, avec Shizuku"
+msgstr "on, with Shizuku"
+
+msgid "activé"
+msgstr "on"
+
+msgid "agenda à autoriser"
+msgstr "allow the calendar"
+
+msgid "alarme "
+msgstr "alarm "
+
+msgid "alarme · "
+msgstr "alarm · "
+
+msgid "appel manqué"
+msgstr "missed call"
+
+msgid "appels manqués"
+msgstr "missed calls"
+
+msgid "appliqué, il se voit pendant les transitions"
+msgstr "set, it shows during transitions"
+
+msgid "appliqué, noir avec le logo GrapheneOS au centre"
+msgstr "set, black with the GrapheneOS logo in the middle"
+
+msgid "arrêté"
+msgstr "off"
+
+msgid "au-delà, fermée jusqu'au lendemain"
+msgstr "past it, closed until the next day"
+
+msgid "au-dessus de la date"
+msgstr "above the date"
+
+msgid "aucun résultat"
+msgstr "no results"
+
+msgid "par les auteurs de ggml, l'IA sur le téléphone"
+msgstr "by the ggml authors, the AI on the phone"
+
+msgid "Ce code est désactivé ou déjà utilisé sur trop de téléphones"
+msgstr "This code is disabled or already used on too many phones"
+
+msgid "nouveau message"
+msgstr "new message"
+
+msgid "notification"
+msgstr "notification"
+
+msgid "aucune appli"
+msgstr "no apps"
+
+msgid "aucune note"
+msgstr "no notes"
+
+msgid "aucune tâche"
+msgstr "no tasks"
+
+msgid "autorisations, batterie, stockage"
+msgstr "permissions, battery, storage"
+
+msgid "dans Système, chercher ou redémarrer pour installer"
+msgstr "in System, check or restart to install"
+
+msgid "dans le champ vide"
+msgstr "in the empty field"
+
+msgid "demande Shizuku, à relancer après un redémarrage"
+msgstr "needs Shizuku, which needs restarting after a reboot"
+
+msgid "désactivé"
+msgstr "off"
+
+msgid "déverrouillé"
+msgstr "unlocked"
+
+msgid "en charge"
+msgstr "charging"
+
+msgid "en cours · "
+msgstr "ongoing · "
+
+msgid "en cours"
+msgstr "ongoing"
+
+msgid "en pause"
+msgstr "paused"
+
+msgid "glisse pour passer d'une activité à l'autre"
+msgstr "swipe to go from one activity to the next"
+
+msgid "iOS"
+msgstr "iOS"
+
+msgid "il se voit pendant les transitions"
+msgstr "it shows during transitions"
+
+msgid "journée"
+msgstr "day"
+
+msgid "le hub, la carte et les pastilles en ont besoin"
+msgstr "the hub, the card and the badges need it"
+
+msgid "le logo GrapheneOS apparaît à chaque réveil, choisis Écran de verrouillage"
+msgstr "the GrapheneOS logo shows on each wake, choose Lock screen"
+
+msgid "le total du jour, sur l'écran de blocage"
+msgstr "the day's total, on the block screen"
+
+msgid "lettre "
+msgstr "letter "
+
+msgid "lisible avec Shizuku"
+msgstr "readable with Shizuku"
+
+msgid "lisible avec Shizuku, à relancer après un redémarrage"
+msgstr "readable with Shizuku, which needs restarting after a reboot"
+
+msgid "lues à l'ouverture de cette page"
+msgstr "read when this page opens"
+
+msgid "météo, choisir une ville"
+msgstr "weather, choose a town"
+
+msgid "météo, position à autoriser"
+msgstr "weather, allow location"
+
+msgid "météo, réseau refusé"
+msgstr "weather, network refused"
+
+msgid "météo…"
+msgstr "weather…"
+
+msgid "noir avec le logo GrapheneOS au centre"
+msgstr "black with the GrapheneOS logo in the middle"
+
+msgid "par jour"
+msgstr "per day"
+
+msgid "plutôt qu'une ville"
+msgstr "rather than a town"
+
+msgid "pochette plus grande, j'aime et sortie audio"
+msgstr "larger cover, like and audio output"
+
+msgid "position du téléphone"
+msgstr "phone's location"
+
+msgid "pour commencer"
+msgstr "to begin"
+
+msgid "pour tout voir ici"
+msgstr "to see everything here"
+
+msgid "pour voir l'historique"
+msgstr "to see the history"
+
+msgid "puis une pause avant de la rouvrir"
+msgstr "then a break before opening it again"
+
+msgid "quand il est trop long"
+msgstr "when it's too long"
+
+msgid "quelle appli va où, lesquelles masquer"
+msgstr "which app goes where, which to hide"
+
+msgid "quelques secondes pour se demander pourquoi on l'ouvre"
+msgstr "a few seconds to ask why you're opening it"
+
+msgid "refusé, la météo ne se met pas à jour"
+msgstr "refused, the weather won't update"
+
+msgid "retirer ou alléger un frein attend une minute, le temps d'y repenser"
+msgstr "removing or easing a brake waits a minute, time to think it over"
+
+msgid "rien de prévu"
+msgstr "nothing planned"
+
+msgid "rouge les 2 dernières minutes"
+msgstr "red for the last 2 minutes"
+
+msgid "réglages"
+msgstr "settings"
+
+msgid "sans eux, des boutons plus bas, plus de place pour les activités"
+msgstr "without them, lower buttons, more room for activities"
+
+msgid "sans maximum"
+msgstr "no maximum"
+
+msgid "seulement qui écrit, pas ce qui est écrit"
+msgstr "only who writes, not what is written"
+
+msgid "terminé"
+msgstr "done"
+
+msgid "toutes les activités"
+msgstr "all activities"
+
+msgid "tâches"
+msgstr "tasks"
+
+msgid "une appli, ou un groupe qui partage sa limite"
+msgstr "an app, or a group sharing its limit"
+
+msgid "vérifier l'appareil avec Auditor, depuis un autre téléphone"
+msgstr "check the device with Auditor, from another phone"
+
+msgid "« 5 min » de plus en plus long"
+msgstr "\"5 min\" longer each time"
+
+msgid "« Bonjour, "
+msgstr "\"Hello, "
+
+msgid "À autoriser"
+msgstr "To allow"
+
+msgid "À côté de la date"
+msgstr "Next to the date"
+
+msgid "À l'écoute"
+msgstr "Listening"
+
+msgid "Écouter le message vocal"
+msgstr "Play the voice message"
+
+msgid "Écran de verrouillage, logo appliqué"
+msgstr "Lock screen, logo set"
+
+msgid "Écrire à "
+msgstr "Write to "
+
+msgid "Écris dans la barre"
+msgstr "Type in the bar"
+
+msgid "@marie on mange ensemble ?"
+msgstr "@marie lunch together?"
+
+msgid "#maman ou #0612…"
+msgstr "#mum or #0612…"
+
+msgid "-acheter du pain"
+msgstr "-buy bread"
+
+msgid "!une idée"
+msgstr "!an idea"
+
+msgid "+5, +30s, +1h30"
+msgstr "+5, +30s, +1h30"
+
+msgid ":7h30 marche"
+msgstr ":7h30 walk"
+
+msgid "?capitale du Japon"
+msgstr "?capital of Japan"
+
+msgid "12 × 3 + 4"
+msgstr "12 × 3 + 4"
+
+msgid " Mo pour l'affichage"
+msgstr " MB for display"
+
+msgid " d'affilée sous l'objectif de "
+msgstr " in a row under the goal of "
+
+msgid " fois"
+msgstr " times"
+
+msgid " images, la plus lente "
+msgstr " frames, the slowest "
+
+msgid " min"
+msgstr " min"
+
+msgid " mises à jour sans effet, ignorées"
+msgstr " updates with no effect, skipped"
+
+msgid " ms"
+msgstr " ms"
+
+msgid " reconstructions"
+msgstr " rebuilds"
+
+msgid " restantes"
+msgstr " left"
+
+msgid " à "
+msgstr " at "
+
+msgid ", cache "
+msgstr ", cache "
+
+msgid ", développé"
+msgstr ", expanded"
+
+msgid ", non lu"
+msgstr ", unread"
+
+msgid ", non lus"
+msgstr ", unread"
+
+msgid ", toute la semaine"
+msgstr ", the whole week"
+
+msgid "1 h 12 d'écran aujourd'hui, −20 % sur hier"
+msgstr "1 h 12 screen time today, −20% vs yesterday"
+
+msgid "1 h 12"
+msgstr "1 h 12"
+
+msgid "25 décembre"
+msgstr "25 December"
+
+msgid "Accès à Internet"
+msgstr "Internet access"
+
+msgid "Agenda"
+msgstr "Calendar"
+
+msgid "Android "
+msgstr "Android "
+
+msgid "Android"
+msgstr "Android"
+
+msgid "Appels"
+msgstr "Calls"
+
+msgid "Aucune appli"
+msgstr "No app"
+
+msgid "Aujourd'hui à "
+msgstr "Today at "
+
+msgid "Capteurs"
+msgstr "Sensors"
+
+msgid "Code ou schéma"
+msgstr "PIN or pattern"
+
+msgid "Contacts"
+msgstr "Contacts"
+
+msgid "Correctif de sécurité"
+msgstr "Security patch"
+
+msgid "Débogage USB"
+msgstr "USB debugging"
+
+msgid "Débogage sans fil"
+msgstr "Wireless debugging"
+
+msgid "Début des heures de repos"
+msgstr "Start of quiet hours"
+
+msgid "En pause · "
+msgstr "Paused · "
+
+msgid "Fin des heures de repos"
+msgstr "End of quiet hours"
+
+msgid "Fluidité"
+msgstr "Smoothness"
+
+msgid "GrapheneOS"
+msgstr "GrapheneOS"
+
+msgid "Accueil par défaut"
+msgstr "Default home"
+
+msgid "Lecture"
+msgstr "Playback"
+
+msgid "Lit tes notifications"
+msgstr "Reads your notifications"
+
+msgid "Mémoire"
+msgstr "Memory"
+
+msgid "Notifications reçues"
+msgstr "Notifications received"
+
+msgid "Notifications sur l'écran verrouillé"
+msgstr "Notifications on the lock screen"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Numéro masqué"
+msgstr "Hidden number"
+
+msgid "Objectif par jour"
+msgstr "Daily goal"
+
+msgid "Ouvrir "
+msgstr "Open "
+
+msgid "Ouvrir l'agenda"
+msgstr "Open the calendar"
+
+msgid "Position approximative"
+msgstr "Approximate location"
+
+msgid "Processeur"
+msgstr "Processor"
+
+msgid "Rappeler "
+msgstr "Call back "
+
+msgid "Rappeler"
+msgstr "Call back"
+
+msgid "Recherche Bluetooth permanente"
+msgstr "Bluetooth scanning always on"
+
+msgid "Recherche Wi-Fi permanente"
+msgstr "Wi-Fi scanning always on"
+
+msgid "Rechercher ou commander"
+msgstr "Search or command"
+
+msgid "Redémarrage automatique"
+msgstr "Auto reboot"
+
+msgid "Réseau"
+msgstr "Network"
+
+msgid "Se connecte à"
+msgstr "Connects to"
+
+msgid "Service d'accessibilité"
+msgstr "Accessibility service"
+
+msgid "Services Google Play"
+msgstr "Google Play services"
+
+msgid "Shizuku"
+msgstr "Shizuku"
+
+msgid "Sonne "
+msgstr "Rings "
+
+msgid "Sonne demain à "
+msgstr "Rings tomorrow at "
+
+msgid "Sonne à "
+msgstr "Rings at "
+
+msgid "Stockage"
+msgstr "Storage"
+
+msgid "Série"
+msgstr "Streak"
+
+msgid "Ta journée"
+msgstr "Your day"
+
+msgid "Tessel comme accueil"
+msgstr "Tessel as home"
+
+msgid "Tessel s'ouvre avec le geste accueil"
+msgstr "Tessel opens with the home gesture"
+
+msgid "Toute la journée"
+msgstr "All day"
+
+msgid "Tâches"
+msgstr "Tasks"
+
+msgid "Utilisation des applis"
+msgstr "App usage"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "Verrouillage après la mise en veille"
+msgstr "Lock after screen off"
+
+msgid "Panneau d'outils, avec Shizuku"
+msgstr "Tools panel, with Shizuku"
+
+msgid "absente"
+msgstr "missing"
+
+msgid "accès complet au téléphone par câble, Shizuku en a besoin"
+msgstr "full phone access by cable, Shizuku needs it"
+
+msgid "accès complet depuis le réseau Wi-Fi"
+msgstr "full access from the Wi-Fi network"
+
+msgid "accéléromètre, gyroscope, boussole…"
+msgstr "accelerometer, gyroscope, compass…"
+
+msgid "activée"
+msgstr "on"
+
+msgid "agenda, appels, contacts et météo, en une fois"
+msgstr "calendar, calls, contacts and weather, in one go"
+
+msgid "appli "
+msgstr "app "
+
+msgid "aucune image comptée"
+msgstr "no frames counted"
+
+msgid "aujourd'hui"
+msgstr "today"
+
+msgid "aussitôt"
+msgstr "right away"
+
+msgid "dans Déverrouillage de l'appareil"
+msgstr "in Device unlock"
+
+msgid "depuis le démarrage du téléphone, surtout la météo"
+msgstr "since the phone started, mostly the weather"
+
+msgid "dont "
+msgstr "of which "
+
+msgid "désactivée"
+msgstr "off"
+
+msgid "déverrouillages"
+msgstr "unlocks"
+
+msgid "en marche"
+msgstr "running"
+
+msgid "en retard"
+msgstr "behind"
+
+msgid "facultatif, avec le service d'accessibilité"
+msgstr "optional, with the accessibility service"
+
+msgid "facultatif, à relancer après chaque redémarrage"
+msgstr "optional, needs restarting after each reboot"
+
+msgid "images fluides"
+msgstr "smooth frames"
+
+msgid "l'accueil redessiné "
+msgstr "home redrawn "
+
+msgid "l'écran compte quand Tessel est devant"
+msgstr "the screen counts when Tessel is in front"
+
+msgid "l'île, le volume et le blocage des applis"
+msgstr "the island, the volume and app blocking"
+
+msgid "la météo de là où tu es"
+msgstr "the weather where you are"
+
+msgid "le Bluetooth cherche les appareils même éteint"
+msgstr "Bluetooth looks for devices even when off"
+
+msgid "le Wi-Fi cherche les réseaux même éteint"
+msgstr "Wi-Fi looks for networks even when off"
+
+msgid "le chiffrement protège les données à l'arrêt"
+msgstr "encryption protects the data when off"
+
+msgid "le geste accueil ouvre Tessel"
+msgstr "the home gesture opens Tessel"
+
+msgid "le hub, la carte d'activités et les pastilles"
+msgstr "the hub, the activity card and the badges"
+
+msgid "le prochain événement"
+msgstr "the next event"
+
+msgid "le système n'a pas été modifié"
+msgstr "the system hasn't been changed"
+
+msgid "le trafic sort directement"
+msgstr "traffic goes out directly"
+
+msgid "le panneau d'outils et les réglages rapides"
+msgstr "the tools panel and quick settings"
+
+msgid "les appels manqués sur l'accueil"
+msgstr "missed calls on the home screen"
+
+msgid "les noms dans la barre et le hub"
+msgstr "names in the bar and the hub"
+
+msgid "masquées"
+msgstr "hidden"
+
+msgid "moyenne 7 j"
+msgstr "7-day average"
+
+msgid "mémoire"
+msgstr "memory"
+
+msgid "pour le hub, la carte et les pastilles, sans rien envoyer"
+msgstr "for the hub, the card and the badges, sending nothing"
+
+msgid "pour le panneau d'outils et les réglages rapides"
+msgstr "for the tools panel and quick settings"
+
+msgid "pour le panneau d'outils, à relancer après chaque redémarrage"
+msgstr "for the tools panel, needs restarting after each reboot"
+
+msgid "pour remplir le hub et la carte d'activités"
+msgstr "to fill the hub and the activity card"
+
+msgid "sans déverrouillage, les données repassent au repos chiffré, dans Exploit protection"
+msgstr "without unlocking, data is encrypted again, in Exploit protection"
+
+msgid "sans lui, rien n'est chiffré au repos"
+msgstr "without it, nothing is encrypted at rest"
+
+msgid "temps d'écran et limites"
+msgstr "screen time and limits"
+
+msgid "tout le trafic passe par le tunnel"
+msgstr "all traffic goes through the tunnel"
+
+msgid "le geste accueil ouvre une autre appli"
+msgstr "the home gesture opens another app"
+
+msgid "une minute au moins pour compter"
+msgstr "at least a minute to count"
+
+msgid "version "
+msgstr "version "
+
+msgid "Île et panneau d'outils"
+msgstr "Island and tools panel"
+
+msgid "à jour"
+msgstr "up to date"
+
+msgid "à retirer dans Infos de l'appli › Autorisations"
+msgstr "to remove in App info › Permissions"
+
+msgid "événement"
+msgstr "event"
+
+msgid "Événement"
+msgstr "Event"
+
+msgid "Mémo"
+msgstr "Memo"
+
+msgid "Réglages"
+msgstr "Settings"
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "Fichiers"
+msgstr "Files"
+
+msgid "Mail"
+msgstr "Mail"
+
+msgid "Pass"
+msgstr "Pass"
+
+msgid "Drive"
+msgstr "Drive"
+
+msgid "Maps"
+msgstr "Maps"
+
+msgid "Appel"
+msgstr "Call"
+
+msgid "Heures en points"
+msgstr "Hours as dots"
+
+msgid "la journée, heure par heure"
+msgstr "the day, hour by hour"
+
+msgid "Agenda du jour"
+msgstr "Today's calendar"
+
+msgid "Appels manqués"
+msgstr "Missed calls"
+
+msgid "seulement s'il y en a"
+msgstr "only if there are any"
+
+msgid "Prochaine alarme"
+msgstr "Next alarm"
+
+msgid "seulement si une alarme est réglée"
+msgstr "only if an alarm is set"
+
+msgid "la prochaine tâche"
+msgstr "the next task"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "la dernière note"
+msgstr "the latest note"
+
+msgid "le temps du jour, comparé à hier à la même heure"
+msgstr "today's time, compared with yesterday at the same hour"
+
+msgid "le temps qu'il fait"
+msgstr "the weather now"
+
+msgid "Appel en cours"
+msgstr "Ongoing call"
+
+msgid "raccrocher d'un geste"
+msgstr "hang up with a swipe"
+
+msgid "répéter ou arrêter sous le pouce"
+msgstr "snooze or stop under your thumb"
+
+msgid "pause et une minute de plus"
+msgstr "pause and one more minute"
+
+msgid "la prochaine manœuvre"
+msgstr "the next turn"
+
+msgid "Enregistrement audio"
+msgstr "Audio recording"
+
+msgid "pause et arrêt"
+msgstr "pause and stop"
+
+msgid "Chronomètre"
+msgstr "Stopwatch"
+
+msgid "tour, pause et remise à zéro"
+msgstr "lap, pause and reset"
+
+msgid "Messages"
+msgstr "Messages"
+
+msgid "lire et répondre sans ouvrir l'appli"
+msgstr "read and reply without opening the app"
+
+msgid "lecture et morceau suivant"
+msgstr "play and next track"
+
+msgid "Tous"
+msgstr "All"
+
+msgid "Mails"
+msgstr "Mail"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Que veux-tu faire ?"
+msgstr "What do you want to do?"
+
+msgid "+10 minuteur"
+msgstr "+10 timer"
+
+msgid "?que voir à Bordeaux"
+msgstr "?what to see in London"
+
+msgid "#maman"
+msgstr "#mum"
+
+msgid "aucun jour"
+msgstr "no day"
+
+msgid "aucun message"
+msgstr "no messages"
+
+msgid "aucun appel manqué"
+msgstr "no missed calls"
+
+msgid "aucun mail"
+msgstr "no mail"
+
+msgid "aucune notification"
+msgstr "no notifications"
+
+msgid "rien de neuf"
+msgstr "nothing new"
+
+msgid " notification en attente"
+msgstr " notification waiting"
+
+msgid " notifications en attente"
+msgstr " notifications waiting"
+
+msgid " non lu"
+msgstr " unread"
+
+msgid "pas autorisé, touche pour autoriser"
+msgstr "not allowed, tap to allow"
+
+msgid "autorisé"
+msgstr "allowed"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid " d'écran aujourd'hui"
+msgstr " screen time today"
+
+msgid " % sur hier"
+msgstr "% vs yesterday"
+
+msgid "Bonjour, "
+msgstr "Hello, "
+
+msgid "calcul"
+msgstr "calculation"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "Bonsoir, "
+msgstr "Good evening, "
+
+msgid "comme hier"
+msgstr "same as yesterday"
+
+msgid "le trait sur le graphique"
+msgstr "the line on the chart"
+
+msgid "Applis limitées"
+msgstr "Limited apps"
+
+msgid "Limites et freins"
+msgstr "Limits and brakes"
+
+msgid "aucune appli limitée"
+msgstr "no limited app"
+
+msgid "aucun frein"
+msgstr "no brake"
+
+msgid " freins actifs"
+msgstr " brakes on"
+
+msgid " frein actif"
+msgstr " brake on"
+
+msgid "Les règles ci-dessous s'appliquent à ces applis, dans l'ordre où elles jouent."
+msgstr "The rules below apply to these apps, in the order they come into play."
+
+msgid "Quand tu l'ouvres"
+msgstr "When you open it"
+
+msgid "Quand le temps est écoulé"
+msgstr "When time is up"
+
+msgid "Pour assouplir"
+msgstr "To ease off"
+
+msgid "de "
+msgstr "from "
+
+msgid " h à "
+msgstr " h to "
+
+msgid " h, quel que soit le temps passé"
+msgstr " h, whatever the time spent"
+
+msgid "Début"
+msgstr "Start"
+
+msgid "Fin"
+msgstr "End"
+
+msgid " d'écran"
+msgstr " screen time"
+
+msgid "Activité suivante"
+msgstr "Next activity"
+
+msgid "Activité précédente"
+msgstr "Previous activity"
+
+msgid "Alarme en répétition, "
+msgstr "Alarm snoozed, "
+
+msgid "Alarme qui sonne, "
+msgstr "Alarm ringing, "
+
+msgid "un numéro inconnu"
+msgstr "an unknown number"
+
+msgid "Masquées (hub, île, pastilles)"
+msgstr "Hidden (hub, island, badges)"
+
+msgid " applis masquées"
+msgstr " apps hidden"
+
+msgid " appli masquée"
+msgstr " app hidden"
+
+msgid "Play Store (bac à sable)"
+msgstr "Play Store (sandboxed)"
+
+msgid "Tâche ajoutée"
+msgstr "Task added"
+
+msgid "Note enregistrée"
+msgstr "Note saved"
+
+msgid "nouvelle tâche, "
+msgstr "new task, "
+
+msgid "demander à l'IA, "
+msgstr "ask the AI, "
+
+msgid "appeler le "
+msgstr "call "
+
+msgid "contacts à autoriser dans Autorisations"
+msgstr "allow contacts in Permissions"
+
+msgid "une fois"
+msgstr "once"
+
+msgid "en semaine"
+msgstr "weekdays"
+
+msgid "tous les jours"
+msgstr "every day"
+
+msgid "Prêt"
+msgstr "Ready"
+
+msgid "Appel manqué"
+msgstr "Missed call"
+
+msgid "Messagerie vocale"
+msgstr "Voicemail"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Données mobiles"
+msgstr "Mobile data"
+
+msgid ", toucher pour changer"
+msgstr ", tap to change"
+
+msgid ", activé"
+msgstr ", on"
+
+msgid ", désactivé"
+msgstr ", off"
+
+msgid "Réseau mobile"
+msgstr "Mobile network"
+
+msgid "Vidéo"
+msgstr "Video"
+
+msgid "Confidentialité"
+msgstr "Privacy"
+
+msgid "Luminosité"
+msgstr "Brightness"
+
+msgid "Wi-Fi désactivé"
+msgstr "Wi-Fi off"
+
+msgid "Wi-Fi activé"
+msgstr "Wi-Fi on"
+
+msgid "Activé"
+msgstr "On"
+
+msgid "Désactivé"
+msgstr "Off"
+
+msgid "Allumée"
+msgstr "On"
+
+msgid "Éteinte"
+msgstr "Off"
+
+msgid "Automatique"
+msgstr "Automatic"
+
+msgid "Bloquée"
+msgstr "Locked"
+
+msgid "Shizuku requis"
+msgstr "Shizuku needed"
+
+msgid "Coupée pour toutes les applis"
+msgstr "Off for all apps"
+
+msgid "Autorisée"
+msgstr "Allowed"
+
+msgid "Coupé pour toutes les applis"
+msgstr "Off for all apps"
+
+msgid "Autorisé"
+msgstr "Allowed"
+
+msgid "Sécurité de GrapheneOS"
+msgstr "GrapheneOS security"
+
+msgid "après "
+msgstr "after "
+
+msgid " h verrouillé"
+msgstr " h locked"
+
+msgid ", profil actuel"
+msgstr ", current profile"
+
+msgid ", passer à ce profil"
+msgstr ", switch to this profile"
+
+msgid "Pas de réponse"
+msgstr "No answer"
+
+msgid "La réponse s'est interrompue"
+msgstr "The answer was cut off"
+
+msgid "Temps restant dans l'appli, "
+msgstr "Time left in the app, "
+
+msgid "À l'écoute, "
+msgstr "Listening, "
+
+msgid "Tâches · "
+msgstr "Tasks · "
+
+msgid "tout est fait"
+msgstr "all done"
+
+msgid " à faire"
+msgstr " to do"
+
+msgid "Ouvrir les tâches"
+msgstr "Open tasks"
+
+msgid "Tâche faite"
+msgstr "Task done"
+
+msgid "Minuteur · en cours"
+msgstr "Timer · running"
+
+msgid "Ouvrir la conversation"
+msgstr "Open the conversation"
+
+msgid "Ouvrir les notes"
+msgstr "Open notes"
+
+msgid "aucune tâche faite"
+msgstr "no tasks done"
+
+msgid "rien à faire"
+msgstr "nothing to do"
+
+msgid " note"
+msgstr " note"
+
+msgid " notes"
+msgstr " notes"
+
+msgid "vers la droite pour le hub"
+msgstr "right for the hub"
+
+msgid "vers la gauche pour tes applis"
+msgstr "left for your apps"
+
+msgid "depuis le haut pour les outils"
+msgstr "from the top for the tools"
+
+msgid "jusqu'à "
+msgstr "until "
+
+msgid "Une pause"
+msgstr "A break"
+
+msgid "possible à nouveau à "
+msgstr "possible again at "
+
+msgid "Ouverte trop souvent aujourd'hui"
+msgstr "Opened too often today"
+
+msgid " ouvertures pour "
+msgstr " opens for "
+
+msgid " prévues"
+msgstr " planned"
+
+msgid " min d'affilée, possible à nouveau à "
+msgstr " min in a row, possible again at "
+
+msgid "Limite atteinte"
+msgstr "Limit reached"
+
+msgid " aujourd'hui, pour "
+msgstr " today, for "
+
+msgid "Limite de "
+msgstr "Limit of "
+
+msgid " atteinte"
+msgstr " reached"
+
+msgid "Une respiration"
+msgstr "A breath"
+
+msgid ", pour quoi faire ?"
+msgstr ", to do what?"
+
+msgid " défilements aujourd'hui"
+msgstr " scrolls today"
+
+msgid " pour "
+msgstr " for "
+
+msgid "Elles arrivent dans le hub, rangées par onglet, et les applis portent leurs pastilles. Rien ne quitte le téléphone."
+msgstr "They land in the hub, sorted by kind, and apps show their badges. Nothing leaves the phone."
+
+msgid "Ton agenda, tes appels manqués, le nom de tes contacts et la météo de là où tu es. Android te le demande en une seule fois."
+msgstr "Your calendar, missed calls, contact names and the weather where you are. Android asks for it all at once."
+
+msgid "Facultatif. Avec Shizuku, le panneau d'outils de Tessel remplace le volet d'Android. Shizuku doit être relancé après chaque redémarrage."
+msgstr "Optional. With Shizuku, Tessel's panel replaces Android's. Shizuku needs restarting after each reboot."
+
+msgid "Facultatif. L'île montre la musique, les minuteurs et les appels en haut de l'écran, avec le service d'accessibilité."
+msgstr "Optional. The island shows music, timers and calls at the top of the screen, with the accessibility service."
+
+msgid "Activer Shizuku"
+msgstr "Turn on Shizuku"
+
+msgid "Activer l'accessibilité"
+msgstr "Turn on accessibility"
+
+msgid "à choisir"
+msgstr "to choose"
+
+msgid " % du jour"
+msgstr "% of the day"
+
+msgid "Temps d'écran des 7 derniers jours, "
+msgstr "Screen time for the last 7 days, "
+
+msgid "%.1f %% saccadées"
+msgstr "%.1f %% janky"
+
+msgid " points à revoir"
+msgstr " points to review"
+
+msgid " point à revoir"
+msgstr " point to review"
+
+msgid ", rien à faire"
+msgstr ", nothing to do"
+
+msgid ", touche pour régler"
+msgstr ", tap to fix"
+
+msgid "Aucun code de verrouillage"
+msgstr "No lock code"
+
+msgid "Correctif de sécurité en retard"
+msgstr "Security patch behind"
+
+msgid "il date de "
+msgstr "it's "
+
+msgid " j, installe la mise à jour"
+msgstr " days old, install the update"
+
+msgid "VPN inactif"
+msgstr "VPN off"
+
+msgid "clé GrapheneOS"
+msgstr "GrapheneOS key"
+
+msgid "verrouillé"
+msgstr "locked"
+
+msgid "Démarrage non vérifié"
+msgstr "Boot not verified"
+
+msgid "le chargeur de démarrage est déverrouillé"
+msgstr "the bootloader is unlocked"
+
+msgid "Redémarrage automatique désactivé"
+msgstr "Auto reboot off"
+
+msgid "les données restent déchiffrées tant que le téléphone tourne"
+msgstr "data stays decrypted while the phone runs"
+
+msgid "Débogage sans fil activé"
+msgstr "Wireless debugging on"
+
+msgid "accès complet au téléphone depuis le réseau Wi-Fi"
+msgstr "full phone access from the Wi-Fi network"
+
+msgid "dans un bac à sable, sans droits particuliers"
+msgstr "sandboxed, with no special rights"
+
+msgid "avec les droits du système"
+msgstr "with system rights"
+
+msgid ", masqué"
+msgstr ", hidden"
+
+msgid "Son icône"
+msgstr "Its icon"
+
+msgid "Afficher sur l'accueil"
+msgstr "Show on home"
+
+msgid "Masquer de l'accueil"
+msgstr "Hide from home"
+
+msgid ", coché"
+msgstr ", checked"
+
+msgid ", non coché"
+msgstr ", unchecked"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Lampe"
+msgstr "Torch"
+
+msgid "Rotation"
+msgstr "Rotation"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Sonnerie"
+msgstr "Ringer"
+
+msgid "Capture"
+msgstr "Screenshot"
+
+msgid "Alarmes"
+msgstr "Alarms"
+
+msgid "Calculatrice"
+msgstr "Calculator"
+
+msgid "Verrouiller"
+msgstr "Lock"
+
+msgid "Éteindre"
+msgstr "Power off"
+
+msgid "Caméra"
+msgstr "Camera"
+
+msgid "Micro"
+msgstr "Mic"
+
+msgid "Mode avion"
+msgstr "Airplane mode"
+
+msgid "Redémarrage"
+msgstr "Restart"
+
+msgid "Appareils"
+msgstr "Devices"
+
+msgid "Affichage"
+msgstr "Display"
+
+msgid "Son"
+msgstr "Sound"
+
+msgid "Nouvelle"
+msgstr "New"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Lumière nocturne"
+msgstr "Night light"
+
+msgid "Vibreur"
+msgstr "Vibrate"
+
+msgid "Ne pas déranger"
+msgstr "Do not disturb"
+
+msgid "Silence"
+msgstr "Silent"
+
+msgid "Son et vibreur"
+msgstr "Sound and vibration"
+
+msgid "Applications"
+msgstr "Apps"
+
+msgid "Localisation"
+msgstr "Location"
+
+msgid "Langues"
+msgstr "Languages"
+
+msgid "Clavier"
+msgstr "Keyboard"
+
+msgid "Date et heure"
+msgstr "Date and time"
+
+msgid "Accessibilité"
+msgstr "Accessibility"
+
+msgid "À propos du téléphone"
+msgstr "About phone"
+
+msgid "@nom message, écrire un message"
+msgstr "@name message, write a message"
+
+msgid "message"
+msgstr "message"
+
+msgid "#nom ou #numéro, appeler"
+msgstr "#name or #number, call"
+
+msgid "appel"
+msgstr "call"
+
+msgid "-texte, nouvelle tâche"
+msgstr "-text, new task"
+
+msgid "tâche"
+msgstr "task"
+
+msgid "!texte, nouvelle note"
+msgstr "!text, new note"
+
+msgid "note"
+msgstr "note"
+
+msgid "+5, +30s, +1h30, minuteur"
+msgstr "+5, +30s, +1h30, timer"
+
+msgid "minuteur"
+msgstr "timer"
+
+msgid ":7h30 texte, alarme"
+msgstr ":7h30 text, alarm"
+
+msgid "alarme"
+msgstr "alarm"
+
+msgid "?question, demander à l'IA"
+msgstr "?question, ask the AI"
+
+msgid "Perso"
+msgstr "Personal"
+
+msgid "Travail"
+msgstr "Work"
+
+msgid "Idées"
+msgstr "Ideas"
+
+msgid "Journal"
+msgstr "Journal"
+
+msgid "À faire"
+msgstr "To do"
+
+msgid "Terminées"
+msgstr "Done"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Tu es l'assistant du téléphone. Réponds en français, brièvement et clairement."
+msgstr "You are the phone's assistant. Answer in English, briefly and clearly."
+
+msgid "outils"
+msgstr "tools"
+
+msgid " en charge"
+msgstr " charging"
+
+msgid "oui"
+msgstr "yes"
+
+msgid "non"
+msgstr "no"
+
+msgid "aucun"
+msgstr "none"
+
+msgid ", il y a "
+msgstr ", "
+
+msgid "En train de regarder"
+msgstr "Watching"
+
+msgid "En train de regarder, "
+msgstr "Watching, "
+
+msgid "Série en cours"
+msgstr "Now watching"
+
+msgid "le check-in de Trakt, sa fin et sa progression"
+msgstr "Trakt's check-in, when it ends and how far along"
+
+msgid "choisir"
+msgstr "choose"
+
+msgid " choisie"
+msgstr " chosen"
+
+msgid " choisies"
+msgstr " chosen"
+
+msgid " appels"
+msgstr " calls"
+
+msgid " ignorées"
+msgstr " dismissed"
+
+msgid " ignorées, Rétablir pendant 4 secondes."
+msgstr " dismissed, Undo for 4 seconds."
+
+msgid "dernière, "
+msgstr "latest, "
+
+msgid "Réduire la pile, "
+msgstr "Collapse the stack, "
+
+msgid " messages"
+msgstr " messages"
+
+msgid "Vibrations"
+msgstr "Haptics"
+
+msgid "au toucher et aux gestes"
+msgstr "on touch and gestures"
+
+msgid "demain"
+msgstr "tomorrow"
+
+msgid "Demain"
+msgstr "Tomorrow"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Rappel"
+msgstr "Reminder"
+
+msgid "Épinglée"
+msgstr "Pinned"
+
+msgid "Épingler"
+msgstr "Pin"
+
+msgid "Nouvelle catégorie"
+msgstr "New category"
+
+msgid "Écris ici, - pour une case à cocher"
+msgstr "Write here, - for a checkbox"
+
+msgid "Pour quel jour ?"
+msgstr "Which day?"
+
+msgid "Date incomprise, par exemple 25/12"
+msgstr "Date not understood, for example 25/12"
+
+msgid "Rappel à quelle heure ?"
+msgstr "Remind at what time?"
+
+msgid "Heure incomprise, par exemple 18h30"
+msgstr "Time not understood, for example 6:30pm"
+
+msgid "Voir les plus anciennes ("
+msgstr "Show older ones ("
+
+msgid "!texte dans la barre, pour une note en vitesse"
+msgstr "!text in the bar, for a quick note"
+
+msgid "-texte dans la barre, :18h pour un rappel"
+msgstr "-text in the bar, :6pm for a reminder"
+
+msgid "Garder en note"
+msgstr "Keep as a note"
+
+msgid "En faire une tâche"
+msgstr "Make it a task"
+
+msgid "Nous sommes le "
+msgstr "Today is "
+
+msgid "Changer"
+msgstr "Switch"
+
+msgid "réfléchit"
+msgstr "thinking"
+
+msgid "nouvelle note, "
+msgstr "new note, "
+
+msgid "appeler "
+msgstr "call "
+
+msgid "aucun contact « "
+msgstr "no contact \""
+
+msgid "minuteur de "
+msgstr "timer of "
+
+msgid "Retirer"
+msgstr "Remove"
+
+msgid "Terminer la session"
+msgstr "End the session"
+
+msgid "Supprime le rappel de "
+msgstr "Delete the "
+
+msgid " dans l'Horloge"
+msgstr " reminder in the Clock"
+
+msgid "Dans 1 h"
+msgstr "In 1 h"
+
+msgid "Ce soir"
+msgstr "This evening"
+
+msgid "Demain soir"
+msgstr "Tomorrow evening"
+
+msgid "Demain matin"
+msgstr "Tomorrow morning"
+
+msgid "Dans une heure"
+msgstr "In an hour"
+
+msgid "Ce soir à 19 h"
+msgstr "This evening at 7 pm"
+
+msgid "Demain à 19 h"
+msgstr "Tomorrow at 7 pm"
+
+msgid "Demain à 8 h"
+msgstr "Tomorrow at 8 am"
+
+msgid " et "
+msgstr " and "
+
+msgid " notification attend le résumé de "
+msgstr " notification held until "
+
+msgid " notifications attendent le résumé de "
+msgstr " notifications held until "
+
+msgid "voir maintenant"
+msgstr "see now"
+
+msgid "Résumé programmé"
+msgstr "Scheduled digest"
+
+msgid "les notifications des applis arrivent ensemble, les messages et les appels tout de suite"
+msgstr "app notifications come in together, messages and calls right away"
+
+msgid "Heures du résumé"
+msgstr "Digest hours"
+
+msgid "ta journée, "
+msgstr "your day, "
+
+msgid "ta journée"
+msgstr "your day"
+
+msgid " tâche faite"
+msgstr " task done"
+
+msgid " tâches faites"
+msgstr " tasks done"
+
+msgid "Bilan du soir"
+msgstr "Evening recap"
+
+msgid "dès 20 h, les tâches faites et le temps d'écran du jour"
+msgstr "from 8 pm, the tasks done and the day's screen time"
+
+msgid "demain "
+msgstr "tomorrow "
+
+msgid "« "
+msgstr "\""
+
+msgid " »"
+msgstr "\""
+
+msgid "membre depuis "
+msgstr "member since "
+
+msgid "Police"
+msgstr "Font"
+
+msgid "Nets"
+msgstr "Sharp"
+
+msgid "Arrondis"
+msgstr "Rounded"
+
+msgid "Ronds"
+msgstr "Round"
+
+msgid "La forme des boutons"
+msgstr "Button shape"
+
+msgid "Sa couleur"
+msgstr "Its colour"
+
+msgid "Couleur de l'icône"
+msgstr "Icon colour"
+
+msgid "Une couleur par bouton"
+msgstr "A colour per button"
+
+msgid "Traits"
+msgstr "Ticks"
+
+msgid "Carrés"
+msgstr "Squares"
+
+msgid "Ligne"
+msgstr "Line"
+
+msgid "La rangée des heures"
+msgstr "The row of hours"
+
+msgid "En points, en traits, en carrés ou en une ligne, avec les heures écrites si tu veux."
+msgstr "As dots, ticks, squares or one line, with the hours written if you like."
+
+msgid "Chiffres"
+msgstr "Numbers"
+
+msgid "Heure"
+msgstr "Time"
+
+msgid "Aucun"
+msgstr "None"
+
+msgid "Quelques-uns"
+msgstr "A few"
+
+msgid "Carrées"
+msgstr "Square"
+
+msgid "Deux styles d'icônes"
+msgstr "Two icon styles"
+
+msgid "Carrées, ou en monochrome à ta couleur d'accent."
+msgstr "Square, or monochrome in your accent colour."
+
+msgid "Apparence"
+msgstr "Appearance"
+
+msgid "Style"
+msgstr "Style"
+
+msgid "Forme"
+msgstr "Shape"
+
+msgid "Rangée des heures"
+msgstr "Row of hours"
+
+msgid "Sur l'accueil"
+msgstr "On the home screen"
+
+msgid "Partout"
+msgstr "Everywhere"
+
+msgid "Le t+"
+msgstr "The t+"
+
+msgid "Le logo de Tessel avec un plus, dans les réglages."
+msgstr "Tessel's logo with a plus, in the settings."
+
+msgid "Nets, arrondis ou ronds."
+msgstr "Sharp, rounded or round."
+
+msgid "Pour reconnaître chaque bouton d'un coup d'œil."
+msgstr "To tell each button apart at a glance."
+
+msgid ". Tes bonus sont dans Personnalisation."
+msgstr ". Your extras are in Personalisation."
+
+msgid "pour les régler"
+msgstr "to set them"
+
+msgid "Soutenir, dès "
+msgstr "Support, from "
+
+msgid "Dès "
+msgstr "From "
+
+msgid "prix libre, une fois"
+msgstr "pay what you like, once"
+
+msgid "Tu choisis le montant. Une seule personne fait Tessel, sans pub et sans rien collecter sur toi, et ton soutien paie le temps passé dessus et les prochaines versions. Pas d'abonnement ni de compte. Après le paiement, un code arrive par mail. Tessel le vérifie une fois, puis tout reste sur le téléphone."
+msgstr "You choose the amount. One person makes Tessel, with no ads and nothing collected about you, and your support pays for the time put into it and for the next versions. No subscription, no account. After paying, a code arrives by email. Tessel checks it once, then everything stays on the phone."
+
+msgid "Tout Tessel est gratuit. Si tu veux aider, un soutien à prix libre, dès "
+msgstr "All of Tessel is free. If you want to help, pay what you like, from "
+
+msgid ", ajoute des couleurs et des styles. Sans lui, rien ne te manque."
+msgstr ", for more colours and styles. Without it, you miss nothing."
+
+msgid "Tout Tessel est gratuit. Si tu veux aider, ton soutien ajoute des couleurs et des styles, qui apparaissent dans Personnalisation."
+msgstr "All of Tessel is free. If you want to help, your support adds colours and styles, which show up in Personalisation."
+
+msgid "Horloge"
+msgstr "Clock"
+
+msgid "Aperçu de l'horloge"
+msgstr "Clock preview"
+
+msgid "Fine"
+msgstr "Thin"
+
+msgid "Points"
+msgstr "Dots"
+
+msgid "Grande"
+msgstr "Big"
+
+msgid "Quatre horloges"
+msgstr "Four clocks"
+
+msgid "La date, l'heure en trait fin, l'heure en points, ou le jour en grand."
+msgstr "The date, the time in thin type, the time in dots, or the day in big."
+
+msgid "choisie"
+msgstr "selected"
+
+msgid "Ta journée en un coup d'œil, 10:42"
+msgstr "Your day at a glance, 10:42"
+
+msgid "Celle du téléphone"
+msgstr "The phone's own"
+
+msgid "Space Grotesk, Source Serif, Doto"
+msgstr "Space Grotesk, Source Serif, Doto"
+
+msgid "par leurs auteurs, sous licence SIL Open Font"
+msgstr "by their authors, under the SIL Open Font License"
+
+msgid "Ta police"
+msgstr "Your font"
+
+msgid "Geist, Geist Mono, Space Grotesk, Source Serif ou celle du téléphone."
+msgstr "Geist, Geist Mono, Space Grotesk, Source Serif or the phone's own."
+
+msgid "Ta couleur, en code HEX"
+msgstr "Your colour, as a HEX code"
+
+msgid "Ta couleur"
+msgstr "Your colour"
+
+msgid "Rouge"
+msgstr "Red"
+
+msgid "Corail"
+msgstr "Coral"
+
+msgid "Jaune"
+msgstr "Yellow"
+
+msgid "Vert"
+msgstr "Green"
+
+msgid "Bleu"
+msgstr "Blue"
+
+msgid "Blanc"
+msgstr "White"
+
+msgid "Code incompris, par exemple #3A7BFF"
+msgstr "Code not understood, for example #3A7BFF"
+
+msgid "Éclaircie pour se voir sur le noir"
+msgstr "Lightened to show on black"
+
+msgid "Huit couleurs d'accent, ou celle de ton choix en code HEX."
+msgstr "Eight accent colours, or your own as a HEX code."
+
+msgid "La boutique ouvre bientôt"
+msgstr "The shop opens soon"
+
+msgid "Ton code Tessel+"
+msgstr "Your Tessel+ code"
+
+msgid "le code reçu par mail"
+msgstr "the code you got by email"
+
+msgid "Vérification…"
+msgstr "Checking…"
+
+msgid "Code refusé, vérifie qu'il est complet"
+msgstr "Code refused, check that it is complete"
+
+msgid "Ce code n'est pas un code Tessel+"
+msgstr "This is not a Tessel+ code"
+
+msgid "Pas de connexion, réessaie plus tard"
+msgstr "No connection, try again later"
+
+msgid "Réponse illisible, réessaie plus tard"
+msgstr "Unreadable answer, try again later"
+
+msgid "Découvrir"
+msgstr "Discover"
+
+msgid "Rien ne quitte ton téléphone"
+msgstr "Nothing leaves your phone"
+
+msgid "Pas de compte à créer, rien n'est suivi"
+msgstr "No account to create, nothing tracked"
+
+msgid "Tes notifications, ton agenda et tes contacts sont lus ici, jamais envoyés"
+msgstr "Your notifications, calendar and contacts are read here, never sent"
+
+msgid "Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA et à l'activation de Tessel+"
+msgstr "The internet is only used for the weather (position rounded to 1 km), the AI download and the Tessel+ activation"
+
+msgid "Vers la droite, le hub, tes notifications et tes appels manqués"
+msgstr "To the right, the hub, your notifications and missed calls"
+
+msgid "Vers la gauche, toutes tes applis"
+msgstr "To the left, all your apps"
+
+msgid "Du haut vers le bas, les outils"
+msgstr "Down from the top, the tools"
+
+msgid "À ta façon"
+msgstr "Your way"
+
+msgid "Active ce qui te sert. Tout se change ensuite dans les réglages."
+msgstr "Turn on what helps you. Everything can be changed later in the settings."
+
+msgid "Le geste accueil ouvre Tessel au lieu de l'ancien accueil. Android te demande de confirmer."
+msgstr "The home gesture opens Tessel instead of the old home. Android asks you to confirm."
+
+msgid "Choisir Tessel"
+msgstr "Choose Tessel"
+
+msgid "Commencer"
+msgstr "Start"
+
+msgid "≈ 1 km"
+msgstr "≈ 1 km"
+
+msgid "Présentation"
+msgstr "Introduction"
+
+msgid "ce que fait Tessel, ce qu'il garde pour lui"
+msgstr "what Tessel does, what it keeps to itself"
+
+msgid "Revoir"
+msgstr "Replay"
+
+msgid "Tes couleurs"
+msgstr "Your colours"
+
+msgid "chargement de l'IA, quelques secondes"
+msgstr "loading the AI, a few seconds"
+
+msgid "La conversation est trop longue, commence-en une nouvelle avec +"
+msgstr "The conversation is too long, start a new one with +"
+
+msgid "L'IA ne se charge pas, essaie un modèle plus petit"
+msgstr "The AI won't load, try a smaller model"
+
+msgid "L'IA n'a pas pu répondre"
+msgstr "The AI could not answer"
+
+msgid "L'IA n'est pas encore sur ce téléphone"
+msgstr "The AI isn't on this phone yet"
+
+msgid "Elle répond sans connexion une fois téléchargée, et rien de ce que tu lui demandes n'est envoyé. "
+msgstr "Once downloaded it answers offline, and nothing you ask it is sent. "
+
+msgid "Conseillé pour ce téléphone, "
+msgstr "Recommended for this phone, "
+
+msgid "Choisi, "
+msgstr "Chosen, "
+
+msgid "Télécharger, "
+msgstr "Download, "
+
+msgid "Arrêter, "
+msgstr "Stop, "
+
+msgid "Téléchargement, "
+msgstr "Downloading, "
+
+msgid " %, toucher pour arrêter"
+msgstr " %, tap to stop"
+
+msgid "sur "
+msgstr "of "
+
+msgid ", tu peux fermer cette fenêtre, il continue."
+msgstr ", you can close this window, it carries on."
+
+msgid "Choisir un autre modèle"
+msgstr "Choose another model"
+
+msgid ", conseillé"
+msgstr ", advised"
+
+msgid "Conseillé"
+msgstr "Advised"
+
+msgid "Trop lourd"
+msgstr "Too heavy"
+
+msgid "Compatible"
+msgstr "Compatible"
+
+msgid "Modèle"
+msgstr "Model"
+
+msgid "Pas de connexion"
+msgstr "No connection"
+
+msgid "En attente du Wi-Fi, ou autorise les données mobiles dans les réglages"
+msgstr "Waiting for Wi-Fi, or allow mobile data in the settings"
+
+msgid "Pas assez de place, il faut "
+msgstr "Not enough space, it needs "
+
+msgid " de libre"
+msgstr " free"
+
+msgid "Téléchargement arrêté"
+msgstr "Download stopped"
+
+msgid "Téléchargement incomplet, réessaie"
+msgstr "Download incomplete, try again"
+
+msgid "Impossible d'enregistrer le modèle"
+msgstr "Could not save the model"
+
+msgid "Téléchargement interrompu, il reprendra où il s'est arrêté"
+msgstr "Download interrupted, it will resume where it stopped"
+
+msgid "IA sur le téléphone"
+msgstr "AI on the phone"
+
+msgid "téléchargé, "
+msgstr "downloaded, "
+
+msgid "pas encore téléchargé, "
+msgstr "not downloaded yet, "
+
+msgid ", se télécharge à la première question"
+msgstr ", downloads at the first question"
+
+msgid "Télécharger en Wi-Fi seulement"
+msgstr "Download on Wi-Fi only"
+
+msgid "sinon les données mobiles servent aussi"
+msgstr "otherwise mobile data is used too"
+
+msgid "Supprimer le modèle"
+msgstr "Delete the model"
+
+msgid " libérés, il se retélécharge à la prochaine question"
+msgstr " freed, it downloads again at the next question"
+
+msgid "Modèle supprimé"
+msgstr "Model deleted"
+
+msgid "Téléchargement de l'IA"
+msgstr "Downloading the AI"
+
+msgid "sur le téléphone"
+msgstr "on the phone"
+
+msgid "tâche faite"
+msgstr "task done"
+
+msgid "tâches faites"
+msgstr "tasks done"
+
+msgid "note écrite"
+msgstr "note written"
+
+msgid "notes écrites"
+msgstr "notes written"
+
+msgid "d'écran"
+msgstr "screen time"
+
+msgid "d'écran, "
+msgstr "screen time, "
+
+msgid "Tessel+"
+msgstr "Tessel+"
+
+msgid "version, présentation, crédits"
+msgstr "version, introduction, credits"
+
+msgid "Données envoyées"
+msgstr "Data sent"
+
+msgid "aucune, ni compte, ni statistiques, ni publicité"
+msgstr "none, no account, no analytics, no ads"
+
+msgid "la météo (position arrondie à 1 km), le téléchargement de l'IA, l'activation de Tessel+"
+msgstr "the weather (location rounded to 1 km), downloading the AI, activating Tessel+"
+
+msgid "Applis utilisées par Tessel"
+msgstr "Apps Tessel uses"
+
+msgid "@ message, # appel, - tâche, + minuteur, ? IA…"
+msgstr "@ message, # call, - task, + timer, ? AI…"
+
+msgid "Pastilles sur les icônes"
+msgstr "Badges on icons"
+
+msgid "Merci de soutenir Tessel"
+msgstr "Thanks for supporting Tessel"
+
+msgid "Soutenir Tessel"
+msgstr "Support Tessel"
+
+msgid "J'ai déjà un code"
+msgstr "I already have a code"
+
+msgid "Ton téléphone, en plus calme"
+msgstr "Your phone, calmer"
+
+msgid "Ta journée en un coup d'œil, et rien qui clignote pour rien. Tu prends ce qu'il te faut, puis le téléphone retourne dans ta poche."
+msgstr "Your day at a glance, and nothing blinking for no reason. You take what you need, then the phone goes back in your pocket."
+
+msgid "Aucun service Google, et un tableau de sécurité fait pour GrapheneOS"
+msgstr "No Google services, and a security dashboard made for GrapheneOS"
+
+msgid "Trois gestes, tout le téléphone"
+msgstr "Three gestures, the whole phone"
+
+msgid "Tout depuis la barre"
+msgstr "Everything from the bar"
+
+msgid "@marie, un message sans ouvrir d'appli"
+msgstr "@marie, a message without opening an app"
+
+msgid "-pain, une tâche notée en deux secondes"
+msgstr "-bread, a task written down in two seconds"
+
+msgid "+10, un minuteur, :7h30, une alarme"
+msgstr "+10, a timer, :7:30, an alarm"
+
+msgid "?une question, et l'IA répond"
+msgstr "?a question, and the AI answers"
+
+msgid "Une IA qui ne parle qu'à toi"
+msgstr "An AI that talks only to you"
+
+msgid "Elle tourne sur le téléphone, même en mode avion. Ce que tu lui demandes n'en sort jamais. Gratuite, sans compte, elle se télécharge une fois."
+msgstr "It runs on the phone, even in airplane mode. What you ask never leaves it. Free, no account, downloaded once."
+
+msgid "Tes notifications, à ton heure"
+msgstr "Your notifications, on your schedule"
+
+msgid "Tout ce qui attend, rangé dans le hub"
+msgstr "Everything waiting, sorted in the hub"
+
+msgid "Les applis se taisent jusqu'au résumé, les messages et les appels passent"
+msgstr "Apps stay quiet until the digest, messages and calls come through"
+
+msgid "Plus tard, une notification revient quand tu as le temps"
+msgstr "Later, a notification comes back when you have time"
+
+msgid "Les codes reçus par SMS se copient tout seuls"
+msgstr "Codes received by SMS copy themselves"
+
+msgid "Reprends ton temps"
+msgstr "Take your time back"
+
+msgid "Une pause de quelques secondes avant les applis que tu ouvres sans y penser"
+msgstr "A few seconds' pause before the apps you open without thinking"
+
+msgid "Une limite par jour, par appli ou par groupe"
+msgstr "A daily limit, per app or per group"
+
+msgid "Des heures de repos, où elles restent fermées"
+msgstr "Quiet hours, when they stay closed"
+
+msgid "Ton temps d'écran, comparé à hier, et ta journée en chiffres le soir"
+msgstr "Your screen time, compared with yesterday, and your day in numbers at night"
+
+msgid "message à Marie"
+msgstr "message to Marie"
+
+msgid "nouvelle tâche"
+msgstr "new task"
+
+msgid "minuteur, 10 min"
+msgstr "timer, 10 min"
+
+msgid "demander à l'IA"
+msgstr "ask the AI"
+
+msgid "@marie on mange ?"
+msgstr "@marie lunch?"
+
+msgid "applis, au résumé"
+msgstr "apps, at the digest"
+
+msgid "messages et appels, tout de suite"
+msgstr "messages and calls, at once"
+
+msgid "correctifs, verrouillage, connexions"
+msgstr "patches, lock, connections"
+
+msgid "Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+. Une recherche web s'ouvre dans ton navigateur."
+msgstr "Open-Meteo for the weather, BigDataCloud for the town's name, Hugging Face to download the AI, Polar to activate Tessel+. A web search opens in your browser."
+
+msgid "4 services"
+msgstr "4 services"
+
+msgid "Tessel n'utilise aucun service Google, et te montre l'état de sécurité du téléphone"
+msgstr "Tessel uses no Google service, and shows you the phone's security state"
+
+msgid "Android a dit non ?"
+msgstr "Did Android say no?"
+
+msgid "Si le réglage était grisé, c'est un « paramètre restreint ». Android le met sur les applis installées depuis un fichier, hors boutique. Tu peux le lever en trois touches."
+msgstr "If the setting was greyed out, it is a \"restricted setting\". Android puts it on apps installed from a file, outside a store. You can lift it in three taps."
+
+msgid "Ouvre les infos de Tessel"
+msgstr "Open Tessel's app info"
+
+msgid "Touche ⋮ en haut à droite, puis Autoriser les paramètres restreints"
+msgstr "Tap ⋮ at the top right, then Allow restricted settings"
+
+msgid "Reviens ici et touche Autoriser"
+msgstr "Come back here and tap Allow"
+
+msgid "Infos de Tessel"
+msgstr "Tessel's info"
+
+msgid "Aucune appli compatible"
+msgstr "No compatible app"
+
+msgid "Mémo vocal"
+msgstr "Voice memo"
+
+msgid "Écouter"
+msgstr "Play"
+
+msgid "Enregistrement"
+msgstr "Recording"
+
+msgid "Annuler le mémo"
+msgstr "Discard memo"
+
+msgid "Arrêter et garder"
+msgstr "Stop and keep"
+
+msgid "Impossible de lire ce mémo"
+msgstr "Can't play this memo"
+
+msgid "Micro indisponible"
+msgstr "Microphone unavailable"
+
+msgid "Gras"
+msgstr "Bold"
+
+msgid "Italique"
+msgstr "Italic"
+
+msgid "Barré"
+msgstr "Strikethrough"
+
+msgid "Liste à puces"
+msgstr "Bulleted list"
+
+msgid "Liste numérotée"
+msgstr "Numbered list"
+
+msgid "Case à cocher"
+msgstr "Checkbox"
+
+msgid "ouvrir "
+msgstr "open "
+
+msgid " pendant 4 secondes."
+msgstr " for 4 seconds."
+
+msgid "Ce matin"
+msgstr "This morning"
+
+msgid "Aujourd'hui à 8 h"
+msgstr "Today at 8 am"

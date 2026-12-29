@@ -12,6 +12,8 @@ Tessel includes or builds on the following, each under its own licence:
 - llama.cpp (jni/llama.cpp, built into libtessel_llm.so), by the ggml authors, under the MIT License.
   Licence: licenses/llama.cpp-MIT.txt. https://github.com/ggml-org/llama.cpp
 - Geist (res/font), by Vercel, under the SIL Open Font License 1.1 (licenses/geist-OFL.txt).
+- Geist Mono, Space Grotesk, Source Serif 4 and Doto (app-assets/fonts), by their authors, under the SIL Open Font
+  License 1.1 (licenses/geist-mono-OFL.txt, space-grotesk-OFL.txt, source-serif-4-OFL.txt, doto-OFL.txt).
 - The GrapheneOS name and logo are GrapheneOS's trademarks. The logo is not in this source or in the releases;
   the parts that would show it hide themselves.
 

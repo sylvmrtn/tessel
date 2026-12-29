@@ -111,7 +111,7 @@ abstract class SetupScreenTime extends SetupSecurity {
                     java.util.Map.Entry<String, Long> e = top.get(i);
                     int lim = Limits.minutes(home, e.getKey());
                     LinearLayout row = (LinearLayout) value(home.appLabel(e.getKey()), (t > 0 ? Math.round(100f * e.getValue() / t) + L.t(" % du jour") : "")
-                            + (lim > 0 ? ", limite " + Limits.label(lim) : ""), Health.duration(e.getValue()));
+                            + (lim > 0 ? L.t(", limite ") + Limits.label(lim) : ""), Health.duration(e.getValue()));
                     String pkg = e.getKey();
                     row.setOnClickListener(v -> pickLimit(pkg)); // a tap sets its limit
                     Ui.pressFade(row);
@@ -210,7 +210,6 @@ abstract class SetupScreenTime extends SetupSecurity {
                 L.t("une appli, ou un groupe qui partage sa limite"));
         lead(add, "plus");
         add.setOnClickListener(v -> {
-            if (!plus(L.t("Les limites font partie de Tessel+."))) return;
             home.dialog().setTitle(L.t("Limiter")).setIcons("timer", "folder")
                     .setItems(new String[]{L.t("Une appli"), L.t("Un groupe d'applis")}, (d, i) -> { if (i == 0) pickLimitApp(); else newGroup(); })
                     .setNegativeButton(L.t("Annuler"), null).show();

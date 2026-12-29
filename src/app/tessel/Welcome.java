@@ -110,10 +110,10 @@ final class Welcome extends LinearLayout {
             case Scene.PRIVACY:
                 title = L.t("Rien ne quitte ton téléphone");
                 why = null;
-                rows.add(new String[]{"eye-off", L.t("Pas de compte, pas de statistiques, pas de publicité")});
+                rows.add(new String[]{"eye-off", L.t("Pas de compte à créer, rien n'est suivi")});
                 rows.add(new String[]{"lock", L.t("Tes notifications, ton agenda et tes contacts sont lus ici, jamais envoyés")});
                 rows.add(new String[]{"cloud", L.t("Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA et à l'activation de Tessel+")});
-                rows.add(new String[]{"shield", Health.graphene(home) ? L.t("Aucun service Google, et un tableau de sécurité pensé pour GrapheneOS")
+                rows.add(new String[]{"shield", Health.graphene(home) ? L.t("Aucun service Google, et un tableau de sécurité fait pour GrapheneOS")
                         : L.t("Tessel n'utilise aucun service Google, et te montre l'état de sécurité du téléphone")});
                 action = L.t("Continuer"); go = v -> next();
                 break;
@@ -142,7 +142,7 @@ final class Welcome extends LinearLayout {
             case CALM:
                 title = L.t("Tes notifications, à ton heure");
                 why = null;
-                rows.add(new String[]{"hub", L.t("Tout ce qui attend, rangé dans le hub, au même endroit")});
+                rows.add(new String[]{"hub", L.t("Tout ce qui attend, rangé dans le hub")});
                 rows.add(new String[]{"bell", L.t("Les applis se taisent jusqu'au résumé, les messages et les appels passent")});
                 rows.add(new String[]{"clock", L.t("Plus tard, une notification revient quand tu as le temps")});
                 rows.add(new String[]{"copy", L.t("Les codes reçus par SMS se copient tout seuls")});
@@ -170,7 +170,7 @@ final class Welcome extends LinearLayout {
                 second = L.t("Plus tard"); secondGo = v -> next();
                 break;
             case Scene.NOTIFS:
-                title = L.t("Tes notifications");
+                title = L.t("Accès aux notifications");
                 why = L.t("Elles arrivent dans le hub, rangées par onglet, et les applis portent leurs pastilles. Rien ne quitte le téléphone.");
                 action = L.t("Autoriser"); go = v -> ask(Scene.NOTIFS, home::openNotificationAccess);
                 second = L.t("Plus tard"); secondGo = v -> next();
@@ -193,14 +193,11 @@ final class Welcome extends LinearLayout {
                 break;
             }
             default: { // Tessel+
-                SharedPreferences p = home.getSharedPreferences("tessel", 0);
-                int days = Plus.daysLeft(p);
-                title = days > 0 ? L.t("Tout est débloqué, essaie") : "Tessel+";
-                why = L.t("Le résumé, les pauses, le bilan du soir et tes couleurs font partie de Tessel+. ")
-                        + (days > 0 ? days + L.t(days == 1 ? " jour offert, " : " jours offerts, ") + L.t("puis ") : "") // no trial: the price opens its sentence
-                        + Plus.PRICE + L.t(" une seule fois, sans abonnement. Tout le reste est gratuit.");
+                title = L.t("Soutenir Tessel");
+                why = L.t("Tout Tessel est gratuit. Si tu veux aider, un soutien à prix libre, dès ") + Plus.PRICE
+                        + L.t(", ajoute des couleurs et des styles. Sans lui, rien ne te manque.");
                 action = L.t("Commencer"); go = v -> finish();
-                second = L.t("Voir Tessel+"); secondGo = v -> { finish(); Setup.tab = "Plus"; home.openSetup(true); }; // its page, in the settings
+                second = L.t("Voir les bonus"); secondGo = v -> { finish(); Setup.tab = "Plus"; home.openSetup(true); }; // its page, in the settings
             }
         }
         // Back from Android's page and still off: most likely its restricted settings (Android 13+, an app from a file)
@@ -353,16 +350,15 @@ final class Welcome extends LinearLayout {
         LinearLayout list = new LinearLayout(home);
         list.setOrientation(VERTICAL);
         Object[][] f = {
-                {"bell", "Résumé programmé", "les notifications des applis arrivent ensemble, les messages et les appels tout de suite", Digest.ON, false, true},
-                {"moon", "Bilan du soir", "dès 20 h, les tâches faites et le temps d'écran du jour", "show_recap", true, true},
-                {"clock", "Temps d'écran", "le temps du jour, comparé à hier à la même heure", Limits.REPORT, true, false},
-                {"copy", "Copier les codes tout seuls", "SMS et mails, effacés au bout d'une minute", "otp_autocopy", false, false},
-                {"enter", "Commandes au toucher", "@ # - ! + : ? au-dessus de la barre", "bar_commands", true, false},
+                {"bell", "Résumé programmé", "les notifications des applis arrivent ensemble, les messages et les appels tout de suite", Digest.ON, false},
+                {"moon", "Bilan du soir", "dès 20 h, les tâches faites et le temps d'écran du jour", "show_recap", true},
+                {"clock", "Temps d'écran", "le temps du jour, comparé à hier à la même heure", Limits.REPORT, true},
+                {"copy", "Copier les codes tout seuls", "SMS et mails, effacés au bout d'une minute", "otp_autocopy", false},
+                {"enter", "Commandes au toucher", "@ # - ! + : ? au-dessus de la barre", "bar_commands", true},
         };
         for (Object[] o : f) {
             String key = (String) o[3];
-            boolean plus = (Boolean) o[5];
-            list.addView(toggle((String) o[0], L.t((String) o[1]) + (plus ? " · Tessel+" : ""), L.t((String) o[2]),
+            list.addView(toggle((String) o[0], L.t((String) o[1]), L.t((String) o[2]),
                     p.getBoolean(key, (Boolean) o[4]), v -> p.edit().putBoolean(key, v).apply()));
         }
         sv.addView(list);

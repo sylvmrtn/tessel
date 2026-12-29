@@ -360,7 +360,7 @@ final class Journal {
         String kind = k.equals(MESSAGE) ? "Message" : k.equals(TASK) ? L.t("Tâche") : k.equals(DONE) ? L.t("Tâche faite")
                 : k.equals(NOTE) ? L.t("Note") : k.equals(ALARM) ? (o.optBoolean("off") ? L.t("Alarme · désactivée") : L.t("Alarme")) : k.equals(TIMER) ? L.t(paused > 0 ? "Minuteur · en pause" : running ? "Minuteur · en cours" : "Minuteur") : L.t("Appel");
         String icon = k.equals(MESSAGE) ? "message" : k.equals(NOTE) ? "note" : k.equals(TIMER) ? "timer" : k.equals(ALARM) ? "alarm" : k.equals(CALL) ? "phone" : "task";
-        String when = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.FRANCE).format(new java.util.Date(at));
+        String when = new java.text.SimpleDateFormat(Ui.hm(), java.util.Locale.FRANCE).format(new java.util.Date(at));
         android.widget.LinearLayout c = Hub.card(h, icon, kind + (detail.isEmpty() ? "" : " · " + detail),
                 paused > 0 ? left(System.currentTimeMillis() + paused) : running ? left(end) : title, when, opened, false,
                 true);

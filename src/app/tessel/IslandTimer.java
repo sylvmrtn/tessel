@@ -267,7 +267,7 @@ abstract class IslandTimer extends IslandPlayer {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d{1,2}[:h]\\d{2}")
                     .matcher(String.valueOf(timer.getNotification().extras.getCharSequence(android.app.Notification.EXTRA_TEXT)));
             return m.find() ? m.group().replace('h', ':')
-                    : new java.text.SimpleDateFormat("HH:mm", L.locale()).format(new java.util.Date());
+                    : new java.text.SimpleDateFormat(Ui.hm(), L.locale()).format(new java.util.Date());
         }
         return clock(timeLeft() + 999);
     }

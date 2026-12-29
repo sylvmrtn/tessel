@@ -149,7 +149,7 @@ final class Chat extends LinearLayout {
         b.setBackground(g);
         box.addView(b);
         TextView t = text((DateUtils.isToday(at) ? "" : new SimpleDateFormat("d MMM ", L.locale()).format(new Date(at)))
-                + new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at)), 12, Tile.dim);
+                + new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at)), 12, Tile.dim);
         t.setPadding(px(6), px(4), px(6), 0);
         box.addView(t);
         bubbles.addView(box, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));

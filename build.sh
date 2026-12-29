@@ -14,16 +14,30 @@ if [ -z "${JAVA_HOME:-}" ] && [ -d /opt/homebrew/opt/openjdk@17 ]; then export J
 # The version shown is the last tag (v0.2 → 0.2), so Obtainium's tag and the app's version agree.
 VERSION=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
 rm -rf build && mkdir -p build/classes build/gen
+# The translations, lang/*.po (French text -> its translation), as Java: Words.
+python3 tools/po2java.py . build/gen
 "$BT/aapt2" compile --dir res -o build/res.zip
 # GrapheneOS's mark (res-mark/) is theirs: kept out of the public source and releases (TESSEL_PUBLIC=1), and every
 # part that shows it hides itself without it.
 MARK=""
 if [ -z "${TESSEL_PUBLIC:-}" ] && [ -d res-mark ]; then "$BT/aapt2" compile --dir res-mark -o build/mark.zip; MARK=build/mark.zip; fi
-"$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest AndroidManifest.xml \
+# personal/: what only fits the owner's own phone (the camera thumbnail opening Lumen), likewise out of the public builds.
+MANIFEST=AndroidManifest.xml MINE=""
+if [ -z "${TESSEL_PUBLIC:-}" ] && [ -d personal ]; then
+    MANIFEST=build/AndroidManifest.xml MINE=personal
+    python3 - <<'PY'
+m = open("AndroidManifest.xml").read()
+part = lambda f: open("personal/" + f).read().split("-->\n", 1)[1]
+m = m.replace("    <application", part("permissions.xml") + "\n    <application", 1).replace("    </application>", part("application.xml") + "    </application>", 1)
+open("build/AndroidManifest.xml", "w").write(m)
+PY
+fi
+"$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest "$MANIFEST" \
     --java build/gen --custom-package app.tessel --min-sdk-version 34 --target-sdk-version 35 \
-    --version-name "${VERSION:-0.1}" --version-code "$(git rev-list --count HEAD 2>/dev/null || echo 1)" build/res.zip $MARK # the build: one per commit
+    --version-name "${VERSION:-0.1}" --version-code "$(git rev-list --count HEAD 2>/dev/null || echo 1)" build/res.zip $MARK \
+    -A app-assets -0 ttf # the build: one per commit; the fonts to choose from, stored as they are
 LIBS=$(ls libs/shizuku/*.jar | tr '\n' ':')
-javac --release 17 -classpath "$JAR:$LIBS" -d build/classes $(find src build/gen -name '*.java')
+javac --release 17 -classpath "$JAR:$LIBS" -d build/classes $(find src build/gen $MINE -name '*.java')
 # The parsers' checks (test/), on the computer: a failure stops the build before anything is signed.
 mkdir -p build/test && javac --release 17 -classpath "build/classes:$JAR" -d build/test $(find test -name '*.java')
 java -ea -cp "build/test:build/classes:$JAR" app.tessel.Check

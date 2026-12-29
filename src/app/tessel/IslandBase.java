@@ -55,7 +55,7 @@ abstract class IslandBase {
     }
 
     private static String clock24(long t) {
-        return new java.text.SimpleDateFormat("HH:mm", java.util.Locale.FRANCE).format(new java.util.Date(t));
+        return new java.text.SimpleDateFormat(Ui.hm(), java.util.Locale.FRANCE).format(new java.util.Date(t));
     }
 
     /** The band's right side: the group a message comes from, or how many are waiting; empty otherwise. */

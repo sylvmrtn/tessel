@@ -169,7 +169,7 @@ public abstract class HomeDrafts extends HomeBase {
     static Cmd newTask(String rest) {
         When.Parsed w = When.parse(rest, System.currentTimeMillis());
         String said = w == null ? rest : w.title + " · " + Notebook.dueText(w.due)
-                + (w.rem > 0 ? " " + new java.text.SimpleDateFormat("HH:mm", L.locale()).format(new java.util.Date(w.rem)) : "");
+                + (w.rem > 0 ? " " + new java.text.SimpleDateFormat(Ui.hm(), L.locale()).format(new java.util.Date(w.rem)) : "");
         return new Cmd(Cmd.NEW_TASK, L.t("nouvelle tâche, ") + said, null, rest);
     }
 

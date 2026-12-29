@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Tessel</string>
-    <string name="gallery_relay">Galerie</string>
     <string name="island_desc">Affiche l\'île de Tessel au-dessus des apps : musique, appels, minuteurs et notifications. Tessel ne lit que le nom de l\'app au premier plan, pour cacher l\'île dans l\'app qui joue.</string>
 </resources>

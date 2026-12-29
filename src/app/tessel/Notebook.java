@@ -391,7 +391,7 @@ final class Notebook extends LinearLayout {
             c.addView(text(tag, 12, Tile.dim, 600));
         }
         if (!notes && !past && e.due > 0) { // a task's day in place of when it was written, red once it is today or late
-            String said = dueText(e.due) + (e.rem > System.currentTimeMillis() ? " · " + new SimpleDateFormat("HH:mm", L.locale()).format(new Date(e.rem)) : "");
+            String said = dueText(e.due) + (e.rem > System.currentTimeMillis() ? " · " + new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(e.rem)) : "");
             TextView at = text(said, 12, e.due <= day(System.currentTimeMillis()) ? Tile.accentInk : Tile.dim, 500);
             at.setPadding(px(8), 0, 0, 0);
             c.addView(at);
@@ -420,7 +420,7 @@ final class Notebook extends LinearLayout {
 
     /** "19:54" today, "lun." this week, "12 déc." before. */
     private static String time(long at) {
-        if (DateUtils.isToday(at)) return new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at));
+        if (DateUtils.isToday(at)) return new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
         String f = System.currentTimeMillis() - at < 6 * DateUtils.DAY_IN_MILLIS ? "EEE" : "d MMM";
         return new SimpleDateFormat(f, L.locale()).format(new Date(at));
     }
@@ -592,7 +592,7 @@ final class Notebook extends LinearLayout {
         (e == null || !notes ? title : body).requestFocus();
     }
 
-    private static String clock(long at) { return new SimpleDateFormat("HH:mm", L.locale()).format(new Date(at)); }
+    private static String clock(long at) { return new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at)); }
 
     private boolean isDefault(String key) {
         for (String[] c : cats) if (c[0].equals(key)) return true;

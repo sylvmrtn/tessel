@@ -241,7 +241,7 @@ public class Badges extends NotificationListenerService {
         // The digest's hour: what waited comes in, the hub, the badges and the home's count follow.
         digestTick.removeCallbacksAndMessages(null);
         android.content.SharedPreferences p = getSharedPreferences("tessel", 0);
-        if (Digest.on(p) && Plus.has(p)) {
+        if (Digest.on(p)) {
             long now = System.currentTimeMillis();
             digestTick.postDelayed(this::refresh, Digest.next(p, now) - now + 1000);
         }

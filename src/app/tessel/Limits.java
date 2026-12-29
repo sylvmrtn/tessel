@@ -180,7 +180,7 @@ final class Limits {
         check = null;
         Island.limit(null, 0);
         if (shown != null && !pkg.equals(shown.getTag())) hide(s);
-        boolean watched = limited(s, pkg) && Health.usageAllowed(s) && Plus.has(s); // past the trial, limits rest until Tessel+
+        boolean watched = limited(s, pkg) && Health.usageAllowed(s);
         if (s instanceof IslandService) ((IslandService) s).scrolls(watched && on(s, SCROLLS));
         if (!watched) return;
         Long was = gone.get(pkg);
@@ -204,7 +204,7 @@ final class Limits {
         if (night(s)) { block(s, pkg, "Heures de repos", L.t("jusqu'à ") + num(s, NIGHT_TO) + " h"); return; }
         long rest = prefs(s).getLong("lim_rest_" + pkg, 0);
         if (rest > now) {
-            block(s, pkg, "Une pause", L.t("possible à nouveau à ") + android.text.format.DateFormat.format("HH:mm", rest));
+            block(s, pkg, "Une pause", L.t("possible à nouveau à ") + android.text.format.DateFormat.format(Ui.hm(), rest));
             return;
         }
         int opens = num(s, OPENS), opened = today(s, "lim_opened_" + pkg);
@@ -226,7 +226,7 @@ final class Limits {
                     long until = System.currentTimeMillis() + num(s, REST) * 60_000L;
                     prefs(s).edit().putLong("lim_rest_" + pkg, until).apply();
                     sitting.remove(pkg);
-                    block(s, pkg, "Une pause", session + L.t(" min d'affilée, possible à nouveau à ") + android.text.format.DateFormat.format("HH:mm", until));
+                    block(s, pkg, "Une pause", session + L.t(" min d'affilée, possible à nouveau à ") + android.text.format.DateFormat.format(Ui.hm(), until));
                 } else if (leftOwn <= 0) {
                     block(s, pkg, "Limite atteinte", Health.duration(u) + L.t(" aujourd'hui, pour ") + label(own) + L.t(" prévues"));
                 } else if (leftGroup <= 0) {

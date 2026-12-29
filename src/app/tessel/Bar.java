@@ -24,7 +24,7 @@ final class Bar extends LinearLayout {
     static final int HEIGHT_DP = 56;
     private static final String[] HINTS = {
             "Que veux-tu faire ?", "@marie on mange ensemble ?", "+10 minuteur", "-acheter du pain",
-            "!une idée", "12 × 3 + 4", "?que voir à Lyon", "#maman", ":7h30 marche",
+            "!une idée", "12 × 3 + 4", "?que voir à Bordeaux", "#maman", ":7h30 marche",
     };
 
     final EditText field;

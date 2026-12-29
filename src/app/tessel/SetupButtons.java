@@ -70,7 +70,9 @@ abstract class SetupButtons extends SetupScreenTime {
                 cell.setOrientation(LinearLayout.VERTICAL);
                 cell.setGravity(Gravity.CENTER);
                 cell.setBackground(Tile.outline(px(14), 0));
-                cell.addView(new Today.Icon(home, hid ? "eye-off" : q[1], false), new LinearLayout.LayoutParams(px(22), px(22)));
+                Today.Icon ic = new Today.Icon(home, hid ? "eye-off" : q[1], false);
+                ic.tint = hid ? 0 : Today.tint(prefs, k);
+                cell.addView(ic, new LinearLayout.LayoutParams(px(22), px(22)));
                 TextView t = text(q[2], 11.5f, hid ? Tile.dim : Tile.ink);
                 t.setMaxLines(1); // shrinks to fit, as on the home
                 t.setGravity(Gravity.CENTER);
@@ -137,7 +139,7 @@ abstract class SetupButtons extends SetupScreenTime {
         int n = Today.QUICK.length;
         java.util.List<String[]> b = new java.util.ArrayList<>();
         for (int i = 0; i < n; i++) b.add(new String[]{slot(prefs, i), prefs.getString("quick_icon_" + i, null), String.valueOf(hidden(prefs, i)),
-                prefs.getString("quick_label_" + i, null)});
+                prefs.getString("quick_label_" + i, null), String.valueOf(prefs.getInt("quick_color_" + i, 0))});
         b.add(to, b.remove(from));
         SharedPreferences.Editor e = prefs.edit();
         for (int i = 0; i < n; i++) {
@@ -145,17 +147,19 @@ abstract class SetupButtons extends SetupScreenTime {
             e.putString("quick_" + i, v[0]).putBoolean("quick_hidden_" + i, Boolean.parseBoolean(v[2]));
             if (v[1] != null) e.putString("quick_icon_" + i, v[1]); else e.remove("quick_icon_" + i);
             if (v[3] != null) e.putString("quick_label_" + i, v[3]); else e.remove("quick_label_" + i);
+            int col = Integer.parseInt(v[4]);
+            if (col != 0) e.putInt("quick_color_" + i, col); else e.remove("quick_color_" + i);
         }
         e.apply();
         saved();
     }
 
     private boolean custom(int i) {
-        return !slot(prefs, i).equals(Today.QUICK[i][0]) || prefs.contains("quick_icon_" + i) || prefs.contains("quick_label_" + i) || hidden(prefs, i);
+        return !slot(prefs, i).equals(Today.QUICK[i][0]) || prefs.contains("quick_icon_" + i) || prefs.contains("quick_label_" + i) || prefs.contains("quick_color_" + i) || hidden(prefs, i);
     }
 
     private static void reset(SharedPreferences.Editor e, int i) {
-        e.remove("quick_" + i).remove("quick_icon_" + i).remove("quick_hidden_" + i).remove("quick_label_" + i);
+        e.remove("quick_" + i).remove("quick_icon_" + i).remove("quick_hidden_" + i).remove("quick_label_" + i).remove("quick_color_" + i);
     }
 
     /** One button's sheet: what it opens, its icon, hide or show it, and back to how it came. */
@@ -167,6 +171,7 @@ abstract class SetupButtons extends SetupScreenTime {
         names.add("Ce qu'il ouvre"); icons.add("app-open"); runs.add(() -> pickAction(k));
         names.add(L.t("Son icône")); icons.add(q[1]); runs.add(() -> pickIcon(k));
         names.add("Son nom"); icons.add("pencil"); runs.add(() -> rename(k));
+        if (Plus.has(home)) { names.add(L.t("Sa couleur")); icons.add("contrast"); runs.add(() -> pickColor(k)); }
         names.add(hid ? L.t("Afficher sur l'accueil") : "Masquer de l'accueil"); icons.add(hid ? "check" : "eye-off");
         runs.add(() -> { prefs.edit().putBoolean("quick_hidden_" + k, !hid).remove(HIDDEN.equals(prefs.getString("quick_" + k, null)) ? "quick_" + k : "-").apply(); saved(); });
         if (custom(k)) {
@@ -250,6 +255,32 @@ abstract class SetupButtons extends SetupScreenTime {
         }
         d[0] = home.dialog().setTitle(L.t("Icône du bouton")).setView(grid)
                 .setNeutralButton(L.t("D'origine"), (x, w) -> { prefs.edit().remove("quick_icon_" + k).apply(); saved(); })
+                .setNegativeButton(L.t("Annuler"), null).show();
+    }
+
+    /** The icon's colour for button k: the accents as dots, the chosen one ringed; "D'origine" back to the ink. */
+    private void pickColor(int k) {
+        int now = prefs.getInt("quick_color_" + k, 0);
+        Dialog[] d = new Dialog[1];
+        LinearLayout dots = new LinearLayout(home);
+        dots.setPadding(px(4), px(8), px(4), px(8));
+        for (int at = 0; at < ACCENTS.length; at++) {
+            int c = ACCENTS[at];
+            View dot = new View(home);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(c);
+            if (c == now) g.setStroke(px(3), Tile.ink);
+            dot.setBackground(g);
+            dot.setContentDescription(L.t(ACCENT_NAMES[at]));
+            dot.setStateDescription(c == now ? L.t("choisie") : null);
+            dot.setOnClickListener(v -> { prefs.edit().putInt("quick_color_" + k, c).apply(); d[0].dismiss(); saved(); });
+            FrameLayout cell = new FrameLayout(home);
+            cell.addView(dot, new FrameLayout.LayoutParams(px(32), px(32), Gravity.CENTER));
+            dots.addView(cell, new LinearLayout.LayoutParams(0, px(48), 1));
+        }
+        d[0] = home.dialog().setTitle(L.t("Couleur de l'icône")).setView(dots)
+                .setNeutralButton(L.t("D'origine"), (x, w) -> { prefs.edit().remove("quick_color_" + k).apply(); saved(); })
                 .setNegativeButton(L.t("Annuler"), null).show();
     }
 

@@ -475,7 +475,7 @@ abstract class HubRows extends HubCards {
         // The picture the app or the contacts give (a person, a parcel's thumbnail), else initials, else the app's own icon.
         android.graphics.drawable.Drawable pic = picture(getContext(), author ? i.face : i.photo), app = null;
         boolean appFace = pic == null && initials.isEmpty() && (app = appIcon(getContext(), i.pkg, px(46))) != null;
-        float corner = appFace && AppIcon.style.equals("ios") ? px(46) * 0.225f : -1; // the app icon's own shape, for its plate and pile
+        float corner = !appFace ? -1 : AppIcon.style.equals("ios") ? px(46) * 0.225f : AppIcon.style.equals("square") ? px(46) * 0.09f : -1; // the app icon's own shape, for its plate and pile
         if (stack) { // a second disc behind, peeking out: a pile
             View back = new View(getContext());
             GradientDrawable g = new GradientDrawable();
@@ -539,6 +539,7 @@ abstract class HubRows extends HubCards {
         b.setForeground(new android.graphics.drawable.InsetDrawable(app, Math.round(2 * c.getResources().getDisplayMetrics().density)));
         GradientDrawable ring = new GradientDrawable(); // the icon's own shape, a little larger: an even ring, no corner past it
         if (AppIcon.style.equals("ios")) ring.setCornerRadius(20 * c.getResources().getDisplayMetrics().density * 0.3f);
+        else if (AppIcon.style.equals("square")) ring.setCornerRadius(20 * c.getResources().getDisplayMetrics().density * 0.12f);
         else ring.setShape(GradientDrawable.OVAL);
         ring.setColor(behind);
         b.setBackground(ring);

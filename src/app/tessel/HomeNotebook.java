@@ -119,7 +119,7 @@ public abstract class HomeNotebook extends HomeSettings {
         if (rem <= System.currentTimeMillis()) return;
         if (unfar(rem)) return; // not given to the Clock yet: nothing there to delete
         start(new Intent(AlarmClock.ACTION_SHOW_ALARMS), null);
-        toast(L.t("Supprime le rappel de ") + new java.text.SimpleDateFormat("HH:mm", L.locale()).format(new java.util.Date(rem)) + L.t(" dans l'Horloge"));
+        toast(L.t("Supprime le rappel de ") + new java.text.SimpleDateFormat(Ui.hm(), L.locale()).format(new java.util.Date(rem)) + L.t(" dans l'Horloge"));
     }
 
     /** A task's reminder: the Clock's alarm, once, named after it. */

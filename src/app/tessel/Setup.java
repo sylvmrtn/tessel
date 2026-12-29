@@ -115,7 +115,7 @@ final class Setup extends SetupButtons {
     private static final String[][] CATEGORIES = {
             // What you set, then (a second card) what you check.
             {"Accueil", "Accueil", "boutons, cartes, activités", "home"},
-            {"Style", "Personnalisation", "thème, couleur, fond d'écran, vibrations", "contrast"},
+            {"Style", "Personnalisation", "thème, boutons, fond d'écran, vibrations", "contrast"},
             {"Apps", "Applis et recherche", "tiroir, barre, commandes", "search"},
             {"Système", "Hub et notifications", "hub, codes, pastilles, panneau d'outils", "bell"},
             {"Temps", "Temps d'écran", "limites, freins, semaine", "timer"},
@@ -150,28 +150,7 @@ final class Setup extends SetupButtons {
     }
 
     private void categories() {
-        // Tessel itself first, as a phone's account card: its icon and name, both turning to Tessel+ once it is bought
-        boolean plus = Plus.bought(prefs);
-        LinearLayout top = panel();
-        String about = plus ? Plus.status(home) : "Tessel+, " + Plus.status(home) + L.t(", moins d'interruptions, plus de temps à toi");
-        LinearLayout pr = line(plus ? "Tessel+" : "Tessel", about);
-        // Tessel's own icon, its full stop turned into a plus once Tessel+ is bought
-        android.widget.ImageView logo = new android.widget.ImageView(home);
-        logo.setImageDrawable(AppIcon.of(home.getPackageManager(), home.getPackageName(), new android.graphics.drawable.AdaptiveIconDrawable(
-                new android.graphics.drawable.ColorDrawable(0xFF000000), home.getDrawable(plus ? R.drawable.ic_tessel_plus : R.drawable.ic_tessel))));
-        logo.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(px(52), px(52));
-        sl.rightMargin = px(14);
-        pr.addView(logo, 0, sl);
-        Today.Icon on = new Today.Icon(home, "next", false);
-        on.tint = Tile.dim;
-        on.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        pr.addView(on, new LinearLayout.LayoutParams(px(18), px(18)));
-        pr.setMinimumHeight(px(84));
-        pr.setContentDescription((plus ? "Tessel+, " : "Tessel, ") + about);
-        pr.setOnClickListener(v -> { tab = "Plus"; build(); body.scrollTo(0, 0); rise(); });
-        top.addView(pr);
-        box.addView(new View(home), new LinearLayout.LayoutParams(1, px(16)));
+        // Tessel+ is a thank-you, not a feature: one quiet row at the foot of the list, not a card at its head
         LinearLayout list = panel();
         for (String[] c : CATEGORIES) {
             if (c[0].equals(CHECKS)) { // a gap, as Android's groups: what you set above, what you check below
@@ -201,21 +180,228 @@ final class Setup extends SetupButtons {
             });
             list.addView(r);
         }
+        boolean plus = Plus.bought(prefs);
+        LinearLayout pr = line(plus ? "Tessel+" : L.t("Soutenir Tessel"), Plus.status(home));
+        // Tessel's own icon, its full stop turned into a plus once bought: the supporter's mark, small
+        android.widget.ImageView logo = new android.widget.ImageView(home);
+        logo.setImageDrawable(AppIcon.of(home.getPackageManager(), home.getPackageName(), new android.graphics.drawable.AdaptiveIconDrawable(
+                new android.graphics.drawable.ColorDrawable(0xFF000000), home.getDrawable(plus ? R.drawable.ic_tessel_plus : R.drawable.ic_tessel))));
+        logo.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(px(24), px(24));
+        sl.rightMargin = px(16);
+        pr.addView(logo, 0, sl);
+        Today.Icon on = new Today.Icon(home, "next", false);
+        on.tint = Tile.dim;
+        on.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        pr.addView(on, new LinearLayout.LayoutParams(px(18), px(18)));
+        pr.setMinimumHeight(px(68));
+        pr.setContentDescription((plus ? "Tessel+, " : L.t("Soutenir Tessel") + ", ") + Plus.status(home));
+        pr.setOnClickListener(v -> { tab = "Plus"; build(); body.scrollTo(0, 0); rise(); });
+        list.addView(pr);
+    }
+
+    /** The style the clock preview last showed: picking another one animates from it. */
+    private static String shownClock;
+
+    /**
+     * The home's clock as it will look, on the home's own black (or light) ground, so a style can be picked here
+     * without going back home. A new pick blurs the old one up and away while the new one rises into focus.
+     */
+    private View clockPreview() {
+        String style = prefs.getString("clock", "date");
+        android.widget.FrameLayout box = new android.widget.FrameLayout(home);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(Tile.bg);
+        g.setCornerRadius(px(18));
+        g.setStroke(Math.max(1, px(1)), Tile.line);
+        box.setBackground(g);
+        box.setPadding(px(18), px(14), px(18), px(16));
+        box.setClipChildren(true);
+        box.setClipToOutline(true);
+        box.setContentDescription(L.t("Aperçu de l'horloge"));
+        TextView next = clockFace(style);
+        String was = shownClock;
+        shownClock = style;
+        if (was != null && !was.equals(style)) {
+            TextView old = clockFace(was);
+            box.addView(old);
+            old.animate().alpha(0).translationY(-px(14)).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator(2.5f))
+                    .setUpdateListener(a -> blur(old, 14 * a.getAnimatedFraction())).withEndAction(() -> box.removeView(old)).start();
+            next.setAlpha(0);
+            next.setTranslationY(px(18));
+            blur(next, 14);
+            next.animate().alpha(1).translationY(0).setStartDelay(90).setDuration(420).setInterpolator(new android.view.animation.DecelerateInterpolator(2.5f))
+                    .setUpdateListener(a -> blur(next, 14 * (1 - a.getAnimatedFraction()))).withEndAction(() -> next.setRenderEffect(null)).start();
+        }
+        box.addView(next);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(150)); // tall enough for each style: no jump
+        lp.setMargins(px(16), px(10), px(16), px(4));
+        box.setLayoutParams(lp);
+        return box;
+    }
+
+    /** The hours style the preview last showed: picking another one sweeps from it. */
+    private static String shownHours;
+
+    /** The home's row of hours as it will look; a new style wipes in from the left over the old one. */
+    private View hoursPreview() {
+        String style = prefs.getString("hours_style", "dots"), was = shownHours;
+        shownHours = style;
+        android.widget.FrameLayout box = new android.widget.FrameLayout(home);
+        box.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        Today.DayDots next = new Today.DayDots(home);
+        next.style = style;
+        android.widget.FrameLayout.LayoutParams full = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                px(prefs.getString("hours_written", "none").equals("none") ? 12 : 30));
+        if (was != null && !was.equals(style)) {
+            Today.DayDots old = new Today.DayDots(home);
+            old.style = was;
+            box.addView(old, full);
+            box.addView(next, new android.widget.FrameLayout.LayoutParams(full));
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0, 1);
+            a.setDuration(520);
+            a.setInterpolator(new android.view.animation.DecelerateInterpolator(2.5f));
+            a.addUpdateListener(v -> { // the new style uncovered left to right, as the day runs; the old one gives way under it
+                float f = (float) v.getAnimatedValue();
+                next.setClipBounds(new android.graphics.Rect(0, 0, Math.round(next.getWidth() * f), next.getHeight()));
+                old.setClipBounds(new android.graphics.Rect(Math.round(old.getWidth() * f), 0, old.getWidth(), old.getHeight()));
+            });
+            a.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(android.animation.Animator x) { box.removeView(old); next.setClipBounds(null); }
+            });
+            next.setClipBounds(new android.graphics.Rect());
+            box.post(a::start);
+        } else box.addView(next, full);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(px(18), px(18), px(18), px(8));
+        box.setLayoutParams(lp);
+        return box;
+    }
+
+    /** The radius the shape preview last showed, in dp: a new pick bends the corners from it. */
+    private static float shownCorner = -1;
+
+    /** Three of the home's buttons as they will look; a new shape morphs their corners into place. */
+    private View shapePreview() {
+        float to = Today.corner(prefs), from = shownCorner < 0 ? to : shownCorner;
+        shownCorner = to;
+        LinearLayout row = new LinearLayout(home);
+        row.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        java.util.List<GradientDrawable> faces = new java.util.ArrayList<>();
+        String[] icons = {"list", "calendar", "maps"};
+        for (int i = 0; i < icons.length; i++) {
+            LinearLayout b = new LinearLayout(home);
+            b.setGravity(Gravity.CENTER);
+            GradientDrawable g = (GradientDrawable) Tile.surface(px(from));
+            faces.add(g);
+            b.setBackground(g);
+            b.addView(new Today.Icon(home, icons[i], false), new LinearLayout.LayoutParams(px(24), px(24)));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(72), 1);
+            if (i > 0) lp.leftMargin = px(10);
+            row.addView(b, lp);
+        }
+        if (from != to) {
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(from, to);
+            a.setDuration(380);
+            a.setInterpolator(new android.view.animation.DecelerateInterpolator(2.5f));
+            a.addUpdateListener(v -> {
+                float r = px((float) v.getAnimatedValue());
+                for (GradientDrawable g : faces) g.setCornerRadius(r);
+                for (int i = 0; i < row.getChildCount(); i++) row.getChildAt(i).invalidate();
+            });
+            row.post(a::start);
+        }
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(px(16), px(12), px(16), px(4));
+        row.setLayoutParams(lp);
+        return row;
+    }
+
+    private TextView clockFace(String style) {
+        TextView t = new TextView(home);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
+        t.setTypeface(Ui.face(500));
+        t.setLineSpacing(0, 0.92f);
+        t.setTextColor(Tile.ink);
+        t.setGravity(Gravity.BOTTOM | Gravity.START);
+        t.setText(Today.clock(home, style, new java.util.Date()));
+        t.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        t.setLayoutParams(new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        return t;
+    }
+
+    private void blur(View v, float r) {
+        v.setRenderEffect(r < 0.5f ? null : android.graphics.RenderEffect.createBlurEffect(r * dp, r * dp, android.graphics.Shader.TileMode.DECAL));
+    }
+
+    private static String fontName(String key) {
+        for (String[] f : Ui.FONTS) if (f[0].equals(key)) return L.t(f[1]);
+        return "Geist";
     }
 
     private void styleTab() {
-        section(L.t("Couleurs"));
+        // One panel per thing the home shows, each with its picture above its choices: nothing needs a trip home to judge.
+        // The supporter's extras (accents, clocks, hours, shapes, fonts) only show once bought: nothing locked, nothing missing.
+        boolean plus = Plus.has(home);
+        section(L.t("Apparence"));
         LinearLayout look = panel();
-        picture(look, Scene.SURFACES, 100);
-        String theme = prefs.getString("theme", "auto");
-        look.addView(choice(L.t("Thème"), new String[]{"auto", "dark", "light"}, new String[]{L.t("Auto"), L.t("Sombre"), L.t("Clair")}, theme,
-                v -> {
-                    if (v.equals("light") && !plus(L.t("Le thème clair fait partie de Tessel+."))) { apply(); return; }
-                    prefs.edit().putString("theme", v).apply(); apply();
-                }));
-        look.addView(accents());
-        look.addView(choice(L.t("Surfaces"), new String[]{"line", "soft"}, new String[]{L.t("Contours"), L.t("Pleines")},
+        picture(look, Scene.THEMES, 150);
+        look.addView(choice(L.t("Thème"), new String[]{"auto", "dark", "light"}, new String[]{L.t("Auto"), L.t("Sombre"), L.t("Clair")},
+                prefs.getString("theme", "auto"), v -> { prefs.edit().putString("theme", v).apply(); apply(); }));
+        look.addView(choice(L.t("Heure"), new String[]{"auto", "24", "12"}, new String[]{L.t("Auto"), "24 h", "12 h"},
+                prefs.getString("hour_format", "auto"), v -> { prefs.edit().putString("hour_format", v).apply(); apply(); }));
+        if (plus) look.addView(accents());
+        if (plus) {
+            section(L.t("Horloge"));
+            LinearLayout clock = panel();
+            clock.addView(clockPreview());
+            clock.addView(choice(L.t("Style"), new String[]{"date", "thin", "dots", "big"},
+                    new String[]{L.t("Date"), L.t("Fine"), L.t("Points"), L.t("Grande")}, prefs.getString("clock", "date"),
+                    v -> { prefs.edit().putString("clock", v).apply(); apply(); }));
+            section(L.t("Rangée des heures"));
+            LinearLayout hours = panel();
+            hours.addView(hoursPreview());
+            hours.addView(choice(L.t("Style"), new String[]{"dots", "ticks", "squares", "line"},
+                    new String[]{L.t("Points"), L.t("Traits"), L.t("Carrés"), L.t("Ligne")}, prefs.getString("hours_style", "dots"),
+                    v -> { prefs.edit().putString("hours_style", v).apply(); apply(); }));
+            hours.addView(choice(L.t("Chiffres"), new String[]{"none", "some", "all"}, new String[]{L.t("Aucun"), L.t("Quelques-uns"), L.t("Tous")},
+                    prefs.getString("hours_written", "none"), v -> { prefs.edit().putString("hours_written", v).apply(); apply(); }));
+        }
+        section(L.t("Boutons de l'accueil"));
+        LinearLayout buttons = panel();
+        picture(buttons, Scene.SURFACES, 100);
+        buttons.addView(choice(L.t("Surfaces"), new String[]{"line", "soft"}, new String[]{L.t("Contours"), L.t("Pleines")},
                 prefs.getString("surfaces", "line"), v -> { prefs.edit().putString("surfaces", v).apply(); apply(); }));
+        if (plus) {
+            buttons.addView(shapePreview());
+            buttons.addView(choice(L.t("Forme"), new String[]{"sharp", "round", "pill"}, new String[]{L.t("Nets"), L.t("Arrondis"), L.t("Ronds")},
+                    prefs.getString("tile_shape", "round"), v -> { prefs.edit().putString("tile_shape", v).apply(); apply(); }));
+        }
+        // The fonts, each written in itself; the chosen one ticked
+        if (plus) {
+            section(L.t("Police"));
+            LinearLayout fonts = panel();
+            for (String[] f : Ui.FONTS) {
+                boolean on = f[0].equals(Ui.family);
+                LinearLayout r = line(fontName(f[0]), L.t("Ta journée en un coup d'œil, 10:42"));
+                LinearLayout words = (LinearLayout) r.getChildAt(0);
+                ((TextView) words.getChildAt(0)).setTypeface(Ui.faceOf(f[0], 600));
+                ((TextView) words.getChildAt(1)).setTypeface(Ui.faceOf(f[0], 400));
+                if (on) {
+                    Today.Icon tick = new Today.Icon(home, "check", true);
+                    tick.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+                    r.addView(tick, new LinearLayout.LayoutParams(px(20), px(20)));
+                }
+                r.setStateDescription(on ? L.t("choisie") : null);
+                r.setOnClickListener(v -> {
+                    if (on) return;
+                    prefs.edit().putString("font", f[0]).apply();
+                    apply();
+                });
+                Ui.pressFade(r);
+                fonts.addView(r);
+            }
+        }
         section(L.t("Fond d'écran"));
         LinearLayout paper = panel();
         boolean black = prefs.getBoolean("black_wallpaper", false);
@@ -251,107 +437,72 @@ final class Setup extends SetupButtons {
             {"act_rec", "Enregistrement audio", "pause et arrêt"}, {"act_watch", "Chronomètre", "tour, pause et remise à zéro"},
             {"act_msg", "Messages", "lire et répondre sans ouvrir l'appli"}, {"act_music", "Musique", "lecture et morceau suivant"}};
 
-    /** Tessel+ there (bought or in its trial): true; else its offer opens, saying why, and false. */
-    boolean plus(String why) {
-        if (Plus.has(home)) return true;
-        Plus.offer(home, why);
-        return false;
-    }
 
     /**
-     * Tessel+'s page: what it changes, said as the moments it changes (the notification that waits, the pause before
-     * an app), what stays free, then the price once and the button. Bought: the same page, thanks in place of the price.
+     * Tessel+'s page, a thank-you rather than a shop: what supporting adds, by where it shows, then the price once,
+     * quietly. Bought: the same page, thanks and a way to the settings in place of the price.
      */
     private void plusTab() {
         boolean bought = Plus.bought(prefs);
-        box.addView(new Scene(home, Scene.PLUS), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(180)));
-        TextView h = text(bought ? L.t("Merci de soutenir Tessel") : L.t("Un téléphone qui te dérange moins"), 28, Tile.ink);
+        box.addView(new Scene(home, Scene.PLUS), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(170)));
+        TextView h = text(bought ? L.t("Merci de soutenir Tessel") : L.t("Soutenir Tessel"), 28, Tile.ink);
         h.setTypeface(Ui.face(700));
         h.setAccessibilityHeading(true);
         h.setPadding(px(4), px(12), px(4), px(8));
         box.addView(h);
-        TextView sub = text(L.t("Moins d'interruptions, un œil sur ton temps, tes couleurs. Une fois pour toutes."), 16, Tile.dim);
+        String since = Plus.status(home);
+        TextView sub = text(bought ? since.substring(0, 1).toUpperCase(L.locale()) + since.substring(1) + L.t(". Tes bonus sont dans Personnalisation.")
+                : L.t("Tout Tessel est gratuit. Si tu veux aider, ton soutien ajoute des couleurs et des styles, qui apparaissent dans Personnalisation."), 16, Tile.dim);
         sub.setLineSpacing(0, 1.15f);
-        sub.setPadding(px(4), 0, px(4), px(12));
+        sub.setPadding(px(4), 0, px(4), px(4));
         box.addView(sub);
-        TextView state = text(Plus.status(home), 13, bought ? Tile.ink : Tile.accentInk);
-        state.setTypeface(Ui.face(500));
-        state.setPadding(px(12), px(6), px(12), px(6));
-        GradientDrawable sp = new GradientDrawable();
-        sp.setCornerRadius(px(14));
-        sp.setStroke(Math.max(1, px(1)), bought ? Tile.line : Tile.accentInk);
-        state.setBackground(sp);
-        LinearLayout.LayoutParams stl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        stl.leftMargin = px(4);
-        box.addView(state, stl);
 
-        section(L.t("Ce que ça change"));
-        LinearLayout gains = panel();
-        String[][] g = {
-                {"bell", "Les notifications attendent ton heure", "Les applis se taisent jusqu'au résumé, à 12 h et 18 h par exemple. Les messages et les appels passent tout de suite."},
-                {"clock", "Plus tard, en un geste", "Une notification revient dans une heure, ce soir ou demain matin, pas avant."},
-                {"lock", "Une pause avant les applis qui aspirent", "Quelques secondes d'attente avant de les ouvrir, une limite par jour, des heures de repos."},
-                {"moon", "Ta journée en chiffres", "Dès 20 h, les tâches faites et ton temps d'écran, comparé à hier."},
-                {"contrast", "Tes couleurs", "Huit couleurs d'accent et un thème clair."},
-        };
-        for (String[] x : g) {
-            LinearLayout r = new LinearLayout(home);
-            r.setPadding(px(16), px(14), px(16), px(14));
+        // The extras by where they show, as Personnalisation sorts them
+        String group = null;
+        LinearLayout gains = null;
+        for (String[] x : Plus.BONUSES) {
+            if (!x[3].equals(group)) { group = x[3]; section(L.t(group)); gains = panel(); }
+            LinearLayout r = line(L.t(x[1]), L.t(x[2]));
             Today.Icon i = new Today.Icon(home, x[0], true);
             i.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(px(22), px(22));
-            il.topMargin = px(1);
-            r.addView(i, il);
-            LinearLayout words = new LinearLayout(home);
-            words.setOrientation(LinearLayout.VERTICAL);
-            words.setPadding(px(16), 0, 0, 0);
-            TextView t = text(L.t(x[1]), 16, Tile.ink);
-            t.setTypeface(Ui.face(600));
-            words.addView(t);
-            TextView d = text(L.t(x[2]), 14, Tile.dim);
-            d.setLineSpacing(0, 1.15f);
-            d.setPadding(0, px(3), 0, 0);
-            words.addView(d);
-            r.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            il.rightMargin = px(16);
+            r.addView(i, 0, il);
             r.setFocusable(true);
             r.setContentDescription(L.t(x[1]) + ", " + L.t(x[2]));
             gains.addView(r);
         }
 
-        section(L.t("Toujours gratuit"));
-        TextView free = text(L.t("L'accueil, le hub, le tiroir, la recherche et ses commandes, l'IA sur le téléphone, la sécurité. Sans limite de temps."), 15, Tile.ink);
-        free.setLineSpacing(0, 1.15f);
-        free.setPadding(px(16), px(14), px(16), px(14));
-        panel().addView(free);
-        if (bought) return;
+        if (bought) {
+            box.addView(new View(home), new LinearLayout.LayoutParams(1, px(16)));
+            panel().addView(row(L.t("Personnalisation"), L.t("pour les régler"), L.t("Ouvrir"), v -> { tab = "Style"; build(); body.scrollTo(0, 0); rise(); }));
+            return;
+        }
 
-        section(L.t("Soutenir Tessel"));
+        section(L.t("Ton soutien"));
         LinearLayout price = panel();
-        price.setPadding(px(16), px(16), px(16), px(16));
+        price.setPadding(px(16), px(16), px(16), px(12));
         LinearLayout amount = new LinearLayout(home);
         amount.setGravity(Gravity.BOTTOM);
-        TextView big = text(Plus.PRICE, 40, Tile.ink);
-        big.setTypeface(Ui.face(700));
+        TextView big = text(L.t("Dès ") + Plus.PRICE, 22, Tile.ink);
+        big.setTypeface(Ui.face(600));
         amount.addView(big);
-        TextView once = text(L.t("une fois, pour toujours"), 15, Tile.dim);
-        once.setPadding(px(10), 0, 0, px(9));
+        TextView once = text(L.t("prix libre, une fois"), 15, Tile.dim);
+        once.setPadding(px(8), 0, 0, px(2));
         amount.addView(once);
         price.addView(amount);
-        TextView terms = text(L.t("Une seule personne fait Tessel, sans pub et sans rien collecter sur toi. Ton achat paie les heures passées dessus et les prochaines versions. Pas d'abonnement ni de compte. Le code reçu par mail est vérifié une fois, puis tout reste sur le téléphone."), 14, Tile.dim);
+        TextView terms = text(L.t("Tu choisis le montant. Une seule personne fait Tessel, sans pub et sans rien collecter sur toi, et ton soutien paie le temps passé dessus et les prochaines versions. Pas d'abonnement ni de compte. Après le paiement, un code arrive par mail. Tessel le vérifie une fois, puis tout reste sur le téléphone."), 14, Tile.dim);
         terms.setLineSpacing(0, 1.15f);
-        terms.setPadding(0, px(6), 0, px(16));
+        terms.setPadding(0, px(8), 0, px(16));
         price.addView(terms);
-        TextView buy = text(L.t("Acheter, ") + Plus.PRICE, 17, Tile.onAccent);
+        TextView buy = text(L.t("Soutenir, dès ") + Plus.PRICE, 16, Tile.ink);
         buy.setTypeface(Ui.face(600));
         buy.setGravity(Gravity.CENTER);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Tile.ACCENT);
-        bg.setCornerRadius(px(28));
-        buy.setBackground(bg);
+        buy.setBackground(Tile.outline(px(24), 0)); // quiet: an outlined button, not a red one
         buy.setOnClickListener(v -> Plus.buy(home));
         Ui.pressFade(buy);
-        price.addView(buy, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(56)));
-        TextView code = text(L.t("J'ai déjà un code"), 15, Tile.ink);
+        price.addView(buy, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(48)));
+        TextView code = text(L.t("J'ai déjà un code"), 15, Tile.dim);
         code.setTypeface(Ui.face(500));
         code.setGravity(Gravity.CENTER);
         code.setOnClickListener(v -> Plus.askKey(home));
@@ -378,6 +529,7 @@ final class Setup extends SetupButtons {
         section(L.t("Crédits"));
         LinearLayout thanks = panel();
         thanks.addView(value(L.t("Police Geist"), L.t("par Vercel, sous licence SIL Open Font"), ""));
+        thanks.addView(value(L.t("Space Grotesk, Source Serif, Doto"), L.t("par leurs auteurs, sous licence SIL Open Font"), ""));
         thanks.addView(value(L.t("Shizuku"), L.t("par RikkaApps, l'accès ADB sans root"), ""));
         thanks.addView(value("llama.cpp", L.t("par les auteurs de ggml, l'IA sur le téléphone"), ""));
         if (AppIcon.grapheneLogo(home) != null) thanks.addView(value(L.t("GrapheneOS"), L.t("son logo, tel qu'il le publie"), ""));
@@ -457,8 +609,11 @@ final class Setup extends SetupButtons {
         drawer.addView(choice(L.t("Favoris"), new String[]{"bottom", "top"}, new String[]{L.t("En bas"), L.t("En haut")},
                 prefs.getBoolean("fav_bottom", true) ? "bottom" : "top",
                 v -> { prefs.edit().putBoolean("fav_bottom", v.equals("bottom")).apply(); saved(); }));
-        drawer.addView(choice(L.t("Icônes"), new String[]{"ios", "round", "mono"}, new String[]{L.t("iOS"), L.t("Rondes"), L.t("Mono")},
-                prefs.getString("icon_style", "ios"), v -> { prefs.edit().putString("icon_style", v).apply(); saved(); home.reloadApps(); }));
+        boolean plusIcons = Plus.has(home); // square and accent icons: a supporter's extra
+        drawer.addView(choice(L.t("Icônes"),
+                plusIcons ? new String[]{"ios", "round", "square", "mono", "accent"} : new String[]{"ios", "round", "mono"},
+                plusIcons ? new String[]{L.t("iOS"), L.t("Rondes"), L.t("Carrées"), L.t("Mono"), L.t("Accent")} : new String[]{L.t("iOS"), L.t("Rondes"), L.t("Mono")},
+                HomeOpen.iconStyle(prefs), v -> { prefs.edit().putString("icon_style", v).apply(); saved(); home.reloadApps(); }));
         int hid = prefs.getStringSet("hidden_apps", new java.util.HashSet<>()).size();
         drawer.addView(row(L.t("Applis masquées"), hid == 0 ? "aucune"
                 : hid + L.t(hid > 1 ? L.t(" masquées") : L.t(" masquée")) + L.t(", trouvables par la recherche"), L.t("Choisir"), v -> home.hiddenApps()));
@@ -533,10 +688,7 @@ final class Setup extends SetupButtons {
         LinearLayout notifs = panel();
         picture(notifs, Scene.DIGEST, 170);
         notifs.addView(toggle(L.t("Résumé programmé"), L.t("les notifications des applis arrivent ensemble, les messages et les appels tout de suite"),
-                Digest.on(prefs), v -> {
-                    if (v && !plus(L.t("Le résumé programmé fait partie de Tessel+."))) { saved(); return; }
-                    prefs.edit().putBoolean(Digest.ON, v).apply(); Badges.recount(); saved();
-                }));
+                Digest.on(prefs), v -> { prefs.edit().putBoolean(Digest.ON, v).apply(); Badges.recount(); saved(); }));
         if (Digest.on(prefs)) notifs.addView(choice(L.t("Heures du résumé"), Digest.CHOICES, new String[]{"18 h", "12 · 18 h", "8 · 12 · 18 h"},
                 prefs.getString(Digest.HOURS, "12,18"), v -> { prefs.edit().putString(Digest.HOURS, v).apply(); Badges.recount(); saved(); }));
         notifs.addView(toggle(L.t("Copier les codes tout seuls"), L.t("SMS et mails, effacés au bout d'une minute"),

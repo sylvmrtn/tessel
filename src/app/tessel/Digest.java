@@ -75,7 +75,7 @@ final class Digest {
     static boolean held(Context c, StatusBarNotification sbn) {
         if (c == null) return false;
         SharedPreferences p = c.getSharedPreferences("tessel", 0);
-        if (!on(p) || !Plus.has(p) || sbn.getPackageName().equals(c.getPackageName()) || !Hub.APPS.equals(Hub.kindOf(p, sbn))) return false;
+        if (!on(p) || sbn.getPackageName().equals(c.getPackageName()) || !Hub.APPS.equals(Hub.kindOf(p, sbn))) return false;
         Notification n = sbn.getNotification();
         if (n.fullScreenIntent != null) return false; // a ringing alarm, a call
         if (Hub.cameBack(c, sbn.getKey())) return false; // its time was chosen with "Plus tard": not held to the next digest

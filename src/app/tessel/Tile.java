@@ -136,6 +136,19 @@ final class Tile extends View {
         }
         return c;
     }
+    /** "#3A7BFF", "3a7bff" or "#abc" as an opaque colour; 0 when it is not one. */
+    static int hex(String s) {
+        s = s == null ? "" : s.trim().replaceFirst("^#", "");
+        if (s.matches("[0-9a-fA-F]{3}")) s = "" + s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+        return s.matches("[0-9a-fA-F]{6}") ? 0xFF000000 | Integer.parseInt(s, 16) : 0;
+    }
+
+    /** An accent dark enough to vanish on black, lifted toward white until a tile in it still shows; else as it is. */
+    static int visible(int c) {
+        for (int step = 1; step <= 20 && contrast(c, 0xFF000000) < 1.6; step++) c = mix(0xFFFFFFFF, c, 0.05f);
+        return c;
+    }
+
     /** a over b at amount t (0: b, 1: a), opaque. */
     static int mix(int a, int b, float t) {
         int r = Math.round(((a >> 16) & 255) * t + ((b >> 16) & 255) * (1 - t));
@@ -153,9 +166,8 @@ final class Tile extends View {
 
     static boolean theme(Context c) {
         android.content.SharedPreferences prefs = c.getSharedPreferences("tessel", 0);
-        boolean plus = Plus.has(prefs); // the accent and the light theme are Tessel+'s: past the trial, red and auto
+        boolean plus = Plus.has(prefs); // the accent and the font are the supporter's: else red and Geist
         String theme = prefs.getString("theme", "auto");
-        if (!plus && theme.equals("light")) theme = "auto";
         boolean night = theme.equals("auto")
                 ? (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -168,6 +180,8 @@ final class Tile extends View {
         ink = night ? 0xFFF2F2F2 : 0xFF111111;
         dim = night ? 0xFF8A8A8A : 0xFF5E5E5E;
         ACCENT = plus ? prefs.getInt("accent", 0xFFD71921) : 0xFFD71921;
+        Ui.family(plus ? prefs.getString("font", "geist") : "geist", c.getAssets());
+        Ui.h24 = Today.h24(c);
         accentInk = readable(ACCENT, bg);
         onAccent = luminance(ACCENT) > 0.4 ? 0xFF111111 : 0xFFFFFFFF;
         return night;
