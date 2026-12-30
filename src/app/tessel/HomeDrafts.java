@@ -235,7 +235,7 @@ public abstract class HomeDrafts extends HomeBase {
             int k = n;
             b.setOnClickListener(v -> {
                 if (k == 0) add("tasks", tasks, Notebook.Entry.make(typed, "", ""), L.t("Tâche ajoutée"));
-                else if (k == 1) add("notes", notes, Notebook.Entry.make(typed, "", "perso"), L.t("Note enregistrée"));
+                else if (k == 1) newNote(typed);
                 else if (k == 2) { Ask.show((Home) this, typed); search.setText(""); }
                 else open(new Cmd(Tile.WEB, typed, null, typed), v);
             });

@@ -54,6 +54,17 @@ public abstract class HomeSettings extends HomeSearch {
         showPage(true);
     }
 
+    @Override void newNote(String title) {
+        openNotebook(Notebook.NOTES);
+        if (setup instanceof Notebook) ((Notebook) setup).edit(null, title);
+    }
+
+    /** Leaving the bar takes its "✓ Tâche ajoutée" along: it belongs to the bar. */
+    @Override void hideList(float velocity) {
+        if (undoBar != null) { root.removeView(undoBar); undoBar = null; }
+        super.hideList(velocity);
+    }
+
     /** A note or task straight in its editor, over its list (from the hub's card). */
     public void openEntry(boolean note, String raw) {
         openNotebook(note ? Notebook.NOTES : Notebook.TASKS);

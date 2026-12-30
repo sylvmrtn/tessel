@@ -3322,8 +3322,44 @@ msgstr "screen time, "
 msgid "Tessel+"
 msgstr "Tessel+"
 
-msgid "version, présentation, crédits"
-msgstr "version, introduction, credits"
+msgid "version, sauvegarde, crédits"
+msgstr "version, backup, credits"
+
+msgid "Notes et tâches"
+msgstr "Notes and tasks"
+
+msgid "Sauvegarder"
+msgstr "Back up"
+
+msgid "tes notes, tâches et mémos, dans un fichier"
+msgstr "your notes, tasks and memos, in one file"
+
+msgid "Exporter"
+msgstr "Export"
+
+msgid "Restaurer"
+msgstr "Restore"
+
+msgid "ajoute celles d'une sauvegarde, sans rien effacer"
+msgstr "adds those from a backup, erasing nothing"
+
+msgid "Importer"
+msgstr "Import"
+
+msgid "Notes et tâches exportées"
+msgstr "Notes and tasks exported"
+
+msgid "Rien de nouveau dans ce fichier"
+msgstr "Nothing new in this file"
+
+msgid " ajoutées"
+msgstr " added"
+
+msgid "Export impossible"
+msgstr "Couldn't export"
+
+msgid "Ce fichier n'est pas une sauvegarde de Tessel"
+msgstr "This file isn't a Tessel backup"
 
 msgid "Données envoyées"
 msgstr "Data sent"

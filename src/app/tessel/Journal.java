@@ -265,6 +265,23 @@ final class Journal {
     /** The "Tâches" card in delete mode: each line shows a cross. */
     private static boolean deleting;
 
+    /** Folded: one line as the events below it, the kind's icon where they have their hour, then ⌄ (tasks, notes). */
+    private static android.widget.LinearLayout folded(Home h, String kind, String title, String right) {
+        float d = h.getResources().getDisplayMetrics().density;
+        android.widget.LinearLayout c = Hub.dayPlate(h);
+        Today.Icon icon = new Today.Icon(h, kind, true);
+        int s = Math.round(22 * d);
+        icon.setLayoutParams(new android.widget.FrameLayout.LayoutParams(s, s));
+        android.widget.LinearLayout line = Hub.dayLine(h, icon, title, right);
+        Today.Icon f = new Today.Icon(h, "down", false);
+        f.tint = Tile.dim;
+        int p = Math.round(4 * d);
+        f.setPadding(p, p, 0, p);
+        line.addView(f, new android.widget.LinearLayout.LayoutParams(Math.round(26 * d), Math.round(24 * d)));
+        c.addView(line);
+        return c;
+    }
+
     private static android.view.View tasks(Home h, List<JSONObject> list, Runnable redraw) {
         float d = h.getResources().getDisplayMetrics().density;
         boolean opened = open.contains(TASKS_ID);
@@ -276,19 +293,7 @@ final class Journal {
         String head = opened ? L.t("Tâches · ") + (left == 0 ? L.t("tout est fait") : left + L.t(" à faire")) : L.t("Tâches");
         android.widget.LinearLayout c;
         if (opened) c = Hub.card(h, "task", head, last.optString("t"), when, false, false, true);
-        else { // folded: one line as the events below it, the tasks' icon where they have their hour, then ⌄
-            c = Hub.dayPlate(h);
-            Today.Icon icon = new Today.Icon(h, "task", true);
-            int s = Math.round(22 * d);
-            icon.setLayoutParams(new android.widget.FrameLayout.LayoutParams(s, s));
-            android.widget.LinearLayout line = Hub.dayLine(h, icon, last.optString("t"), when);
-            Today.Icon f = new Today.Icon(h, "down", false);
-            f.tint = Tile.dim;
-            int p = Math.round(4 * d);
-            f.setPadding(p, p, 0, p);
-            line.addView(f, new android.widget.LinearLayout.LayoutParams(Math.round(26 * d), Math.round(24 * d)));
-            c.addView(line);
-        }
+        else c = folded(h, "task", last.optString("t"), when);
         android.widget.TextView big = c.findViewWithTag("big");
         if (big != null && h.findEntry(false, parse(last.optString("r"))) == null)
             big.setPaintFlags(big.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
@@ -361,7 +366,8 @@ final class Journal {
                 : k.equals(NOTE) ? L.t("Note") : k.equals(ALARM) ? (o.optBoolean("off") ? L.t("Alarme · désactivée") : L.t("Alarme")) : k.equals(TIMER) ? L.t(paused > 0 ? "Minuteur · en pause" : running ? "Minuteur · en cours" : "Minuteur") : L.t("Appel");
         String icon = k.equals(MESSAGE) ? "message" : k.equals(NOTE) ? "note" : k.equals(TIMER) ? "timer" : k.equals(ALARM) ? "alarm" : k.equals(CALL) ? "phone" : "task";
         String when = new java.text.SimpleDateFormat(Ui.hm(), java.util.Locale.FRANCE).format(new java.util.Date(at));
-        android.widget.LinearLayout c = Hub.card(h, icon, kind + (detail.isEmpty() ? "" : " · " + detail),
+        android.widget.LinearLayout c = k.equals(NOTE) && !opened ? folded(h, icon, title, when) // as the tasks' card
+                : Hub.card(h, icon, kind + (detail.isEmpty() ? "" : " · " + detail),
                 paused > 0 ? left(System.currentTimeMillis() + paused) : running ? left(end) : title, when, opened, false,
                 true);
         android.widget.TextView big = c.findViewWithTag("big");

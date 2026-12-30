@@ -193,6 +193,9 @@ public abstract class HomeBase extends Activity implements Hub.Host {
     abstract void open(Object row, View from);
     public abstract void toast(String s);
     abstract void add(String key, List<String> into, String text, String said);
+
+    /** A new note's editor, its title already typed. */
+    abstract void newNote(String title);
     abstract Sheet dialog();
     abstract boolean isCommand(String t);
     abstract String label(String pkg);

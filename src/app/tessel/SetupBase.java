@@ -33,6 +33,51 @@ abstract class SetupBase extends LinearLayout {
 
     static boolean on(SharedPreferences p, String key) { return p.getBoolean(key, true); }
 
+    /** The row just changed, by its label, and its top on screen: the rebuilt page puts it back under the finger,
+     *  whatever grew or shrank above it (the home's preview, a row shown or hidden). Static: it outlives a recreate. */
+    private static String anchor;
+    private static int anchorY;
+    private static long anchorAt;
+
+    void hold(View row, String label) {
+        anchor = label;
+        anchorY = top(row) - body.getScrollY();
+        anchorAt = android.os.SystemClock.uptimeMillis();
+    }
+
+    private int top(View v) {
+        int y = 0;
+        for (; v != null && v != box; v = (View) v.getParent()) y += v.getTop();
+        return y;
+    }
+
+    private static void rows(View v, String label, java.util.List<View> out) {
+        if (label.equals(v.getTag())) out.add(v);
+        if (v instanceof android.view.ViewGroup) for (int i = 0; i < ((android.view.ViewGroup) v).getChildCount(); i++)
+            rows(((android.view.ViewGroup) v).getChildAt(i), label, out);
+    }
+
+    /** Once the rebuilt page is laid out: the held row where it stood, else the scroll y. */
+    void keep(int y) {
+        String a = android.os.SystemClock.uptimeMillis() - anchorAt < 3000 ? anchor : null; // older: not this change's
+        int ay = anchorY;
+        anchor = null;
+        box.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                box.getViewTreeObserver().removeOnPreDrawListener(this);
+                int to = y;
+                if (a != null) {
+                    java.util.List<View> found = new java.util.ArrayList<>();
+                    rows(box, a, found);
+                    int best = Integer.MAX_VALUE;
+                    for (View r : found) { int t = top(r) - ay; if (Math.abs(t - y) < best) { best = Math.abs(t - y); to = t; } } // two "Style": the nearer
+                }
+                body.scrollTo(0, to);
+                return true;
+            }
+        });
+    }
+
     int px(float v) { return Math.round(v * dp); }
 
     /** The open category ("" for the list); kept across the rebuild a change causes. */
@@ -157,6 +202,7 @@ abstract class SetupBase extends LinearLayout {
 
     LinearLayout line(String label, String sub) {
         LinearLayout r = new LinearLayout(home);
+        r.setTag(label); // found again after a rebuild (hold)
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setMinimumHeight(px(54));
         r.setPadding(px(16), px(8), px(16), px(8));
@@ -204,7 +250,7 @@ abstract class SetupBase extends LinearLayout {
         s.setMinHeight(px(48));
         s.setOnCheckedChangeListener((b, v) -> {
             // The thumb slides first (Android's 250 ms), then the change, which may rebuild the page under it.
-            home.getWindow().getDecorView().postDelayed(() -> change.accept(v), 260);
+            home.getWindow().getDecorView().postDelayed(() -> { hold(r, label); change.accept(v); }, 260);
             if (label.equals(L.t("Vibrations"))) prefs.edit().putBoolean("haptics", v).apply(); // now: its own tick follows it
             Ui.buzz(b, v ? android.view.HapticFeedbackConstants.TOGGLE_ON : android.view.HapticFeedbackConstants.TOGGLE_OFF); // on and off feel different, as Android's own
         });
@@ -256,7 +302,7 @@ abstract class SetupBase extends LinearLayout {
             t.setOnClickListener(v -> {
                 if (on) return;
                 Ui.buzz(v, android.view.HapticFeedbackConstants.SEGMENT_TICK);
-                slide(seg, v, () -> pick.accept(k));
+                slide(seg, v, () -> { hold(r, label); pick.accept(k); });
             });
             seg.addView(t);
         }

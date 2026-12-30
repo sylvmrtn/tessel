@@ -310,7 +310,7 @@ abstract class SetupSecurity extends SetupBase {
         int y = body.getScrollY();
         tempsY = "Temps".equals(tab) ? y : -1;
         build();
-        body.post(() -> body.scrollTo(0, y));
+        keep(y);
         home.quickChanged();
     }
 }

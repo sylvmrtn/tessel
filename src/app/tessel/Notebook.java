@@ -463,12 +463,15 @@ final class Notebook extends LinearLayout {
     }
 
     /** Writes a new entry (raw null) or edits one: title, the text of a note, and its category; delete if it exists. */
-    void edit(String raw) {
+    void edit(String raw) { edit(raw, ""); }
+
+    /** fresh: a new entry's title, already typed in the bar. */
+    void edit(String raw, String fresh) {
         Entry e = raw == null ? null : Entry.of(raw);
         String[] cat = {e != null ? (notes ? e.cat : tag(e.cat)) : !notes ? "" : !tab.equals(ALL) ? keyOf(tab) : cats[0][0]};
         LinearLayout form = new LinearLayout(home);
         form.setOrientation(VERTICAL);
-        EditText title = field(notes ? L.t("Titre") : L.t("Tâche"), e != null ? e.title : "", false);
+        EditText title = field(notes ? L.t("Titre") : L.t("Tâche"), e != null ? e.title : fresh, false);
         if (!notes) { title.setMaxLines(6); title.setHorizontallyScrolling(false); } // a long task wraps while edited, Enter stays the keyboard action
         form.addView(title);
         EditText body = null;
@@ -589,7 +592,7 @@ final class Notebook extends LinearLayout {
                 L.t("« ") + e.title + L.t(" » sera supprimée. C'est définitif."), () -> { home.dropEntry(notes, raw); fill(); }));
         android.app.Dialog dlg = d.create();
         dlg.show();
-        (e == null || !notes ? title : body).requestFocus();
+        (e == null && fresh.isEmpty() || !notes ? title : body).requestFocus();
     }
 
     private static String clock(long at) { return new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at)); }

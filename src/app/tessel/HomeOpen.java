@@ -172,7 +172,7 @@ public abstract class HomeOpen extends HomeNotebook {
                     add("tasks", tasks, e.json(), L.t("Tâche ajoutée"));
                     return;
                 }
-                case Cmd.NEW_NOTE: add("notes", notes, Notebook.Entry.make(q, "", "perso"), L.t("Note enregistrée")); return;
+                case Cmd.NEW_NOTE: newNote(q); return;
                 case Cmd.TASK: tick(c.arg); toast(L.t("Fait, ") + c.text); hideList(); return;
                 case Cmd.NOTE: hideList(); openNotebook(Notebook.NOTES); return;
                 case Cmd.SMS: openChat(c.text, c.uri.getSchemeSpecificPart(), q); return;

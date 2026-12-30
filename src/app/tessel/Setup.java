@@ -54,7 +54,7 @@ final class Setup extends SetupButtons {
         body.addView(box);
         addView(body, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         build();
-        if (keepY > 0) { int y = keepY; keepY = 0; body.post(() -> body.scrollTo(0, y)); }
+        { int y = keepY; keepY = 0; keep(y); } // after a recreate: where it was
     }
 
     void build() {
@@ -113,7 +113,7 @@ final class Setup extends SetupButtons {
             {"Autorisations", "Autorisations", "tout ce que Tessel peut lire", "lock"},
             {"Sécurité", "Sécurité", "GrapheneOS, correctifs, connexions", "shield"},
             {"Performances", "Performances", "processeur, mémoire, batterie", "gauge"},
-            {"Apropos", "À propos", "version, présentation, crédits", "info"},
+            {"Apropos", "À propos", "version, sauvegarde, crédits", "info"},
     };
     /** The first key of the second card in the list. */
     private static final String CHECKS = "Autorisations";
@@ -559,6 +559,10 @@ final class Setup extends SetupButtons {
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { // itself: always there
         }
         me.addView(value(L.t("Paquet"), null, home.getPackageName()));
+        section(L.t("Notes et tâches"));
+        LinearLayout save = panel();
+        save.addView(row(L.t("Sauvegarder"), L.t("tes notes, tâches et mémos, dans un fichier"), L.t("Exporter"), v -> home.exportNotes()));
+        save.addView(row(L.t("Restaurer"), L.t("ajoute celles d'une sauvegarde, sans rien effacer"), L.t("Importer"), v -> home.importNotes()));
         section(L.t("Confidentialité"));
         LinearLayout priv = panel();
         priv.addView(value(L.t("Données envoyées"), L.t("aucune, ni compte, ni statistiques, ni publicité"), ""));

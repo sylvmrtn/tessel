@@ -19,6 +19,72 @@ public abstract class HomeNotebook extends HomeSettings {
 
     List<String> doneTasks() { return done; }
 
+    // ---------- Backup: one JSON file, where the user picks, never anywhere else ----------
+
+    private static final int EXPORT = 41, IMPORT = 42;
+    private static final String[] KEYS = {"notes", "tasks", "done"};
+    /** A memo's file name, as Memo makes it: anything else in a file is not written (no ../ out of memos). */
+    private static final java.util.regex.Pattern MEMO = java.util.regex.Pattern.compile("memo-\\d+\\.m4a");
+
+    private List<String> list(String key) { return key.equals("notes") ? notes : key.equals("tasks") ? tasks : done; }
+
+    void exportNotes() {
+        String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(new java.util.Date());
+        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "tessel-notes-" + day + ".json"), EXPORT);
+    }
+
+    void importNotes() {
+        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT);
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if ((code != EXPORT && code != IMPORT) || result != RESULT_OK || data == null || data.getData() == null) return;
+        try {
+            if (code == EXPORT) {
+                org.json.JSONObject o = new org.json.JSONObject().put("tessel", 1);
+                for (String k : KEYS) o.put(k, new org.json.JSONArray(list(k)));
+                org.json.JSONObject memos = new org.json.JSONObject();
+                java.io.File[] files = Memo.file(this, "").listFiles();
+                if (files != null) for (java.io.File f : files) if (MEMO.matcher(f.getName()).matches())
+                    memos.put(f.getName(), android.util.Base64.encodeToString(java.nio.file.Files.readAllBytes(f.toPath()), android.util.Base64.NO_WRAP));
+                o.put("memos", memos);
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+                    out.write(o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                toast(L.t("Notes et tâches exportées"));
+                return;
+            }
+            byte[] raw;
+            try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) { raw = in.readNBytes(64 << 20); } // a backup is far smaller
+            org.json.JSONObject o = new org.json.JSONObject(new String(raw, java.nio.charset.StandardCharsets.UTF_8));
+            if (o.optInt("tessel") != 1) throw new org.json.JSONException("not Tessel's");
+            int added = 0;
+            for (String k : KEYS) {
+                org.json.JSONArray a = o.optJSONArray(k);
+                if (a == null) continue;
+                List<String> into = list(k);
+                for (int i = a.length() - 1; i >= 0; i--) { // oldest first, so the file's order stays on top
+                    String e = a.optString(i, null);
+                    if (e != null && !e.isEmpty() && !into.contains(e)) { into.add(0, e); added++; } // merged: nothing here is lost
+                }
+                write(k, into);
+            }
+            org.json.JSONObject memos = o.optJSONObject("memos");
+            if (memos != null) for (java.util.Iterator<String> it = memos.keys(); it.hasNext(); ) {
+                String name = it.next();
+                java.io.File f = Memo.file(this, name);
+                if (!MEMO.matcher(name).matches() || f.exists()) continue;
+                f.getParentFile().mkdirs();
+                java.nio.file.Files.write(f.toPath(), android.util.Base64.decode(memos.getString(name), android.util.Base64.DEFAULT));
+            }
+            toast(added == 0 ? L.t("Rien de nouveau dans ce fichier") : added + L.t(" ajoutées"));
+        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException | SecurityException e) {
+            toast(code == EXPORT ? L.t("Export impossible") : L.t("Ce fichier n'est pas une sauvegarde de Tessel"));
+        }
+    }
+
     private List<String> store(boolean note) { return note ? notes : tasks; }
 
     void addEntry(boolean note, String raw) {

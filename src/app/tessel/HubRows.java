@@ -105,13 +105,9 @@ abstract class HubRows extends HubCards {
         return t;
     }
 
-    /** A hairline between two rows, as in a conversation list. */
+    /** The breath between two rows: each row is its own outlined plate, as the settings' panels. */
     void rule() {
-        View r = new View(getContext());
-        r.setBackgroundColor(Tile.line);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(dp)));
-        lp.leftMargin = px(4 + 50 + 14); // from where the name starts, as in a conversation list
-        box.addView(r, lp);
+        box.addView(new View(getContext()), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(8)));
     }
 
     /** One line of the hub, as a conversation list: an avatar (initials, or the app's or kind's icon) with the kind's small badge,
@@ -132,7 +128,7 @@ abstract class HubRows extends HubCards {
                 plate = dayPlate(getContext());
                 plate.setTag("events");
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = px(4); // as wide as the day's card above and the rows below
+                lp.bottomMargin = px(8); // the rows' breath
                 box.addView(plate, lp);
                 nameLast("events");
             }
@@ -166,12 +162,11 @@ abstract class HubRows extends HubCards {
         if (i.part != 0 && i.key != null && pending.containsKey(i.key)) return;
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(px(selecting ? 12 : 4), px(14), px(selecting ? 12 : 4), px(14));
+        row.setPadding(px(14), px(14), px(14), px(14)); // inside its plate
         if (i.key != null && !selecting && i.part == 0) swipeAway(row, i);
         if (i.key != null && pending.containsKey(i.key)) undoLine(row, i);
         else fill(row, i);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        if (selecting) rl.leftMargin = rl.rightMargin = -px(8); // room for the chosen plate; the words stay where they were
         box.addView(row, rl);
         nameLast("row:" + id(i));
     }
@@ -193,7 +188,7 @@ abstract class HubRows extends HubCards {
         LinearLayout top = new LinearLayout(getContext());
         boolean chosen = selecting && allPicked(all);
         int[] pad = {row.getPaddingLeft(), row.getPaddingTop(), row.getPaddingRight(), row.getPaddingBottom()};
-        row.setBackground(chosen ? chosenPlate() : null);
+        row.setBackground(chosen ? chosenPlate() : Tile.outline(px(18), 0)); // its own plate, as a settings panel
         row.setPadding(pad[0], pad[1], pad[2], pad[3]); // the plate's inset would otherwise become the row's padding
         top.addView(chosen ? tick() : avatar(i, person, i.badge != null ? i.badge : icon, closed),
                 new LinearLayout.LayoutParams(px(50), px(50)));
