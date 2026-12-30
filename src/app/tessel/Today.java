@@ -352,7 +352,8 @@ final class Today extends LinearLayout {
         names.add(t);
         t.setTypeface(Ui.face(500));
         t.setPadding(px(4), px(10), px(4), 0);
-        b.addView(t, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        // A height of its own (in dp, not sp): auto-size needs one to shrink the word, else it grows and is cut.
+        b.addView(t, new LayoutParams(LayoutParams.MATCH_PARENT, px(10 + 20)));
         return badged(b, n);
     }
 
@@ -400,6 +401,9 @@ final class Today extends LinearLayout {
     int contentBottom() { return getChildCount() == 0 ? 0 : getChildAt(getChildCount() - 1).getBottom(); }
     private LinearLayout chips;
 
+    /** The masonry tile added last: the next one is read after it. */
+    private View lastTile;
+
     /** A masonry tile's longer words (the next tasks, a note's start, the day's events), in place of its one line. */
     private String detail;
 
@@ -419,7 +423,7 @@ final class Today extends LinearLayout {
         if (compact) { chip(icon, brief, sub, text, open); return; }
         LinearLayout c = new LinearLayout(home);
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(px(16), 0, px(14), 0);
+        c.setPadding(px(16), px(8), px(14), px(8));
         c.setBackground(panel(18));
         c.addView(new Icon(home, icon, true), new LayoutParams(px(20), px(20)));
         TextView t = new TextView(home);
@@ -446,7 +450,8 @@ final class Today extends LinearLayout {
             c.addView(n);
         }
         c.setOnClickListener(open);
-        LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, px(58));
+        c.setMinimumHeight(px(58)); // at least: larger text makes it taller rather than cut
+        LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = px(10);
         cards.addView(c, lp);
     }
@@ -472,22 +477,26 @@ final class Today extends LinearLayout {
                     chips.addView(col, cl);
                 }
             } else chips.setWeightSum(per); // a last tile keeps its share: the grid stays even
-            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, free ? LayoutParams.WRAP_CONTENT : px(per == 3 ? 104 : 112));
+            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); // tiles at least 104 or 112 dp
             if (!free) rl.bottomMargin = px(10);
             cards.addView(chips, rl);
         }
         LinearLayout c = new LinearLayout(home);
         c.setOrientation(VERTICAL);
         c.setPadding(px(14), px(14), px(12), px(12));
+        if (!free) c.setMinimumHeight(px(per == 3 ? 104 : 112));
         c.setBackground(panel(18));
         c.addView(new Icon(home, icon, true), new LayoutParams(px(20), px(20)));
         if (free) c.addView(new View(home), new LayoutParams(1, px(18)));
         else c.addView(new View(home), new LayoutParams(1, 0, 1));
         TextView t = line(brief, Tile.ink, per == 3 && !free ? 20 : 22, 600);
         t.setFontFeatureSettings("tnum");
-        t.setSingleLine();
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        c.addView(t);
+        if (free) c.addView(t);
+        else { // a third or half of the width: the word shrinks to stay whole ("0 pompes", "6:00 PM") rather than "0 pomp…"
+            t.setEllipsize(null);
+            t.setAutoSizeTextTypeUniformWithConfiguration(12, per == 3 ? 20 : 22, 1, TypedValue.COMPLEX_UNIT_SP);
+            c.addView(t, new LayoutParams(LayoutParams.MATCH_PARENT, px(30))); // auto-size needs a height (dp: it shrinks, never cut)
+        }
         String more = free && detail != null ? detail : sub;
         if (!TextUtils.isEmpty(more) && !more.equals(brief)) {
             TextView u = line(more, Tile.dim, free ? 13 : 12, 400);
@@ -507,6 +516,9 @@ final class Today extends LinearLayout {
             LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = px(8);
             c.setTag(c.getMeasuredHeight());
+            c.setId(View.generateViewId()); // TalkBack reads the tiles in the cards' order, not a column then the other
+            if (lastTile != null) c.setAccessibilityTraversalAfter(lastTile.getId());
+            lastTile = c;
             col.addView(c, lp);
             return;
         }
@@ -527,13 +539,14 @@ final class Today extends LinearLayout {
         if (tiles()) { tile(icon, brief, sub, said, open); return; }
         if (chips == null || chips.getChildCount() == 2) { // two to a row, words whole; a last one alone takes the width
             chips = new LinearLayout(home);
-            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, px(64));
+            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); // each chip at least 64 dp
             rl.bottomMargin = px(10);
             cards.addView(chips, rl);
         }
         LinearLayout c = new LinearLayout(home);
         c.setGravity(Gravity.CENTER_VERTICAL);
-        c.setPadding(px(12), 0, px(10), 0);
+        c.setPadding(px(12), px(8), px(10), px(8));
+        c.setMinimumHeight(px(64));
         c.setBackground(panel(18));
         c.addView(new Icon(home, icon, true), new LayoutParams(px(18), px(18)));
         // What it is in a word (a time, a count), then what about it, smaller.
@@ -713,6 +726,7 @@ final class Today extends LinearLayout {
     private void fill(boolean compact) {
         this.compact = compact;
         chips = null;
+        lastTile = null;
         cards.removeAllViews();
         if (Setup.on(prefs, "show_event")) event();
         if (Setup.on(prefs, "show_alarm")) alarm();

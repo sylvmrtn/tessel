@@ -306,6 +306,38 @@ public abstract class HomeSettings extends HomeSearch {
 
     String navLabel() { return label(prefs.getString("nav_app", null)); }
 
+    /** Mail, Pass and Drive: {its pref, the usual app, the picker's title, what the toast says}. */
+    private static final java.util.Map<String, String[]> CHOSEN = java.util.Map.of(
+            "mail", new String[]{"mail_app", "ch.protonmail.android", "Appli de mail", "Mail ouvre "},
+            "pass", new String[]{"pass_app", "proton.android.pass", "Appli de mots de passe", "Pass ouvre "},
+            "drive", new String[]{"drive_app", "cloud.drime.app", "Appli de stockage", "Drive ouvre "});
+    /** Password managers and cloud drives, offered first when installed (no Android category names them). */
+    private static final Set<String> PASS = Set.of("proton.android.pass", "com.x8bit.bitwarden", "com.kunzisoft.keepass.libre",
+            "com.kunzisoft.keepass.free", "com.artemchep.keyguard", "com.onepassword.android", "keepass2android.keepass2android");
+    private static final Set<String> DRIVE = Set.of("cloud.drime.app", "com.nextcloud.client", "me.proton.android.drive",
+            "com.google.android.apps.docs", "com.dropbox.android", "com.microsoft.skydrive", "io.cryptomator");
+
+    /** The app a Mail, Pass or Drive button opens: the one chosen, else the usual one (null when neither is installed). */
+    String chosenPkg(String what) {
+        String[] d = CHOSEN.get(what);
+        String pkg = prefs.getString(d[0], null);
+        if (pkg != null && pm.getLaunchIntentForPackage(pkg) != null) return pkg;
+        return pm.getLaunchIntentForPackage(d[1]) != null ? d[1] : null;
+    }
+
+    /** Opens it; neither installed (a phone without Proton or Drime), the first tap asks which app, as Maps does. */
+    void openChosen(String what, View from) {
+        String pkg = chosenPkg(what);
+        if (pkg != null) { start(pm.getLaunchIntentForPackage(pkg), from); return; }
+        String[] d = CHOSEN.get(what);
+        Set<String> kind = new HashSet<>(what.equals("pass") ? PASS : what.equals("drive") ? DRIVE : Set.of());
+        if (what.equals("mail")) for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(
+                new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")), 0)) kind.add(r.activityInfo.packageName);
+        List<App> first = new ArrayList<>();
+        for (App a : apps) if (kind.contains(a.pkg())) first.add(a);
+        pickApp(d[0], L.t(d[2]), L.t(d[3]), first, a -> start(Intent.makeMainActivity(a.cn), from));
+    }
+
     /** The calendar a tap on an event or the Agenda button opens: the one chosen, else Duo Calendar when it is installed,
      *  else the phone's own; null when the phone has none. */
     public String calendarApp() {

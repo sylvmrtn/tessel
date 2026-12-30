@@ -167,7 +167,7 @@ public class Home extends HomeDrawer {    private static int missed;
         Journal.forgetMessages(this);
         night = Tile.theme(this);
         Ui.res = getResources();
-        Tile.onTheme = this::recreate;
+        Tile.onTheme = themed;
         // Safety net: a service that died without its onUnbind leaves Android's pull-down off, with no panel at all.
         if (!IslandService.alive && Shell.ready()) Shell.run(Shell.RELEASE, null);
 
@@ -402,11 +402,15 @@ public class Home extends HomeDrawer {    private static int missed;
         }
     }
 
+    /** What a theme change from the tools panel does to this page: rebuilt. One object, so onDestroy knows it is its own. */
+    private final Runnable themed = this::recreate;
+
     @Override protected void onDestroy() {
         unregisterReceiver(clock);
         unregisterReceiver(packages);
         getContentResolver().unregisterContentObserver(live);
         if (Badges.listener == redrawer) Badges.listener = null; // a recreated Home may already have set its own
+        if (Tile.onTheme == themed) Tile.onTheme = null; // else a closed settings' window stays held, and the theme goes to it
         acts.stop();
         super.onDestroy();
     }
@@ -414,6 +418,9 @@ public class Home extends HomeDrawer {    private static int missed;
     @Override protected void onResume() {
         super.onResume();
         if (stale && !(this instanceof SettingsWindow)) { stale = false; recreate(); return; } // back from the settings' window
+        // The settings' window is a Home too: the one in front takes the badges' redraw and the theme back from it.
+        Badges.listener = redrawer;
+        Tile.onTheme = themed;
         away = false; // after onNewIntent, which reads it
         // A transition cut short by another app coming in front leaves its views half faded: ended, not resumed.
         android.transition.TransitionManager.endTransitions(root);
@@ -752,9 +759,7 @@ public class Home extends HomeDrawer {    private static int missed;
     String packageFor(String what) {
         if (what.startsWith("app:")) { App a = appFor(what); return a == null ? null : a.pkg(); }
         switch (what) {
-            case "mail": return "ch.protonmail.android";
-            case "pass": return "proton.android.pass";
-            case "drive": return "cloud.drime.app";
+            case "mail": case "pass": case "drive": return chosenPkg(what);
             case "files": return "com.android.documentsui";
             case "phone": return dialer;
             case "message": {
@@ -796,9 +801,7 @@ public class Home extends HomeDrawer {    private static int missed;
                 else start(go, from);
                 break;
             }
-            case "mail": openApp("ch.protonmail.android", "Proton Mail", from); break;
-            case "pass": openApp("proton.android.pass", "Proton Pass", from); break;
-            case "drive": openApp("cloud.drime.app", "Drime", from); break;
+            case "mail": case "pass": case "drive": openChosen(what, from); break;
             case "files": openApp("com.android.documentsui", L.t("Fichiers"), from); break;
             case "list": openNotebook(Notebook.TASKS); break;
             case "phone": type("#"); break;

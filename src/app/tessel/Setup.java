@@ -566,7 +566,8 @@ final class Setup extends SetupButtons {
         go.addView(button("download", L.t("Importer"), false, v -> { if (any) home.importBackup(); else none.run(); }),
                 new LinearLayout.LayoutParams(0, px(52), 1));
         box.addView(go);
-        TextView how = text(L.t("Importer ajoute les notes et tâches sans rien effacer, et remplace les réglages."), 13, Tile.dim);
+        TextView how = text(L.t("Importer ajoute les notes et tâches sans rien effacer, et remplace les réglages.") + " "
+                + L.t("Le fichier n'est pas chiffré, il contient tes notes, tes mémos et ta clé Tessel+ si tu en as une, garde-le dans un dossier de confiance."), 13, Tile.dim);
         how.setPadding(px(4), px(10), px(4), 0);
         box.addView(how);
 

@@ -784,6 +784,27 @@ msgstr "Play"
 msgid "Maps ouvre "
 msgstr "Maps opens "
 
+msgid "Le fichier n'est pas chiffré, il contient tes notes, tes mémos et ta clé Tessel+ si tu en as une, garde-le dans un dossier de confiance."
+msgstr "The file is not encrypted: it holds your notes, your memos and your Tessel+ key if you have one, so keep it in a folder you trust."
+
+msgid "Appli de mail"
+msgstr "Mail app"
+
+msgid "Mail ouvre "
+msgstr "Mail opens "
+
+msgid "Appli de mots de passe"
+msgstr "Password app"
+
+msgid "Pass ouvre "
+msgstr "Pass opens "
+
+msgid "Appli de stockage"
+msgstr "Storage app"
+
+msgid "Drive ouvre "
+msgstr "Drive opens "
+
 msgid "Marquer comme lu"
 msgstr "Mark as read"
 
