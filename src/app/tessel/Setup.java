@@ -93,6 +93,7 @@ final class Setup extends SetupButtons {
             case "Activites": activitiesTab(); break;
             case "Commandes": commandsTab(); break;
             case "Apropos": aboutTab(); break;
+            case "Sauvegarde": backupTab(); break;
             case "Plus": plusTab(); break;
             default: categories();
         }
@@ -110,10 +111,11 @@ final class Setup extends SetupButtons {
             {"Apps", "Applis et recherche", "tiroir, barre, commandes", "search"},
             {"Système", "Hub et notifications", "hub, codes, pastilles, panneau d'outils", "bell"},
             {"Temps", "Temps d'écran", "limites, freins, semaine", "timer"},
+            {"Sauvegarde", "Sauvegarde", "notes, tâches, réglages, automatique", "folder"},
             {"Autorisations", "Autorisations", "tout ce que Tessel peut lire", "lock"},
             {"Sécurité", "Sécurité", "GrapheneOS, correctifs, connexions", "shield"},
             {"Performances", "Performances", "processeur, mémoire, batterie", "gauge"},
-            {"Apropos", "À propos", "version, sauvegarde, crédits", "info"},
+            {"Apropos", "À propos", "version, présentation, crédits", "info"},
     };
     /** The first key of the second card in the list. */
     private static final String CHECKS = "Autorisations";
@@ -545,6 +547,79 @@ final class Setup extends SetupButtons {
         price.addView(code, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(48)));
     }
 
+    /** What goes in the file, ticked; the two buttons under it; then the same file on its own, into a folder. */
+    private void backupTab() {
+        section(L.t("À sauvegarder"));
+        LinearLayout parts = panel();
+        String[][] what = {{Backup.NOTES, "Notes", "et leurs mémos vocaux"}, {Backup.TASKS, "Tâches", "à faire et terminées"},
+                {Backup.SETTINGS, "Réglages", "thème, boutons, applis masquées, limites…"}};
+        for (String[] w : what)
+            parts.addView(toggle(L.t(w[1]), L.t(w[2]), Backup.on(prefs, w[0]), v -> { prefs.edit().putBoolean(w[0], v).apply(); saved(); }));
+        boolean any = Backup.on(prefs, Backup.NOTES) || Backup.on(prefs, Backup.TASKS) || Backup.on(prefs, Backup.SETTINGS);
+        LinearLayout go = new LinearLayout(home);
+        go.setPadding(0, px(14), 0, 0);
+        Runnable none = () -> home.toast(L.t("Coche au moins une chose à sauvegarder"));
+        go.addView(button("upload", L.t("Exporter"), true, v -> { if (any) home.exportBackup(); else none.run(); }),
+                new LinearLayout.LayoutParams(0, px(52), 1));
+        View gap = new View(home);
+        go.addView(gap, new LinearLayout.LayoutParams(px(10), 1));
+        go.addView(button("download", L.t("Importer"), false, v -> { if (any) home.importBackup(); else none.run(); }),
+                new LinearLayout.LayoutParams(0, px(52), 1));
+        box.addView(go);
+        TextView how = text(L.t("Importer ajoute les notes et tâches sans rien effacer, et remplace les réglages."), 13, Tile.dim);
+        how.setPadding(px(4), px(10), px(4), 0);
+        box.addView(how);
+
+        section(L.t("Automatique"));
+        LinearLayout auto = panel();
+        boolean on = prefs.getBoolean(Backup.AUTO, false) && prefs.getString(Backup.DIR, null) != null;
+        auto.addView(toggle(L.t("Sauvegarde automatique"), L.t("dans un dossier de ton choix, les 7 dernières gardées"), on, v -> {
+            if (v && prefs.getString(Backup.DIR, null) == null) { home.chooseBackupFolder(); return; } // on once the folder is chosen
+            prefs.edit().putBoolean(Backup.AUTO, v).apply();
+            Backup.schedule(home);
+            saved();
+        }));
+        if (on) {
+            String name = Backup.folder(home);
+            auto.addView(row(L.t("Dossier"), name != null ? name : L.t("introuvable, choisis-en un autre"), L.t("Choisir"), v -> home.chooseBackupFolder()));
+            auto.addView(choice(L.t("Fréquence"), new String[]{"day", "week"}, new String[]{L.t("Chaque jour"), L.t("Chaque semaine")},
+                    prefs.getBoolean(Backup.WEEKLY, false) ? "week" : "day", v -> {
+                        prefs.edit().putBoolean(Backup.WEEKLY, v.equals("week")).apply();
+                        Backup.schedule(home);
+                        saved();
+                    }));
+            long last = prefs.getLong(Backup.LAST, 0);
+            auto.addView(value(L.t("Dernière"), null, last == 0 ? L.t("pas encore")
+                    : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(last))));
+            View now = button("upload", L.t("Sauvegarder maintenant"), false, v -> home.backupNow());
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(52));
+            nl.topMargin = px(14);
+            box.addView(now, nl);
+        }
+    }
+
+    /** A wide button, its icon before its word: the accent for the one to do, an outline for the other. */
+    private View button(String icon, String word, boolean main, View.OnClickListener click) {
+        LinearLayout b = new LinearLayout(home);
+        b.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg;
+        if (main) { bg = new android.graphics.drawable.GradientDrawable(); bg.setColor(Tile.ACCENT); bg.setCornerRadius(px(16)); }
+        else bg = Tile.outline(px(16), 0);
+        b.setBackground(bg);
+        Today.Icon i = new Today.Icon(home, icon, false);
+        i.tint = main ? Tile.onAccent : Tile.ink;
+        i.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        b.addView(i, new LinearLayout.LayoutParams(px(20), px(20)));
+        TextView t = text(word, 15, main ? Tile.onAccent : Tile.ink);
+        t.setTypeface(Ui.face(600));
+        t.setPadding(px(8), 0, 0, 0);
+        b.addView(t);
+        b.setContentDescription(word);
+        b.setOnClickListener(v -> { Ui.buzz(v, android.view.HapticFeedbackConstants.VIRTUAL_KEY); click.onClick(v); });
+        Ui.pressFade(b);
+        return b;
+    }
+
     private void aboutTab() {
         section(L.t("Tessel"));
         LinearLayout me = panel();
@@ -559,10 +634,6 @@ final class Setup extends SetupButtons {
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { // itself: always there
         }
         me.addView(value(L.t("Paquet"), null, home.getPackageName()));
-        section(L.t("Notes et tâches"));
-        LinearLayout save = panel();
-        save.addView(row(L.t("Sauvegarder"), L.t("tes notes, tâches et mémos, dans un fichier"), L.t("Exporter"), v -> home.exportNotes()));
-        save.addView(row(L.t("Restaurer"), L.t("ajoute celles d'une sauvegarde, sans rien effacer"), L.t("Importer"), v -> home.importNotes()));
         section(L.t("Confidentialité"));
         LinearLayout priv = panel();
         priv.addView(value(L.t("Données envoyées"), L.t("aucune, ni compte, ni statistiques, ni publicité"), ""));

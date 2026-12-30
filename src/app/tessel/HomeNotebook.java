@@ -19,69 +19,77 @@ public abstract class HomeNotebook extends HomeSettings {
 
     List<String> doneTasks() { return done; }
 
-    // ---------- Backup: one JSON file, where the user picks, never anywhere else ----------
+    // ---------- Backup (Backup.java): the picker's answers ----------
 
-    private static final int EXPORT = 41, IMPORT = 42;
-    private static final String[] KEYS = {"notes", "tasks", "done"};
-    /** A memo's file name, as Memo makes it: anything else in a file is not written (no ../ out of memos). */
-    private static final java.util.regex.Pattern MEMO = java.util.regex.Pattern.compile("memo-\\d+\\.m4a");
+    private static final int EXPORT = 41, IMPORT = 42, FOLDER = 45;
 
-    private List<String> list(String key) { return key.equals("notes") ? notes : key.equals("tasks") ? tasks : done; }
-
-    void exportNotes() {
-        String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(new java.util.Date());
+    void exportBackup() {
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "tessel-notes-" + day + ".json"), EXPORT);
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, Backup.name()), EXPORT);
     }
 
-    void importNotes() {
+    void importBackup() {
         startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), IMPORT);
     }
 
+    /** The automatic backup, now, into its folder (as Signal's "Sauvegarder maintenant"). */
+    void backupNow() {
+        toast(L.t("Sauvegarde en cours…"));
+        new Thread(() -> { boolean ok = Backup.auto(this);
+            runOnUiThread(() -> { toast(ok ? L.t("Sauvegarde faite") : L.t("Ce dossier n'accepte pas l'écriture"));
+                if (setup instanceof Setup) ((Setup) setup).saved(); }); }, "tessel-backup").start();
+    }
+
+    /** The folder the automatic backup writes into, chosen once in Android's picker. */
+    void chooseBackupFolder() { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), FOLDER); }
+
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
-        if ((code != EXPORT && code != IMPORT) || result != RESULT_OK || data == null || data.getData() == null) return;
+        if (code != EXPORT && code != IMPORT && code != FOLDER) return;
+        Runnable page = () -> { if (setup instanceof Setup) ((Setup) setup).saved(); }; // the Sauvegarde page, as it now is
+        if (result != RESULT_OK || data == null || data.getData() == null) { if (code == FOLDER) page.run(); return; } // no folder: the switch goes back off
+        android.net.Uri uri = data.getData();
         try {
-            if (code == EXPORT) {
-                org.json.JSONObject o = new org.json.JSONObject().put("tessel", 1);
-                for (String k : KEYS) o.put(k, new org.json.JSONArray(list(k)));
-                org.json.JSONObject memos = new org.json.JSONObject();
-                java.io.File[] files = Memo.file(this, "").listFiles();
-                if (files != null) for (java.io.File f : files) if (MEMO.matcher(f.getName()).matches())
-                    memos.put(f.getName(), android.util.Base64.encodeToString(java.nio.file.Files.readAllBytes(f.toPath()), android.util.Base64.NO_WRAP));
-                o.put("memos", memos);
-                try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
-                    out.write(o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                }
-                toast(L.t("Notes et tâches exportées"));
+            if (code == FOLDER) {
+                int rw = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+                getContentResolver().takePersistableUriPermission(uri, rw);
+                String was = prefs.getString(Backup.DIR, null);
+                if (was != null && !was.equals(uri.toString())) try { getContentResolver().releasePersistableUriPermission(android.net.Uri.parse(was), rw); } catch (SecurityException ignored) {}
+                prefs.edit().putString(Backup.DIR, uri.toString()).putBoolean(Backup.AUTO, true).commit();
+                Backup.schedule(this);
+                new Thread(() -> { boolean ok = Backup.auto(this); // a first one now: the folder is known to take it
+                    runOnUiThread(() -> { toast(ok ? L.t("Première sauvegarde faite") : L.t("Ce dossier n'accepte pas l'écriture")); page.run(); }); }).start();
                 return;
             }
-            byte[] raw;
-            try (java.io.InputStream in = getContentResolver().openInputStream(data.getData())) { raw = in.readNBytes(64 << 20); } // a backup is far smaller
-            org.json.JSONObject o = new org.json.JSONObject(new String(raw, java.nio.charset.StandardCharsets.UTF_8));
-            if (o.optInt("tessel") != 1) throw new org.json.JSONException("not Tessel's");
-            int added = 0;
-            for (String k : KEYS) {
-                org.json.JSONArray a = o.optJSONArray(k);
-                if (a == null) continue;
-                List<String> into = list(k);
-                for (int i = a.length() - 1; i >= 0; i--) { // oldest first, so the file's order stays on top
-                    String e = a.optString(i, null);
-                    if (e != null && !e.isEmpty() && !into.contains(e)) { into.add(0, e); added++; } // merged: nothing here is lost
-                }
-                write(k, into);
+            if (code == EXPORT) {
+                Backup.write(this, uri, Backup.make(this));
+                toast(L.t("Sauvegarde exportée"));
+                return;
             }
-            org.json.JSONObject memos = o.optJSONObject("memos");
-            if (memos != null) for (java.util.Iterator<String> it = memos.keys(); it.hasNext(); ) {
-                String name = it.next();
-                java.io.File f = Memo.file(this, name);
-                if (!MEMO.matcher(name).matches() || f.exists()) continue;
-                f.getParentFile().mkdirs();
-                java.nio.file.Files.write(f.toPath(), android.util.Base64.decode(memos.getString(name), android.util.Base64.DEFAULT));
+            org.json.JSONObject o = Backup.read(this, uri);
+            int added = 0;
+            if (Backup.on(prefs, Backup.NOTES)) {
+                added += Backup.merge(o, "notes", notes);
+                write("notes", notes);
+                Backup.memos(this, o);
+            }
+            if (Backup.on(prefs, Backup.TASKS)) {
+                added += Backup.merge(o, "tasks", tasks) + Backup.merge(o, "done", done);
+                write("tasks", tasks);
+                write("done", done);
+            }
+            org.json.JSONObject settings = Backup.on(prefs, Backup.SETTINGS) ? o.optJSONObject("settings") : null;
+            if (settings != null) {
+                Backup.restore(this, settings);
+                toast(L.t("Sauvegarde importée"));
+                Tile.theme(this);
+                settingsChanged(); // every view's colours and the home depend on them: rebuilt, this page reopened
+                return;
             }
             toast(added == 0 ? L.t("Rien de nouveau dans ce fichier") : added + L.t(" ajoutées"));
         } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException | SecurityException e) {
-            toast(code == EXPORT ? L.t("Export impossible") : L.t("Ce fichier n'est pas une sauvegarde de Tessel"));
+            toast(code == EXPORT ? L.t("Export impossible") : code == FOLDER ? L.t("Ce dossier n'accepte pas l'écriture")
+                    : L.t("Ce fichier n'est pas une sauvegarde de Tessel"));
         }
     }
 

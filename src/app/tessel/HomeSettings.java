@@ -27,6 +27,8 @@ import java.util.Set;
 public abstract class HomeSettings extends HomeSearch {
     /** The settings page was open when a change rebuilt the home: it opens again, in place. */
     static boolean reopenSetup;
+    /** SettingsWindow was used: the home rebuilds when it comes back, and plays the welcome if asked there. */
+    static boolean stale, welcomeNext;
     static final String DUO = "com.sylvmrtn.duocalendar";
 
     // ---------- Menus ----------
@@ -38,6 +40,11 @@ public abstract class HomeSettings extends HomeSearch {
 
     /** Tessel's settings page, over everything, on Setup.tab. */
     void openSetup(boolean animate) {
+        if (!(this instanceof SettingsWindow)) { // in their own window, among the open apps
+            hideList();
+            startActivity(new Intent(this, SettingsWindow.class));
+            return;
+        }
         if (setup != null) return;
         hideList();
         hideHub();

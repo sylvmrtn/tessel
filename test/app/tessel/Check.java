@@ -150,6 +150,7 @@ final class Check {
         eq(Tile.hex("rouge"), 0, "hex not one");
         eq(Tile.visible(0xFF2F6BFF), 0xFF2F6BFF, "a blue stays");
         eq(Tile.contrast(Tile.visible(0xFF000000), 0xFF000000) >= 1.6, true, "black lifted");
+        try { Backup.selfCheck(); } catch (AssertionError e) { failed++; System.err.println("FAIL backup: " + e.getMessage()); }
         if (failed > 0) { System.err.println(failed + " check(s) failed"); System.exit(1); }
         eq(String.join("|", Activities.episode("Loups garous - S3 • E5")), "Loups garous|S03E05", "Trakt episode");
         eq(Activities.episode("Un film"), null, "no episode");

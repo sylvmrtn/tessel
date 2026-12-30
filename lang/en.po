@@ -3322,32 +3322,20 @@ msgstr "screen time, "
 msgid "Tessel+"
 msgstr "Tessel+"
 
-msgid "version, sauvegarde, crédits"
-msgstr "version, backup, credits"
+msgid "version, présentation, crédits"
+msgstr "version, introduction, credits"
 
-msgid "Notes et tâches"
-msgstr "Notes and tasks"
+msgid "Sauvegarde"
+msgstr "Backup"
 
-msgid "Sauvegarder"
-msgstr "Back up"
-
-msgid "tes notes, tâches et mémos, dans un fichier"
-msgstr "your notes, tasks and memos, in one file"
+msgid "thème, boutons, applis masquées, limites…"
+msgstr "theme, buttons, hidden apps, limits…"
 
 msgid "Exporter"
 msgstr "Export"
 
-msgid "Restaurer"
-msgstr "Restore"
-
-msgid "ajoute celles d'une sauvegarde, sans rien effacer"
-msgstr "adds those from a backup, erasing nothing"
-
 msgid "Importer"
 msgstr "Import"
-
-msgid "Notes et tâches exportées"
-msgstr "Notes and tasks exported"
 
 msgid "Rien de nouveau dans ce fichier"
 msgstr "Nothing new in this file"
@@ -3711,3 +3699,69 @@ msgstr "MB"
 
 msgid "Aperçu de l'accueil"
 msgstr "Home preview"
+
+msgid "notes, tâches, réglages, automatique"
+msgstr "notes, tasks, settings, automatic"
+
+msgid "À sauvegarder"
+msgstr "What to back up"
+
+msgid "et leurs mémos vocaux"
+msgstr "and their voice memos"
+
+msgid "à faire et terminées"
+msgstr "to do and done"
+
+msgid "Coche au moins une chose à sauvegarder"
+msgstr "Tick at least one thing to back up"
+
+msgid "Importer ajoute les notes et tâches sans rien effacer, et remplace les réglages."
+msgstr "Importing adds notes and tasks without erasing anything, and replaces the settings."
+
+msgid "Sauvegarde automatique"
+msgstr "Automatic backup"
+
+msgid "dans un dossier de ton choix, les 7 dernières gardées"
+msgstr "into a folder you choose, the last 7 kept"
+
+msgid "Dossier"
+msgstr "Folder"
+
+msgid "introuvable, choisis-en un autre"
+msgstr "not found, choose another one"
+
+msgid "Fréquence"
+msgstr "Frequency"
+
+msgid "Chaque jour"
+msgstr "Every day"
+
+msgid "Chaque semaine"
+msgstr "Every week"
+
+msgid "Dernière"
+msgstr "Last"
+
+msgid "pas encore"
+msgstr "not yet"
+
+msgid "Sauvegarde exportée"
+msgstr "Backup exported"
+
+msgid "Sauvegarde importée"
+msgstr "Backup imported"
+
+msgid "Première sauvegarde faite"
+msgstr "First backup done"
+
+msgid "Ce dossier n'accepte pas l'écriture"
+msgstr "This folder can't be written to"
+
+msgid "Sauvegarde en cours…"
+msgstr "Backing up…"
+
+msgid "Sauvegarde faite"
+msgstr "Backup done"
+
+msgid "Sauvegarder maintenant"
+msgstr "Back up now"

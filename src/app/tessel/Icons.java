@@ -86,6 +86,7 @@ final class Icons {
         SRC.put("down", "M5 9 L12 16 L19 9");
         SRC.put("download", "M12 4 L12 15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 L19 19.5");
         SRC.put("up", "M5 15 L12 8 L19 15");
+        SRC.put("upload", "M12 15 L12 4 M7.5 8.5 L12 4 L16.5 8.5 M5 19.5 L19 19.5");
         SRC.put("next", "M9 5 L16 12 L9 19");
         SRC.put("skip-next", "M6 5.5 L15 12 L6 18.5 Z M18.5 5.5 L18.5 18.5"); // a player's next: a triangle against a bar
         SRC.put("skip-prev", "M18 5.5 L9 12 L18 18.5 Z M5.5 5.5 L5.5 18.5");

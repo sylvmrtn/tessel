@@ -95,6 +95,23 @@
             </intent-filter>
         </activity>
 
+        <!-- Réglages, in their own task: among the open apps, unlike the home. -->
+        <activity
+            android:name="app.tessel.SettingsWindow"
+            android:enableOnBackInvokedCallback="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="app.tessel.settings"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustNothing"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout" />
+
+        <!-- The automatic backup, into the folder chosen in Réglages › Sauvegarde. -->
+        <service
+            android:name="app.tessel.Backup$Job"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Keeps Tessel running while the AI model downloads, even when another app is in front. -->
         <service
             android:name="app.tessel.Llm$Keep"

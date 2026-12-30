@@ -160,6 +160,7 @@ public class Home extends HomeDrawer {    private static int missed;
         L.loc = getResources().getConfiguration().getLocales().get(0);
         L.lang = L.loc.getLanguage();
         prefs = getSharedPreferences("tessel", 0);
+        Backup.schedule(this); // the automatic backup's job, lost at each restart
         // The dock holds four: the favourites chosen before it (up to eight) are cleared once, to be chosen again.
         if (!prefs.contains("fav_dock")) prefs.edit().remove("fav_apps").putBoolean("fav_dock", true).apply();
         ahead = io.submit(this::queryApps); // the app list (~100 ms of labels) is read while the views below are built
@@ -372,6 +373,7 @@ public class Home extends HomeDrawer {    private static int missed;
             else root.addView(welcome, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         }
         if (reopenSetup) { reopenSetup = false; openSetup(false); }
+        if (welcomeNext && !(this instanceof SettingsWindow)) { welcomeNext = false; replayWelcome(); }
         // Android's old wallpaper showed during app transitions: Tessel puts a black one, once.
         if (!prefs.getBoolean("black_wallpaper", false)) blackWallpaper();
 
@@ -411,6 +413,7 @@ public class Home extends HomeDrawer {    private static int missed;
 
     @Override protected void onResume() {
         super.onResume();
+        if (stale && !(this instanceof SettingsWindow)) { stale = false; recreate(); return; } // back from the settings' window
         away = false; // after onNewIntent, which reads it
         // A transition cut short by another app coming in front leaves its views half faded: ended, not resumed.
         android.transition.TransitionManager.endTransitions(root);
