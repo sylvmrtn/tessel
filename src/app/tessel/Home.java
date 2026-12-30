@@ -679,7 +679,32 @@ public class Home extends HomeDrawer {    private static int missed;
 
     @Override public boolean alarmInToday(long at) { return Journal.alarmInToday(this, at); }
 
-    @Override public View today(Runnable redraw) { return Journal.hasToday(this) ? Journal.today(this, redraw) : null; }
+    @Override public View today(Runnable redraw) {
+        View day = Journal.hasToday(this) ? Journal.today(this, redraw) : null, own = (View) mine("today", this);
+        if (own == null || day == null) return own == null ? day : own;
+        LinearLayout both = new LinearLayout(this);
+        both.setOrientation(LinearLayout.VERTICAL);
+        both.addView(own); // the owner's own line first, the day under it
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        l.topMargin = Math.round(10 * getResources().getDisplayMetrics().density);
+        both.addView(day, l);
+        return both;
+    }
+
+    /**
+     * What the owner's build adds (personal/Mine), found by name, so a public build has none (null): "today", its line in
+     * the hub's "Aujourd'hui" (a View); "card", its home card (Today.mine); "part", that card's switch (Setup.PARTS' row).
+     */
+    static Object mine(String what, android.content.Context c) {
+        try {
+            return Class.forName("app.tessel.Mine").getDeclaredMethod(what, android.content.Context.class).invoke(null, c);
+        } catch (ClassNotFoundException e) {
+            return null;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            android.util.Log.w("Tessel", "Mine." + what, e);
+            return null;
+        }
+    }
 
     /** Missed calls, counted off the main thread. */
     void refreshLive() {

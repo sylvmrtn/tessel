@@ -16,7 +16,7 @@ import java.util.Map;
 final class Icons {
     private Icons() {}
 
-    private static final Map<String, String> SRC = new HashMap<>();
+    static final Map<String, String> SRC = new HashMap<>(); // the owner's build adds its own (personal/)
     static {
         SRC.put("phone", "M6.6 3.5 L9 3.5 L10.2 7.5 L8.4 9 C9.6 11.6 12.4 14.4 15 15.6 L16.5 13.8 L20.5 15 L20.5 17.4 "
                 + "C20.5 19 19.2 20.5 17.5 20.4 C10 19.8 4.2 14 3.6 6.5 C3.5 4.8 5 3.5 6.6 3.5 Z");

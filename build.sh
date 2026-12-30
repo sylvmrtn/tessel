@@ -22,6 +22,9 @@ python3 tools/frcheck.py . # French text left out of L.t: stops here
 # part that shows it hides itself without it.
 MARK=""
 if [ -z "${TESSEL_PUBLIC:-}" ] && [ -d res-mark ]; then "$BT/aapt2" compile --dir res-mark -o build/mark.zip; MARK=build/mark.zip; fi
+# personal/res: the owner's own pictures, out of the public builds as the rest of personal/.
+MINERES=""
+if [ -z "${TESSEL_PUBLIC:-}" ] && [ -d personal/res ]; then "$BT/aapt2" compile --dir personal/res -o build/mine.zip; MINERES=build/mine.zip; fi
 # personal/: what only fits the owner's own phone (the camera thumbnail opening Lumen), likewise out of the public builds.
 MANIFEST=AndroidManifest.xml MINE=""
 if [ -z "${TESSEL_PUBLIC:-}" ] && [ -d personal ]; then
@@ -35,7 +38,7 @@ PY
 fi
 "$BT/aapt2" link -o build/unsigned.apk -I "$JAR" --manifest "$MANIFEST" \
     --java build/gen --custom-package app.tessel --min-sdk-version 34 --target-sdk-version 35 \
-    --version-name "${VERSION:-0.1}" --version-code "$(git rev-list --count HEAD 2>/dev/null || echo 1)" build/res.zip $MARK \
+    --version-name "${VERSION:-0.1}" --version-code "$(git rev-list --count HEAD 2>/dev/null || echo 1)" build/res.zip $MARK $MINERES \
     -A app-assets -0 ttf # the build: one per commit; the fonts to choose from, stored as they are
 LIBS=$(ls libs/shizuku/*.jar | tr '\n' ':')
 javac --release 17 -classpath "$JAR:$LIBS" -d build/classes $(find src build/gen $MINE -name '*.java')

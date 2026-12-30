@@ -400,6 +400,17 @@ final class Today extends LinearLayout {
     int contentBottom() { return getChildCount() == 0 ? 0 : getChildAt(getChildCount() - 1).getBottom(); }
     private LinearLayout chips;
 
+    /** A masonry tile's longer words (the next tasks, a note's start, the day's events), in place of its one line. */
+    private String detail;
+
+    /** The pref of the cards' look: "auto", "two", "three" or "masonry". */
+    static final String LOOK = "home_cards";
+
+    private boolean tiles() { return !plain && !"auto".equals(prefs.getString(LOOK, "auto")); }
+
+    /** The tiles do not fit (the activity card, music or a notification, opened under them): chips as in "auto" until it goes. */
+    private boolean plain;
+
     /** One line of what comes next: a red icon, the text, and a count in a red pill; compact, a chip with brief. */
     private void card(String icon, String text, int count, String brief, OnClickListener open) { card(icon, text, count, brief, text, open); }
 
@@ -440,9 +451,81 @@ final class Today extends LinearLayout {
         cards.addView(c, lp);
     }
 
-    /** A card folded to a chip: in one row shared by all, each the same width; TalkBack reads the whole card. */
+    /**
+     * A card as a tile, as a Metro tile: the icon at the top, the word (a time, a count) large at the bottom, what about it
+     * under. Two or three to a row, all as tall; in "masonry", two columns, each tile as tall as its words (detail, up to
+     * five lines) and put in the shorter column.
+     */
+    private void tile(String icon, String brief, String sub, String said, OnClickListener open) {
+        String look = prefs.getString(LOOK, "auto");
+        boolean free = "masonry".equals(look);
+        int per = "three".equals(look) ? 3 : 2;
+        if (chips == null || (!free && chips.getChildCount() == per)) {
+            chips = new LinearLayout(home);
+            if (free) {
+                chips.setBaselineAligned(false);
+                for (int i = 0; i < 2; i++) {
+                    LinearLayout col = new LinearLayout(home);
+                    col.setOrientation(VERTICAL);
+                    LayoutParams cl = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1);
+                    if (i > 0) cl.leftMargin = px(8);
+                    chips.addView(col, cl);
+                }
+            } else chips.setWeightSum(per); // a last tile keeps its share: the grid stays even
+            LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, free ? LayoutParams.WRAP_CONTENT : px(per == 3 ? 104 : 112));
+            if (!free) rl.bottomMargin = px(10);
+            cards.addView(chips, rl);
+        }
+        LinearLayout c = new LinearLayout(home);
+        c.setOrientation(VERTICAL);
+        c.setPadding(px(14), px(14), px(12), px(12));
+        c.setBackground(panel(18));
+        c.addView(new Icon(home, icon, true), new LayoutParams(px(20), px(20)));
+        if (free) c.addView(new View(home), new LayoutParams(1, px(18)));
+        else c.addView(new View(home), new LayoutParams(1, 0, 1));
+        TextView t = line(brief, Tile.ink, per == 3 && !free ? 20 : 22, 600);
+        t.setFontFeatureSettings("tnum");
+        t.setSingleLine();
+        t.setEllipsize(TextUtils.TruncateAt.END);
+        c.addView(t);
+        String more = free && detail != null ? detail : sub;
+        if (!TextUtils.isEmpty(more) && !more.equals(brief)) {
+            TextView u = line(more, Tile.dim, free ? 13 : 12, 400);
+            u.setSingleLine(!free); // line() makes it one line: masonry keeps its line breaks
+            u.setMaxLines(free ? 5 : 1);
+            u.setEllipsize(TextUtils.TruncateAt.END);
+            c.addView(u);
+        }
+        c.setContentDescription(said);
+        c.setOnClickListener(open);
+        if (free) {
+            // The shorter column, measured at its width (the screen's, before the first layout).
+            int w = (cards.getWidth() > 0 ? cards.getWidth() : getResources().getDisplayMetrics().widthPixels - getPaddingLeft() - getPaddingRight() - px(32)) / 2 - px(4);
+            c.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            LinearLayout a = (LinearLayout) chips.getChildAt(0), b = (LinearLayout) chips.getChildAt(1);
+            LinearLayout col = height(b) < height(a) ? b : a;
+            LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = px(8);
+            c.setTag(c.getMeasuredHeight());
+            col.addView(c, lp);
+            return;
+        }
+        LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1);
+        if (chips.getChildCount() > 0) lp.leftMargin = px(8);
+        chips.addView(c, lp);
+    }
+
+    /** A masonry column's height so far, from its tiles' measured heights. */
+    private static int height(LinearLayout col) {
+        int h = 0;
+        for (int i = 0; i < col.getChildCount(); i++) h += (int) col.getChildAt(i).getTag();
+        return h;
+    }
+
+    /** A card folded to a chip: in one row shared by all, each the same width; TalkBack reads the whole card. As tiles, see tile. */
     private void chip(String icon, String brief, String sub, String said, OnClickListener open) {
-        if (chips == null) {
+        if (tiles()) { tile(icon, brief, sub, said, open); return; }
+        if (chips == null || chips.getChildCount() == 2) { // two to a row, words whole; a last one alone takes the width
             chips = new LinearLayout(home);
             LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, px(64));
             rl.bottomMargin = px(10);
@@ -590,8 +673,12 @@ final class Today extends LinearLayout {
         if (preview) start.setVisibility(GONE);
         gestures.setText(hint);
         gestures.setTextColor(Tile.dim);
-        fill(false);
-        if (cards.getChildCount() > 1) fill(true); // several cards: small chips on one line, the activity card keeps its size
+        // As chosen in Réglages › Accueil: "auto" a line for one card, chips for several (the activity card keeps its size);
+        // "two", "three" tiles to a row, or "masonry" two columns of tiles as tall as what they say.
+        plain = false;
+        boolean auto = !tiles();
+        fill(!auto);
+        if (auto && cards.getChildCount() > 1) fill(true);
         View screen = preview ? null : (View) getParent();
         if (preview) { } // as the home shows it unfolded: what each switch adds stays readable
         else if (screen != null && screen.getHeight() > 0 && getWidth() > 0) {
@@ -605,6 +692,11 @@ final class Today extends LinearLayout {
                     date.setText(day.replace(",", "") + " " + month);
                     date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
                     date.setPadding(px(6), px(8), 0, px(6));
+                    measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                    if (getMeasuredHeight() > screen.getHeight() && tiles()) { // tiles still too tall: the chips', smaller
+                        plain = true;
+                        fill(true);
+                    }
                 }
             }
         } else post(() -> { if (getHeight() > 0) refresh(); }); // not laid out yet: decide once it is
@@ -628,10 +720,25 @@ final class Today extends LinearLayout {
             int m = Home.missedCalls();
             card("phone", m == 1 ? L.t("appel manqué") : L.t("appels manqués"), m, String.valueOf(m), v -> home.openHub());
         }
+        boolean free = "masonry".equals(prefs.getString(LOOK, "auto"));
+        if (free && !Home.tasks.isEmpty()) { // a masonry tile has the room: the next three tasks
+            java.util.List<String> next = new java.util.ArrayList<>();
+            for (int i = 0; i < Math.min(3, Home.tasks.size()); i++) next.add(Notebook.Entry.of(Home.tasks.get(i)).title);
+            detail = TextUtils.join("\n", next);
+        }
         if (Setup.on(prefs, "show_tasks")) card("list", Home.tasks.isEmpty() ? L.t("aucune tâche") : Notebook.Entry.of(Home.tasks.get(0)).title, Home.tasks.size(),
                 Home.tasks.isEmpty() ? L.t("aucune") : String.valueOf(Home.tasks.size()), v -> home.showTasks());
+        detail = null;
+        if (free && !Home.notes.isEmpty()) { // the last note's title and the start of its text
+            Notebook.Entry n = Notebook.Entry.of(Home.notes.get(0));
+            detail = TextUtils.isEmpty(n.body) ? n.title : n.title + "\n" + n.body;
+        }
         if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("aucune note") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
                 Home.notes.isEmpty() ? L.t("aucune") : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
+        detail = null;
+        // The owner's build's own card (personal/Mine): {its switch's pref, icon, text, brief, sub, what a tap does}.
+        if (Home.mine("card", home) instanceof Object[] own && Setup.on(prefs, (String) own[0]))
+            card((String) own[1], (String) own[2], 0, (String) own[3], (String) own[4], v -> ((Runnable) own[5]).run());
         boolean evening = Setup.on(prefs, "show_recap") && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
         String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, again()) : null; // read in the background, then here
         if (evening) recap(spent);
@@ -742,7 +849,15 @@ final class Today extends LinearLayout {
                 sub = name;
                 break;
             }
+            if (brief != null && "masonry".equals(prefs.getString(LOOK, "auto"))) { // the room for the next three: time, then name
+                java.util.List<String> next = new java.util.ArrayList<>();
+                for (Object[] r : day) if (next.size() < 3 && ((boolean) r[3] || (long) r[2] > now))
+                    next.add(((boolean) r[3] ? L.t("journée") : new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date((long) r[1])))
+                            + "  " + (TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0]));
+                detail = TextUtils.join("\n", next);
+            }
             if (brief != null) chip("calendar", brief, sub, said, v -> home.openCalendar(v)); // nothing planned: no chip, the others take its room
+            detail = null;
             return;
         }
         Calendar from = Calendar.getInstance();

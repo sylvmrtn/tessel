@@ -98,7 +98,7 @@ if __name__ == "__main__":
     root = sys.argv[1]
     known = {k for k, _ in entries(os.path.join(root, "lang", "en.po"))}
     bad = []
-    for folder in ("src", "personal"):
+    for folder in ("src",):  # personal/: the owner's phone only, in French, kept out of the public lang/en.po
         for dirpath, _, files in os.walk(os.path.join(root, folder)):
             for name in sorted(files):
                 if name.endswith(".java"):

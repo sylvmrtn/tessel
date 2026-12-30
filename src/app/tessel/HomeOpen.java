@@ -68,7 +68,7 @@ public abstract class HomeOpen extends HomeNotebook {
         List<App> found = new ArrayList<>();
         Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo r : pm.queryIntentActivities(main, 0)) {
-            if (r.activityInfo.packageName.equals(getPackageName())) continue;
+            if (r.activityInfo.packageName.equals(getPackageName()) && r.activityInfo.name.equals(Home.class.getName())) continue; // Tessel's other pages may show
             ComponentName cn = new ComponentName(r.activityInfo.packageName, r.activityInfo.name);
             String own = prefs.getString("app_name_" + cn.flattenToString(), null); // renamed from its long-press menu
             found.add(new App(own != null ? own : AppIcon.SANDBOX.equals(cn.getPackageName()) ? L.t("Play Store (bac à sable)") : r.loadLabel(pm).toString(), cn));

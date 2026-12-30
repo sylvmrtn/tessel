@@ -154,6 +154,13 @@ final class Check {
         if (failed > 0) { System.err.println(failed + " check(s) failed"); System.exit(1); }
         eq(String.join("|", Activities.episode("Loups garous - S3 • E5")), "Loups garous|S03E05", "Trakt episode");
         eq(Activities.episode("Un film"), null, "no episode");
+        try { // the owner's build's own checks (personal/), when it has them
+            Class.forName("app.tessel.Mine").getDeclaredMethod("check").invoke(null);
+        } catch (ClassNotFoundException e) {
+            // a public build
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e.getCause());
+        }
         // Every text shown through L.t has its English in lang/en.po, or an English phone would show it in French.
         try {
             java.util.regex.Matcher m = java.util.regex.Pattern.compile("L\\.t\\(\"((?:[^\"\\\\]|\\\\.)*)\"").matcher("");

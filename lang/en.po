@@ -469,6 +469,18 @@ msgstr "Tessel's battery in Android"
 msgid "Batterie"
 msgstr "Battery"
 
+msgid "Disposition"
+msgstr "Layout"
+
+msgid "Par 2"
+msgstr "By 2"
+
+msgid "Par 3"
+msgstr "By 3"
+
+msgid "Mosaïque"
+msgstr "Masonry"
+
 msgid "Batterie, depuis la dernière charge"
 msgstr "Battery, since the last charge"
 

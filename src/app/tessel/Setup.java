@@ -652,6 +652,9 @@ final class Setup extends SetupButtons {
         section(L.t("Cartes de l'accueil"));
         LinearLayout parts = panel();
         parts.addView(homePreview());
+        parts.addView(choice(L.t("Disposition"), new String[]{"auto", "two", "three", "masonry"},
+                new String[]{L.t("Auto"), L.t("Par 2"), L.t("Par 3"), L.t("Mosaïque")},
+                prefs.getString(Today.LOOK, "auto"), v -> { prefs.edit().putString(Today.LOOK, v).apply(); saved(); }));
         parts.addView(choice(L.t("À côté de la date"), new String[]{"none", "weather", "battery"}, new String[]{L.t("Rien"), L.t("Météo"), L.t("Batterie")},
                 prefs.getString("date_side", "none"), v -> { prefs.edit().putString("date_side", v).apply(); saved(); }));
         String who = prefs.getString("greet_name", "");
@@ -661,6 +664,8 @@ final class Setup extends SetupButtons {
             parts.addView(toggle(L.t(p[1]), L.t(p[2]), on(prefs, p[0]), v -> { prefs.edit().putBoolean(p[0], v).apply(); saved(); }));
             // The city, right under the weather it sets (the card, or beside the date).
             if (p[0].equals("show_weather") && (on(prefs, p[0]) || "weather".equals(prefs.getString("date_side", "none")))) weatherRows(parts);
+            if (p[0].equals("show_notes") && Home.mine("part", home) instanceof String[] own) // the owner's build's own card, after the notes
+                parts.addView(toggle(own[1], own[2], on(prefs, own[0]), v -> { prefs.edit().putBoolean(own[0], v).apply(); saved(); }));
         }
         section(L.t("Carte d'activités"));
         LinearLayout acts = panel();
