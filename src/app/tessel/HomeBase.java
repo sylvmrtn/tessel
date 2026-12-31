@@ -171,7 +171,7 @@ public abstract class HomeBase extends Activity implements Hub.Host {
     }
 
     /** The dock: at most four favourites, fixed just above the bar while the drawer shows (prefs "fav_bottom"). */
-    static final int DOCK_MAX = 4, DOCK_DP = 96;
+    static final int DOCK_MAX = 4, DOCK_DP = 76; // icons alone, no names under them
     int belowList;
     final List<App> favApps = new ArrayList<>();
 
@@ -203,4 +203,8 @@ public abstract class HomeBase extends Activity implements Hub.Host {
     abstract void drawerStart();
     abstract void fillDock();
     abstract boolean favLow();
+    abstract int dockH();
+    abstract int favCount();
+    abstract int favCols();
+    abstract int favIcon();
 }

@@ -17,12 +17,15 @@ import android.view.View;
 final class Scene extends View {
     static final String HELLO = "hello", PRIVACY = "privacy", GESTURES = "gestures", HOME = "home", NOTIFS = "notifs",
             DAY = "day", ISLAND = "island", PLUS = "plus", SEARCH = "search", AI = "ai", LIMITS = "limits",
-            DIGEST = "digest", TOOLS = "tools", ICONS = "icons", SURFACES = "surfaces", THEMES = "themes";
+            DIGEST = "digest", TOOLS = "tools", ICONS = "icons", SURFACES = "surfaces", THEMES = "themes", BACKUP = "backup", PERF = "perf";
 
     private final String kind;
     private final float dp;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), stroke = new Paint(Paint.ANTI_ALIAS_FLAG), icon = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final RectF r = new RectF();
+    private final RectF r = new RectF(), phone = new RectF(), screen = new RectF(), cover = new RectF();
+    private DashPathEffect dash; // the dotted lines, made once for this size (onDraw makes nothing)
+    private float dashFor = -1;
+    private int[] hours; // the digest's hours, read at the first frame: the page is rebuilt when they change
     private final Path path = new Path();
     private ValueAnimator clock;
     /** 0..1: the opening (once), then t: the loop's time in ms. */
@@ -70,6 +73,12 @@ final class Scene extends View {
 
     private boolean still() { return kind.equals(ICONS) || kind.equals(SURFACES) || kind.equals(THEMES); }
 
+    /** A dotted line's effect, kept while its size stays the same: one size per scene. */
+    private DashPathEffect dash(float on, float off) {
+        if (dash == null || dashFor != on + off * 1000) { dash = new DashPathEffect(new float[]{on, off}, 0); dashFor = on + off * 1000; }
+        return dash;
+    }
+
     private static float ease(float x) { x = Math.max(0, Math.min(1, x)); return 1 - (1 - x) * (1 - x) * (1 - x); }
 
     @Override protected void onDraw(Canvas c) {
@@ -79,11 +88,13 @@ final class Scene extends View {
         if (kind.equals(ICONS)) { icons(c, w, h); return; }
         if (kind.equals(SURFACES)) { surfaces(c, w, h); return; }
         if (kind.equals(THEMES)) { themes(c, w, h); return; }
+        if (kind.equals(BACKUP)) { backup(c, w, h); return; }
+        if (kind.equals(PERF)) { perf(c, w, h); return; }
         // The phone: as tall as the room allows, Pixel-shaped.
         float ph = h * 0.94f, pw = ph * 0.47f;
         if (pw > w * 0.62f) { pw = w * 0.62f; ph = pw / 0.47f; }
         float left = (w - pw) / 2, top = (h - ph) / 2 + (1 - ease(intro)) * 18 * dp;
-        RectF phone = new RectF(left, top, left + pw, top + ph);
+        phone.set(left, top, left + pw, top + ph);
         float rad = pw * 0.13f;
         int alpha = Math.round(255 * ease(intro));
         fill.setColor(Tile.mix(Tile.bg, Tile.tile, 0.45f));
@@ -93,7 +104,7 @@ final class Scene extends View {
         stroke.setAlpha(alpha);
         stroke.setStrokeWidth(1.5f * dp);
         c.drawRoundRect(phone, rad, rad, stroke);
-        RectF screen = new RectF(phone.left + pw * 0.06f, phone.top + pw * 0.06f, phone.right - pw * 0.06f, phone.bottom - pw * 0.06f);
+        screen.set(phone.left + pw * 0.06f, phone.top + pw * 0.06f, phone.right - pw * 0.06f, phone.bottom - pw * 0.06f);
         c.save();
         path.reset();
         path.addRoundRect(screen, rad * 0.8f, rad * 0.8f, Path.Direction.CW);
@@ -168,7 +179,7 @@ final class Scene extends View {
         if ("day".equals(lit)) { // the date and the weather lit too
             stroke.setColor(Tile.ACCENT);
             r.set(x - u * 2, s.top + w * 0.16f + u * 3, s.right - w * 0.06f, s.top + w * 0.16f + u * 15);
-            stroke.setPathEffect(new DashPathEffect(new float[]{u * 2, u * 1.5f}, 0));
+            stroke.setPathEffect(dash(u * 2, u * 1.5f));
             c.drawRoundRect(r, u * 3, u * 3, stroke);
             stroke.setPathEffect(null);
         }
@@ -326,7 +337,7 @@ final class Scene extends View {
         stroke.setStrokeWidth(1 * dp);
         c.drawRoundRect(r, r.height() / 2, r.height() / 2, stroke);
         if (open < 0.6f) return;
-        RectF cover = new RectF(r.left + u * 2, r.top + u * 2, r.left + u * 9, r.bottom - u * 2);
+        cover.set(r.left + u * 2, r.top + u * 2, r.left + u * 9, r.bottom - u * 2);
         fill.setColor(Tile.ACCENT);
         c.drawRoundRect(cover, u * 1.5f, u * 1.5f, fill);
         for (int i = 0; i < 4; i++) {
@@ -474,7 +485,7 @@ final class Scene extends View {
      * next digest hour and go out together when it comes; messages and calls (red) go straight through.
      */
     private void digest(Canvas c, float w, float h) {
-        int[] hours = Digest.hours(getContext().getSharedPreferences("tessel", 0));
+        if (hours == null) hours = Digest.hours(getContext().getSharedPreferences("tessel", 0));
         float x0 = w * 0.06f, x1 = w * 0.94f, y = h * 0.5f, u = dp;
         float cur = (t % 7000) / 7000f; // the time of day drawn
         float[] marks = new float[hours.length];
@@ -643,6 +654,67 @@ final class Scene extends View {
         }
     }
 
+    /** The backup: notes, tasks and settings, one after the other, travel along a dashed line into a folder. */
+    private void backup(Canvas c, float w, float h) {
+        String[] what = {"note", "checklist", "settings"};
+        float k = ease(intro), side = Math.min(w * 0.11f, h * 0.26f), gap = side * 0.25f, cy = h * 0.5f + (1 - k) * 10 * dp;
+        float x0 = w * 0.5f - side * 3.4f, fx = w * 0.5f + side * 2.6f;
+        int a = Math.round(255 * k);
+        for (int i = 0; i < 3; i++) { // the three kinds, stacked on the left
+            float y = cy - side * 1.5f - gap + i * (side + gap);
+            r.set(x0, y, x0 + side, y + side);
+            fill.setColor(Tile.tile);
+            fill.setAlpha(a);
+            c.drawRoundRect(r, side * 0.28f, side * 0.28f, fill);
+            icon.setColor(Tile.ink);
+            icon.setAlpha(a);
+            icon.setStrokeWidth(1.3f * dp);
+            Icons.draw(c, what[i], r.centerX(), r.centerY(), side * 0.5f, icon);
+        }
+        stroke.setColor(Tile.dim);
+        stroke.setAlpha(a);
+        stroke.setStrokeWidth(1.4f * dp);
+        stroke.setPathEffect(dash(3 * dp, 4 * dp));
+        c.drawLine(x0 + side + gap, cy, fx - side, cy, stroke);
+        stroke.setPathEffect(null);
+        float cycle = (t % 4200) / 4200f; // each kind in turn: leaves its place, slides, drops into the folder
+        int which = (int) ((t / 4200) % 3);
+        float m = ease(Math.min(1, cycle / 0.7f));
+        float sy = cy - side * 1.5f - gap + which * (side + gap) + side / 2;
+        float px = x0 + side / 2 + (fx - x0 - side / 2) * m, py = sy + (cy - sy) * Math.min(1, m * 2.5f);
+        float small = side * 0.6f * (1 - 0.4f * m);
+        r.set(px - small / 2, py - small / 2, px + small / 2, py + small / 2);
+        fill.setColor(Tile.ACCENT);
+        fill.setAlpha(Math.round(a * (cycle < 0.85f ? 1 : (1 - cycle) / 0.15f)));
+        c.drawRoundRect(r, small * 0.28f, small * 0.28f, fill);
+        icon.setColor(Tile.onAccent);
+        icon.setAlpha(fill.getAlpha());
+        icon.setStrokeWidth(1.2f * dp);
+        Icons.draw(c, what[which], px, py, small * 0.5f, icon);
+        icon.setColor(m > 0.95f ? Tile.ACCENT : Tile.ink); // the folder, lit as each one lands
+        icon.setAlpha(a);
+        icon.setStrokeWidth(1.6f * dp);
+        Icons.draw(c, "folder", fx, cy, side * 1.3f, icon);
+    }
+
+    /** Performance: processor, memory and battery, three meters that breathe as a phone at work. */
+    private void perf(Canvas c, float w, float h) {
+        String[] what = {"gauge", "spark", "power"};
+        float[] base = {0.35f, 0.6f, 0.78f}, swing = {0.25f, 0.08f, 0.0f};
+        float k = ease(intro), row = h / 4.2f, len = w * 0.5f, x = w * 0.5f - len / 2 + row * 0.4f, th = 6 * dp;
+        for (int i = 0; i < 3; i++) {
+            float y = h * 0.5f + (i - 1) * row + (1 - k) * 10 * dp;
+            int a = Math.round(255 * ease(intro * 1.6f - i * 0.15f));
+            icon.setColor(Tile.ink);
+            icon.setAlpha(a);
+            icon.setStrokeWidth(1.4f * dp);
+            Icons.draw(c, what[i], x - row * 0.8f, y, row * 0.5f, icon);
+            bar(c, x, y - th / 2, len, th, Tile.line, a);
+            float v = base[i] + swing[i] * (float) Math.sin(t / 700.0 + i * 1.7) - (i == 2 ? (t % 20000) / 20000f * 0.1f : 0);
+            bar(c, x, y - th / 2, len * Math.max(0.08f, Math.min(1, v)), th, i == 0 ? Tile.ACCENT : Tile.dim, a);
+        }
+    }
+
     // ---------- Around the phone ----------
 
     /** The AI's: a cloud, crossed, along a line that stops short of it: nothing leaves for it. */
@@ -652,7 +724,7 @@ final class Scene extends View {
         stroke.setColor(Tile.dim);
         stroke.setAlpha(Math.round(255 * k));
         stroke.setStrokeWidth(1.4f * dp);
-        stroke.setPathEffect(new DashPathEffect(new float[]{3 * dp, 4 * dp}, 0));
+        stroke.setPathEffect(dash(3 * dp, 4 * dp));
         c.drawLine(x0, y, (x0 + x1) / 2 - 8 * dp, y, stroke);
         stroke.setPathEffect(null);
         icon.setColor(Tile.dim);

@@ -194,7 +194,7 @@ public abstract class HomeSettings extends HomeSearch {
             switch (i) {
                 case 0: {
                     Set<String> f = new HashSet<>(prefs.getStringSet("fav_apps", new HashSet<>()));
-                    if (!fav && favLow() && f.size() >= DOCK_MAX) { toast(DOCK_MAX + L.t(" favoris au plus, retire-en un d'abord")); break; }
+                    if (!fav && f.size() >= favCount()) { toast(favCount() + L.t(" favoris au plus, retire-en un d'abord")); break; }
                     if (fav) f.remove(key); else f.add(key);
                     prefs.edit().putStringSet("fav_apps", f).apply();
                     filter();

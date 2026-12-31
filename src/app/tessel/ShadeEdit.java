@@ -195,7 +195,7 @@ abstract class ShadeEdit extends ShadePopup {
                     Shell.run("cmd uimode night " + (night ? "yes" : "no"), null);
                     break;
                 }
-                service.getSharedPreferences("tessel", 0).edit().putString("theme", night ? "dark" : "light").commit();
+                service.getSharedPreferences("tessel", 0).edit().putString("theme", night ? "dark" : "light").apply();
                 if (Shell.ready()) Shell.run("cmd uimode night " + (night ? "yes" : "no"), null);
                 Tile.theme(service);
                 if (Tile.onTheme != null) Tile.onTheme.run();

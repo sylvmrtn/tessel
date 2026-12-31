@@ -57,7 +57,7 @@ final class Weather {
     /** Sets the city (null: the phone's position) and forgets the weather fetched for the old place. */
     static void setCity(Context c, String name, double lat, double lon) {
         c.getSharedPreferences("tessel", 0).edit().putString("weather_city", name)
-                .putFloat("weather_lat", (float) lat).putFloat("weather_lon", (float) lon).commit();
+                .putFloat("weather_lat", (float) lat).putFloat("weather_lon", (float) lon).apply();
         temp = Double.NaN;
         fetched = 0;
         tried = 0;

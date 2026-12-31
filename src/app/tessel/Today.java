@@ -740,15 +740,15 @@ final class Today extends LinearLayout {
             for (int i = 0; i < Math.min(3, Home.tasks.size()); i++) next.add(Notebook.Entry.of(Home.tasks.get(i)).title);
             detail = TextUtils.join("\n", next);
         }
-        if (Setup.on(prefs, "show_tasks")) card("list", Home.tasks.isEmpty() ? L.t("aucune tâche") : Notebook.Entry.of(Home.tasks.get(0)).title, Home.tasks.size(),
-                Home.tasks.isEmpty() ? L.t("aucune") : String.valueOf(Home.tasks.size()), v -> home.showTasks());
+        if (Setup.on(prefs, "show_tasks")) card("list", Home.tasks.isEmpty() ? L.t("rien à faire") : Notebook.Entry.of(Home.tasks.get(0)).title, Home.tasks.size(),
+                Home.tasks.isEmpty() ? L.t("0 tâche") : String.valueOf(Home.tasks.size()), v -> home.showTasks());
         detail = null;
         if (free && !Home.notes.isEmpty()) { // the last note's title and the start of its text
             Notebook.Entry n = Notebook.Entry.of(Home.notes.get(0));
             detail = TextUtils.isEmpty(n.body) ? n.title : n.title + "\n" + n.body;
         }
-        if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("aucune note") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
-                Home.notes.isEmpty() ? L.t("aucune") : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
+        if (Setup.on(prefs, "show_notes")) card("note", Home.notes.isEmpty() ? L.t("rien de noté") : Notebook.Entry.of(Home.notes.get(0)).title, Home.notes.size(),
+                Home.notes.isEmpty() ? L.t("0 note") : String.valueOf(Home.notes.size()), v -> home.openNotebook(Notebook.NOTES));
         detail = null;
         // The owner's build's own card (personal/Mine): {its switch's pref, icon, text, brief, sub, what a tap does}.
         if (Home.mine("card", home) instanceof Object[] own && Setup.on(prefs, (String) own[0]))

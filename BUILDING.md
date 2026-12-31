@@ -72,7 +72,7 @@ Tessel asks for a lot, so here is what each one is for.
 | Usage access | screen time and limits |
 | Do Not Disturb, system settings | the panel's Do Not Disturb, rotation and brightness |
 | Approximate location | the weather and its town's name, rounded before it's sent |
-| Internet | the weather, downloading the AI model, activating Tessel+ |
+| Internet | the weather, downloading the AI model, activating Tessel+ (optional), checking for updates when turned on |
 | Shizuku (optional) | the panel's switches, hiding the status bar's notification icons |
 
 Nothing you type, and nothing read from a notification, is ever passed to a Shizuku shell command.

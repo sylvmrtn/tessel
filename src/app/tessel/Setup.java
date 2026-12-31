@@ -105,7 +105,7 @@ final class Setup extends SetupButtons {
     private static String pictured = "";
     /** Key, name, what it holds, icon: the list, as Android's settings. */
     private static final String[][] CATEGORIES = {
-            // What you set, then (a second card) what you check.
+            // What you set, then (a second card) what you keep and check.
             {"Accueil", "Accueil", "boutons, cartes, activités", "home"},
             {"Style", "Personnalisation", "thème, boutons, fond d'écran, vibrations", "contrast"},
             {"Apps", "Applis et recherche", "tiroir, barre, commandes", "search"},
@@ -118,7 +118,7 @@ final class Setup extends SetupButtons {
             {"Apropos", "À propos", "version, présentation, crédits", "info"},
     };
     /** The first key of the second card in the list. */
-    private static final String CHECKS = "Autorisations";
+    private static final String CHECKS = "Sauvegarde"; // a backup is kept, not set: with what is checked
 
     /** Pages inside a category: key, name, the category Back returns to. */
     private static final String[][] SUBS = {{"Blocage", "Limites et freins", "Temps"}, {"Activites", "Activités et lecteur", "Accueil"}, // the row's own name
@@ -135,6 +135,7 @@ final class Setup extends SetupButtons {
         if (category() == null) return false;
         String parent = "";
         for (String[] c : SUBS) if (c[0].equals(tab)) parent = c[2];
+        if (tab.equals("Plus") && Plus.bought(prefs)) parent = "Apropos"; // reached from there once bought
         tab = parent;
         build();
         body.scrollTo(0, 0);
@@ -174,6 +175,7 @@ final class Setup extends SetupButtons {
             list.addView(r);
         }
         boolean plus = Plus.bought(prefs);
+        if (plus) return; // bought: the row leaves the list, Tessel+ stays in À propos
         LinearLayout pr = line(plus ? "Tessel+" : L.t("Soutenir Tessel"), Plus.status(home));
         // Tessel's own icon, its full stop turned into a plus once bought: the supporter's mark, small
         android.widget.ImageView logo = new android.widget.ImageView(home);
@@ -461,7 +463,9 @@ final class Setup extends SetupButtons {
             postDelayed(this::saved, 600);
         }));
         section(L.t("Toucher"));
-        panel().addView(toggle(L.t("Vibrations"), L.t("au toucher et aux gestes"),
+        LinearLayout touch = panel();
+        picture(touch, Scene.GESTURES, 150);
+        touch.addView(toggle(L.t("Vibrations"), L.t("au toucher et aux gestes"),
                 prefs.getBoolean("haptics", true), v -> prefs.edit().putBoolean("haptics", v).apply()));
     }
 
@@ -490,7 +494,7 @@ final class Setup extends SetupButtons {
         box.addView(h);
         String since = Plus.status(home);
         TextView sub = text(bought ? since.substring(0, 1).toUpperCase(L.locale()) + since.substring(1) + L.t(". Tes bonus sont dans Personnalisation.")
-                : L.t("Tout Tessel est gratuit. Si tu veux aider, ton soutien ajoute des couleurs et des styles, qui apparaissent dans Personnalisation."), 16, Tile.dim);
+                : L.t("Tessel+ est facultatif. Toutes les fonctions de Tessel sont gratuites et le restent, rien n'est bloqué. C'est d'abord un soutien au développement, et pour dire merci, il ajoute des couleurs et des styles dans Personnalisation."), 16, Tile.dim);
         sub.setLineSpacing(0, 1.15f);
         sub.setPadding(px(4), 0, px(4), px(4));
         box.addView(sub);
@@ -551,6 +555,7 @@ final class Setup extends SetupButtons {
     private void backupTab() {
         section(L.t("À sauvegarder"));
         LinearLayout parts = panel();
+        picture(parts, Scene.BACKUP, 130);
         String[][] what = {{Backup.NOTES, "Notes", "et leurs mémos vocaux"}, {Backup.TASKS, "Tâches", "à faire et terminées"},
                 {Backup.SETTINGS, "Réglages", "thème, boutons, applis masquées, limites…"}};
         for (String[] w : what)
@@ -635,14 +640,20 @@ final class Setup extends SetupButtons {
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { // itself: always there
         }
         me.addView(value(L.t("Paquet"), null, home.getPackageName()));
+        if (Updater.offered()) { // the public builds: the owner's would lose its own pages to a public release
+            me.addView(toggle(L.t("Nouvelles versions"), L.t("chercher chaque jour sur GitHub, et montrer les nouveautés avant d'installer"),
+                    Updater.on(prefs), v -> { prefs.edit().putBoolean(Updater.ON, v).apply(); saved(); }));
+            me.addView(row(L.t("Chercher une mise à jour"), L.t("maintenant"), L.t("Chercher"), v -> Updater.now(home)));
+        }
         section(L.t("Confidentialité"));
         LinearLayout priv = panel();
         priv.addView(value(L.t("Données envoyées"), L.t("aucune, ni compte, ni statistiques, ni publicité"), ""));
-        priv.addView(value(L.t("Connexions"), L.t("la météo (position arrondie à 1 km), le téléchargement de l'IA, l'activation de Tessel+"), ""));
+        priv.addView(value(L.t("Connexions"), Updater.on(prefs) ? L.t("la météo (position arrondie à 1 km), le téléchargement de l'IA, l'activation de Tessel+, les mises à jour")
+                : L.t("la météo (position arrondie à 1 km), le téléchargement de l'IA, l'activation de Tessel+"), ""));
         section(L.t("Crédits"));
         LinearLayout thanks = panel();
         thanks.addView(value(L.t("Police Geist"), L.t("par Vercel, sous licence SIL Open Font"), ""));
-        thanks.addView(value(L.t("Space Grotesk, Source Serif, Doto"), L.t("par leurs auteurs, sous licence SIL Open Font"), ""));
+        thanks.addView(value(L.t("Space Grotesk, Doto"), L.t("par leurs auteurs, sous licence SIL Open Font"), ""));
         thanks.addView(value(L.t("Shizuku"), L.t("par RikkaApps, l'accès ADB sans root"), ""));
         thanks.addView(value("llama.cpp", L.t("par les auteurs de ggml, l'IA sur le téléphone"), ""));
         if (AppIcon.grapheneLogo(home) != null) thanks.addView(value(L.t("GrapheneOS"), L.t("son logo, tel qu'il le publie"), ""));
@@ -721,15 +732,103 @@ final class Setup extends SetupButtons {
                 v -> { prefs.edit().putBoolean("act_open", v).apply(); saved(); home.activitiesOpen(v); }));
     }
 
+    /** The favourites' row as in the drawer, in their order; in "Au choix", a long press lifts an icon and dropped on
+     *  another it takes that place. A line under it says the order. */
+    private View favPreview() {
+        LinearLayout box = new LinearLayout(home);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(px(16), px(4), px(16), px(12));
+        LinearLayout dock = new LinearLayout(home);
+        dock.setPadding(px(4), px(8), px(4), px(8));
+        dock.setBackground(Tile.surface(px(24)));
+        boolean custom = "custom".equals(prefs.getString("fav_order", "alpha"));
+        java.util.List<HomeBase.App> favs = home.favApps;
+        int n = home.favCols(), size = px(home.favIcon() + 2 * Tile.INSET);
+        for (int k = 0; k < n; k++) {
+            int at = k;
+            FrameLayout cell = new FrameLayout(home);
+            GradientDrawable ring = new GradientDrawable(); // lit where a lifted icon would land
+            ring.setCornerRadius(px(16));
+            cell.setBackground(ring);
+            if (k < favs.size()) {
+                HomeBase.App a = favs.get(k);
+                Tile icon = new Tile(home);
+                icon.kind = Tile.APP;
+                icon.app = a;
+                icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                cell.addView(icon, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+                cell.setContentDescription((k + 1) + ", " + a.label + (custom ? L.t(", appui long pour déplacer") : ""));
+                if (custom) {
+                    Ui.longClick(cell, v -> {
+                        v.startDragAndDrop(ClipData.newPlainText("fav", String.valueOf(at)), new View.DragShadowBuilder(v), at, 0);
+                        v.setAlpha(0.25f);
+                        return true;
+                    });
+                    cell.setOnDragListener((v, e) -> {
+                        switch (e.getAction()) {
+                            case DragEvent.ACTION_DRAG_STARTED: return true;
+                            case DragEvent.ACTION_DRAG_ENTERED:
+                                if ((int) e.getLocalState() != at) ring.setStroke(px(2), Tile.ACCENT);
+                                return true;
+                            case DragEvent.ACTION_DRAG_EXITED: ring.setStroke(0, 0); return true;
+                            case DragEvent.ACTION_DROP: {
+                                java.util.List<String> order = new java.util.ArrayList<>();
+                                for (HomeBase.App f : favs) order.add(f.cn.flattenToString());
+                                order.add(at, order.remove((int) e.getLocalState()));
+                                prefs.edit().putString("fav_list", String.join(",", order)).apply();
+                                Ui.buzz(v, android.view.HapticFeedbackConstants.CONFIRM);
+                                home.filter();
+                                saved();
+                                return true;
+                            }
+                            case DragEvent.ACTION_DRAG_ENDED:
+                                if (!e.getResult()) saved(); // dropped nowhere: as it was
+                                return true;
+                        }
+                        return false;
+                    });
+                }
+            } else { // a free place: a faint outline where a favourite would go
+                View free = new View(home);
+                free.setBackground(Tile.outline(px(14), 0));
+                free.setAlpha(0.5f);
+                cell.addView(free, new FrameLayout.LayoutParams(size - px(8), size - px(8), Gravity.CENTER));
+                cell.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+            dock.addView(cell, new LinearLayout.LayoutParams(0, size + px(8), 1));
+        }
+        box.addView(dock);
+        String order = prefs.getString("fav_order", "alpha");
+        TextView says = text(favs.isEmpty() ? L.t("aucun favori, un appui long sur une appli pour en ajouter")
+                : custom ? L.t("maintiens une icône pour la déplacer") : order.equals("usage") ? L.t("les plus ouvertes d'abord") : L.t("de A à Z"), 13, Tile.dim);
+        says.setGravity(Gravity.CENTER);
+        says.setPadding(0, px(8), 0, 0);
+        box.addView(says);
+        return box;
+    }
+
     /** The drawer, the search bar and what it sends: everything about reaching apps. */
     private void appsTab() {
         section(L.t("Tiroir d'applis"));
         LinearLayout drawer = panel();
-        picture(drawer, Scene.ICONS, 110);
         drawer.addView(choice(L.t("Favoris"), new String[]{"bottom", "top"}, new String[]{L.t("En bas"), L.t("En haut")},
                 prefs.getBoolean("fav_bottom", true) ? "bottom" : "top",
                 v -> { prefs.edit().putBoolean("fav_bottom", v.equals("bottom")).apply(); saved(); }));
+        // The favourites as the drawer will show them, redrawn with the page at each change (saved() rebuilds it).
+        drawer.addView(favPreview());
+        drawer.addView(choice(L.t("Ordre des favoris"), new String[]{"alpha", "usage", "custom"},
+                new String[]{L.t("A à Z"), L.t("Usage"), L.t("Au choix")}, prefs.getString("fav_order", "alpha"), v -> {
+                    if (v.equals("custom")) { // starts from the order shown, to move from there
+                        java.util.List<String> now = new java.util.ArrayList<>();
+                        for (HomeBase.App a : home.favApps) now.add(a.cn.flattenToString());
+                        prefs.edit().putString("fav_list", String.join(",", now)).apply();
+                    }
+                    prefs.edit().putString("fav_order", v).apply();
+                    home.filter();
+                    saved();
+                }));
         boolean plusIcons = Plus.has(home); // square and accent icons: a supporter's extra
+        picture(drawer, Scene.ICONS, 110); // the icon styles, right above their choice
         drawer.addView(choice(L.t("Icônes"),
                 plusIcons ? new String[]{"ios", "round", "square", "mono", "accent"} : new String[]{"ios", "round", "mono"},
                 plusIcons ? new String[]{L.t("iOS"), L.t("Rondes"), L.t("Carrées"), L.t("Mono"), L.t("Accent")} : new String[]{L.t("iOS"), L.t("Rondes"), L.t("Mono")},
@@ -758,6 +857,7 @@ final class Setup extends SetupButtons {
 
         section(L.t("IA sur le téléphone"));
         LinearLayout ai = panel();
+        picture(ai, Scene.AI, 150);
         int m = Llm.picked(home);
         boolean there = Llm.ready(home);
         ai.addView(row(Llm.MODELS[m][0], (there ? L.t("téléchargé, ") + Llm.size(m) : L.t("pas encore téléchargé, ") + Llm.size(m)

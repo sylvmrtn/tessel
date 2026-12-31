@@ -104,7 +104,7 @@ final class Welcome extends LinearLayout {
         switch (key) {
             case Scene.HELLO:
                 title = L.t("Ton téléphone, en plus calme");
-                why = L.t("Ta journée en un coup d'œil, et rien qui clignote pour rien. Tu prends ce qu'il te faut, puis le téléphone retourne dans ta poche.");
+                why = L.t("Ta journée en un coup d'œil, et rien qui clignote sans raison. Tu prends ce qu'il te faut, puis le téléphone retourne dans ta poche.");
                 action = L.t("Découvrir"); go = v -> next();
                 break;
             case Scene.PRIVACY:
@@ -112,7 +112,8 @@ final class Welcome extends LinearLayout {
                 why = null;
                 rows.add(new String[]{"eye-off", L.t("Pas de compte à créer, rien n'est suivi")});
                 rows.add(new String[]{"lock", L.t("Tes notifications, ton agenda et tes contacts sont lus ici, jamais envoyés")});
-                rows.add(new String[]{"cloud", L.t("Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA et à l'activation de Tessel+")});
+                rows.add(new String[]{"cloud", Updater.offered() ? L.t("Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA, à l'activation de Tessel+ et aux mises à jour si tu les actives")
+                        : L.t("Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA et à l'activation de Tessel+")});
                 rows.add(new String[]{"shield", Health.graphene(home) ? L.t("Aucun service Google, et un tableau de sécurité fait pour GrapheneOS")
                         : L.t("Tessel n'utilise aucun service Google, et te montre l'état de sécurité du téléphone")});
                 action = L.t("Continuer"); go = v -> next();
@@ -194,8 +195,8 @@ final class Welcome extends LinearLayout {
             }
             default: { // Tessel+
                 title = L.t("Soutenir Tessel");
-                why = L.t("Tout Tessel est gratuit. Si tu veux aider, un soutien à prix libre, dès ") + Plus.PRICE
-                        + L.t(", ajoute des couleurs et des styles. Sans lui, rien ne te manque.");
+                why = L.t("Tessel+ est facultatif, toutes les fonctions restent gratuites. C'est surtout un soutien au développement, à prix libre dès ") + Plus.PRICE
+                        + L.t(", avec des couleurs et des styles en remerciement. Sans lui, rien ne te manque.");
                 action = L.t("Commencer"); go = v -> finish();
                 second = L.t("Voir les bonus"); secondGo = v -> { finish(); Setup.tab = "Plus"; home.openSetup(true); }; // its page, in the settings
             }

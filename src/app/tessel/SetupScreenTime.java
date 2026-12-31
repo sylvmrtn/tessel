@@ -419,6 +419,7 @@ abstract class SetupScreenTime extends SetupSecurity {
         float h = Health.aliveHours();
         section(L.t("Depuis le démarrage de Tessel, il y a ") + (h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : String.format(L.locale(), "%.1f h", h)));
         LinearLayout run = panel();
+        picture(run, Scene.PERF, 120);
         run.addView(value(L.t("Processeur"), String.format(L.locale(), "%.1f", Health.cpuMinutes()) + L.t(" min de calcul"),
                 String.format(L.locale(), "%.1f %%", Health.cpuPercent())));
         TextView memV = new TextView(home);

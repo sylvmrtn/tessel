@@ -1,6 +1,6 @@
 Tessel remplace l'écran d'accueil d'Android. On ouvre le téléphone, on voit ce que la journée contient, on fait la seule chose pour laquelle on l'a pris, puis on le repose.
 
-Fond noir, texte blanc, un seul rouge. Pas de services Google, pas de compte, pas de statistiques d'usage envoyées. Internet ne sert qu'à la météo (position arrondie à environ 1 km), au téléchargement de l'IA et à l'activation de Tessel+.
+Fond noir, texte blanc, un seul rouge. Pas de services Google, pas de compte, pas de statistiques d'usage envoyées. Internet ne sert qu'à la météo (position arrondie à environ 1 km), au téléchargement de l'IA et à l'activation de Tessel+, qui est facultatif.
 
 <b>Accueil</b>
 La date, la météo, l'agenda du jour, la prochaine tâche et douze actions rapides à renommer, réordonner ou masquer. Le soir, un bilan de la journée remplace le temps d'écran.
@@ -24,6 +24,6 @@ Des limites par appli ou par groupe, des heures de repos, une pause avant d'ouvr
 Un « ? » dans la barre pose une question à une IA qui tourne dans Tessel, sans connexion. Le modèle se télécharge une fois depuis Hugging Face, de 0,5 à 5,6 Go selon la mémoire du téléphone.
 
 <b>Tessel+</b>
-Le résumé programmé, « plus tard », le temps d'écran, les couleurs d'accent et le thème clair. 14 jours d'essai, puis un achat unique, sans abonnement ni compte. Tout le reste est gratuit.
+Facultatif. Toutes les fonctions sont gratuites et rien n'est bloqué. Tessel+ sert surtout à soutenir le développement, au prix que tu choisis, une seule fois, sans abonnement ni compte. En remerciement, il ajoute des horloges, des couleurs, des polices et des styles d'icônes.
 
 Tessel fonctionne sur Android 14 et plus. Sur GrapheneOS, il montre en plus l'état de sécurité du système et ses interrupteurs caméra et micro. Interface en français et en anglais, selon la langue du téléphone.

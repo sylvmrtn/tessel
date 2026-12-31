@@ -18,11 +18,23 @@ public abstract class HomeDrawer extends HomeOpen {
     void drawerStart() { list.setSelectionFromTop(0, list.getPaddingTop()); }
     LinearLayout dock;
 
+    int dockH() { return px(DOCK_DP); }
+
+    /** The most favourites the drawer holds: six, on one row. */
+    int favCount() { return 6; }
+
+    /** The row's places: four, or as many as the favourites past four (five, six). */
+    int favCols() { return Math.max(DOCK_MAX, Math.min(favCount(), favApps.size())); }
+
+    /** The favourites' icon: 52 dp on four places, smaller as the row takes more, so they stay on one line. */
+    int favIcon() { return favCols() == 4 ? 52 : favCols() == 5 ? 46 : 40; }
+
     void fillDock() {
         dock.removeAllViews();
-        for (int k = 0; k < DOCK_MAX; k++) {
+        LinearLayout line = dock;
+        for (int k = 0; k < favCols(); k++) {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
-            if (k >= favApps.size()) { dock.addView(new View(this), lp); continue; } // keeps the columns
+            if (k >= favApps.size()) { line.addView(new View(this), lp); continue; } // keeps the columns
             App a = favApps.get(k);
             LinearLayout b = new LinearLayout(this);
             b.setOrientation(LinearLayout.VERTICAL);
@@ -31,22 +43,12 @@ public abstract class HomeDrawer extends HomeOpen {
             icon.kind = Tile.APP;
             icon.app = a;
             icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            b.addView(icon, new LinearLayout.LayoutParams(px(52 + 2 * Tile.INSET), px(52 + 2 * Tile.INSET)));
-            TextView t = new TextView(this);
-            t.setText(a.label.toLowerCase(L.locale()));
-            t.setMaxLines(1);
-            t.setGravity(Gravity.CENTER);
-            t.setTextColor(Tile.ink);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            t.setAutoSizeTextTypeUniformWithConfiguration(9, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-            t.setTypeface(Ui.face(500));
-            t.setPadding(px(2), 0, px(2), 0);
-            b.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+            b.addView(icon, new LinearLayout.LayoutParams(px(favIcon() + 2 * Tile.INSET), px(favIcon() + 2 * Tile.INSET)));
             b.setContentDescription(a.label);
             b.setOnClickListener(v -> open(a, v));
             Ui.longClick(b, v -> { appMenu(a, v); return true; });
             Ui.pressFade(b);
-            dock.addView(b, lp);
+            line.addView(b, lp);
         }
     }
 
@@ -59,13 +61,13 @@ public abstract class HomeDrawer extends HomeOpen {
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         grid.setPadding(px(16), px(8), px(32), px(28)); // room apart from the letters; the index's room on the right
-        for (int r = 0; r * 4 < favApps.size(); r++) {
+        for (int r = 0; r * favCols() < favApps.size(); r++) {
             LinearLayout row = new LinearLayout(this);
-            for (int k = 0; k < 4; k++) {
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(112), 1);
+            for (int k = 0; k < favCols(); k++) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, px(favIcon() + 2 * Tile.INSET + 24), 1); // the icon and a margin: no name under it
                 if (k > 0) lp.leftMargin = px(10);
-                if (r * 4 + k >= favApps.size()) { row.addView(new View(this), lp); continue; } // keeps the columns
-                App a = favApps.get(r * 4 + k);
+                if (r * favCols() + k >= favApps.size()) { row.addView(new View(this), lp); continue; } // keeps the columns
+                App a = favApps.get(r * favCols() + k);
                 LinearLayout b = new LinearLayout(this);
                 b.setOrientation(LinearLayout.VERTICAL);
                 b.setGravity(Gravity.CENTER);
@@ -74,18 +76,8 @@ public abstract class HomeDrawer extends HomeOpen {
                 icon.kind = Tile.APP;
                 icon.app = a;
                 icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                b.addView(icon, new LinearLayout.LayoutParams(px(52 + 2 * Tile.INSET), px(52 + 2 * Tile.INSET)));
-                TextView t = new TextView(this);
-                t.setText(a.label.toLowerCase(L.locale())); // as the list below
-                t.setMaxLines(1);
-                t.setGravity(Gravity.CENTER);
-                t.setTextColor(Tile.ink);
-                t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-                t.setAutoSizeTextTypeUniformWithConfiguration(8, 13, 1, TypedValue.COMPLEX_UNIT_SP);
-                t.setTypeface(Ui.face(500));
-                t.setPadding(px(4), px(2), px(4), 0); // the icon's inset already makes the gap
-                b.addView(t, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-                b.setContentDescription(a.label);
+                b.addView(icon, new LinearLayout.LayoutParams(px(favIcon() + 2 * Tile.INSET), px(favIcon() + 2 * Tile.INSET)));
+                b.setContentDescription(a.label); // the icon alone, as the dock's
                 b.setOnClickListener(v -> open(a, v));
                 Ui.longClick(b, v -> { appMenu(a, v); return true; });
                 Ui.hold(b, false);

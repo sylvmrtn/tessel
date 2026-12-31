@@ -361,10 +361,11 @@ public class Home extends HomeDrawer {    private static int missed;
             padToday();
             belowList = below;
             dockLp.setMargins(px(12), 0, px(12), bottom + px(10 + Bar.HEIGHT_DP + 8));
+            dockLp.height = dockH();
             dock.setLayoutParams(dockLp);
             boolean roomy = favLow() && !favApps.isEmpty() && drawerMode(); // the dock's room only while the dock shows
-            list.setPadding(0, top + px(12), 0, below + (roomy ? px(DOCK_DP) : 0));
-            index.setPadding(0, top + px(12), 0, below + (roomy ? px(DOCK_DP) : 0));
+            list.setPadding(0, top + px(12), 0, below + (roomy ? dockH() : 0));
+            index.setPadding(0, top + px(12), 0, below + (roomy ? dockH() : 0));
             hub.setPadding(px(12), top + px(12), px(12), below);
             insetBottom = in.getInsets(WindowInsets.Type.navigationBars()).bottom;
             if (setup != null) setup.setPadding(px(12), top + px(12), px(12), insetBottom + px(12));
@@ -429,6 +430,8 @@ public class Home extends HomeDrawer {    private static int missed;
         Badges.listener = redrawer;
         Tile.onTheme = themed;
         away = false; // after onNewIntent, which reads it
+        Updater.front = true;
+        Updater.resumed(this);
         // A transition cut short by another app coming in front leaves its views half faded: ended, not resumed.
         android.transition.TransitionManager.endTransitions(root);
         acts.setPaused(false);
@@ -442,6 +445,8 @@ public class Home extends HomeDrawer {    private static int missed;
     @Override protected void onStop() {
         super.onStop();
         away = true;
+        Updater.front = false;
+        Updater.away(this); // the day's check, or the update waiting for the home to leave the screen
         android.transition.TransitionManager.endTransitions(root);
         acts.setPaused(true);
     }

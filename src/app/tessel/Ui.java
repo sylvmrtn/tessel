@@ -287,11 +287,14 @@ final class Ui {
     static android.content.res.AssetManager assets;
     /** The fonts to choose from: key, name. Geist in res/font; the others variable fonts in app-assets/fonts (SIL OFL). */
     static final String[][] FONTS = {{"geist", "Geist"}, {"geistmono", "Geist Mono"}, {"spacegrotesk", "Space Grotesk"},
-            {"sourceserif4", "Source Serif"}, {"system", "Celle du téléphone"}};
+            {"system", "Celle du téléphone"}};
 
     /** Switches the typeface; views made from now on use it. */
     static void family(String key, android.content.res.AssetManager a) {
         if (a != null) assets = a;
+        boolean known = false; // a font no longer offered (Source Serif): Geist
+        for (String[] f : FONTS) known |= f[0].equals(key);
+        if (!known) key = "geist";
         if (key.equals(family)) return;
         family = key;
         faces.clear();

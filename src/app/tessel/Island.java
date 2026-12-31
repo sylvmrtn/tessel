@@ -600,7 +600,11 @@ final class Island extends IslandAlerts {    private final FrameLayout root;
         Runnable swipeUp;
         private final android.graphics.Path shape = new android.graphics.Path();
         private float downY, litTop = -1, litBottom = -1;
-        private android.graphics.Shader tileFill;
+        // The soft fills, made once from 0 to 1 and stretched to the island's box each frame (a morph makes no new gradients).
+        private final android.graphics.Shader rimFill = new android.graphics.LinearGradient(0, 0, 0, 1,
+                new int[]{0xFF1F1F1F, 0xFF0A0A0A, 0xFF050505}, null, android.graphics.Shader.TileMode.CLAMP),
+                tileFill = new android.graphics.LinearGradient(0, 0, 0, 1, 0xFF0B0B0B, 0xFF060606, android.graphics.Shader.TileMode.CLAMP);
+        private final android.graphics.Matrix stretch = new android.graphics.Matrix();
         private boolean swiped;
         Pill(Context c) {
             super(c);
@@ -626,9 +630,11 @@ final class Island extends IslandAlerts {    private final FrameLayout root;
             if (Tile.soft) { // "Pleines": no outline, the home tiles' top-lit edge and fill
                 if (litTop != box.top || litBottom != box.bottom) {
                     litTop = box.top; litBottom = box.bottom;
-                    rim.setShader(new android.graphics.LinearGradient(0, box.top, 0, box.bottom,
-                            new int[]{0xFF1F1F1F, 0xFF0A0A0A, 0xFF050505}, null, android.graphics.Shader.TileMode.CLAMP));
-                    tileFill = new android.graphics.LinearGradient(0, box.top, 0, box.bottom, 0xFF0B0B0B, 0xFF060606, android.graphics.Shader.TileMode.CLAMP);
+                    stretch.setScale(1, Math.max(1, box.height()));
+                    stretch.postTranslate(0, box.top);
+                    rimFill.setLocalMatrix(stretch);
+                    tileFill.setLocalMatrix(stretch);
+                    rim.setShader(rimFill);
                 }
                 fill.setShader(progress > 0 ? tileFill : null); // compact stays black: the camera's hole would show on grey
             } else {

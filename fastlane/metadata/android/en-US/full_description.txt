@@ -1,6 +1,6 @@
 Tessel replaces Android's home screen. You open the phone, see what the day holds, do the one thing you came for, and put it down again.
 
-Black background, white text, one red accent. No Google services, no account, no analytics. The internet is only used for the weather (position rounded to about 1 km), the AI download and the Tessel+ activation.
+Black background, white text, one red accent. No Google services, no account, no analytics. The internet is only used for the weather (location rounded to about 1 km), the AI download and the optional Tessel+ activation.
 
 <b>Home</b>
 The date, the weather, today's events, the next task and twelve quick actions you can rename, reorder or hide. In the evening, a recap of the day takes the place of screen time.
@@ -24,6 +24,6 @@ Limits per app or per group, rest hours, a pause before a chosen app opens.
 A "?" in the bar asks an AI that runs inside Tessel, offline. The model is downloaded once from Hugging Face, 0.5 to 5.6 GB depending on the phone's memory.
 
 <b>Tessel+</b>
-The scheduled digest, snoozing, screen time, accent colours and the light theme. A 14-day trial, then one purchase, no subscription, no account. Everything else is free.
+Optional. Every feature is free and nothing is locked. Tessel+ is mainly a way to support development, at the price you choose, once, with no subscription and no account. As a thank-you it adds clocks, colours, fonts and icon styles.
 
 Tessel runs on Android 14 and later. On GrapheneOS it also shows the system's security status and its camera and microphone switches. French and English, following the phone's language.

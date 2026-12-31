@@ -33,7 +33,7 @@ final class Plus {
     /** "membre depuis décembre 2026", or what supporting adds: the settings' line. */
     static String status(Context c) {
         SharedPreferences p = prefs(c);
-        if (!bought(p)) return L.t("des couleurs et des styles en plus");
+        if (!bought(p)) return L.t("facultatif, pour soutenir le développement");
         long since = p.getLong(SINCE, 0);
         if (since == 0) { since = System.currentTimeMillis(); p.edit().putLong(SINCE, since).apply(); } // a key from before the date was kept: from now
         return L.t("membre depuis ") + new java.text.SimpleDateFormat("MMMM yyyy", L.locale()).format(new java.util.Date(since));
@@ -48,7 +48,7 @@ final class Plus {
             {"home", "La forme des boutons", "Nets, arrondis ou ronds.", "Sur l'accueil"},
             {"bulb", "Une couleur par bouton", "Pour reconnaître chaque bouton d'un coup d'œil.", "Sur l'accueil"},
             {"contrast", "Tes couleurs", "Huit couleurs d'accent, ou celle de ton choix en code HEX.", "Partout"},
-            {"pencil", "Ta police", "Geist, Geist Mono, Space Grotesk, Source Serif ou celle du téléphone.", "Partout"},
+            {"pencil", "Ta police", "Geist, Geist Mono, Space Grotesk ou celle du téléphone.", "Partout"},
             {"camera", "Deux styles d'icônes", "Carrées, ou en monochrome à ta couleur d'accent.", "Partout"},
             {"star", "Le t+", "Le logo de Tessel avec un plus, dans les réglages.", "Partout"},
     };

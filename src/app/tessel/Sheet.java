@@ -319,6 +319,8 @@ final class Sheet {
         if (w.equals(L.t("Annuler")) || w.equals(L.t("Fermer"))) return "close";
         if (w.equals(L.t("Supprimer")) || w.equals(L.t("Retirer"))) return "trash";
         if (w.equals(L.t("D'origine"))) return "rotate";
+        if (w.equals(L.t("Mettre à jour"))) return "download";
+        if (w.equals(L.t("Plus tard"))) return "clock";
         for (String ok : new String[]{"Enregistrer", "OK", "Choisir", "Ajouter", "Créer", "Valider", "Appliquer"})
             if (w.equals(L.t(ok))) return "check";
         return null;

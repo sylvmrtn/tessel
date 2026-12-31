@@ -55,7 +55,7 @@ public abstract class HomeNotebook extends HomeSettings {
                 getContentResolver().takePersistableUriPermission(uri, rw);
                 String was = prefs.getString(Backup.DIR, null);
                 if (was != null && !was.equals(uri.toString())) try { getContentResolver().releasePersistableUriPermission(android.net.Uri.parse(was), rw); } catch (SecurityException ignored) {}
-                prefs.edit().putString(Backup.DIR, uri.toString()).putBoolean(Backup.AUTO, true).commit();
+                prefs.edit().putString(Backup.DIR, uri.toString()).putBoolean(Backup.AUTO, true).apply();
                 Backup.schedule(this);
                 new Thread(() -> { boolean ok = Backup.auto(this); // a first one now: the folder is known to take it
                     runOnUiThread(() -> { toast(ok ? L.t("Première sauvegarde faite") : L.t("Ce dossier n'accepte pas l'écriture")); page.run(); }); }).start();

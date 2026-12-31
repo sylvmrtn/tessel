@@ -176,7 +176,11 @@ abstract class SetupSecurity extends SetupBase {
         View shizuku = value(L.t("Shizuku"), L.t("pour le panneau d'outils et les réglages rapides"), Shell.ready() ? L.t("en marche") : L.t("arrêté"));
         Intent shizukuApp = home.getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
         me.addView(shizukuApp != null ? opens(shizuku, shizukuApp) : shizuku);
-        me.addView(value(L.t("Se connecte à"), L.t("Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+. Une recherche web s'ouvre dans ton navigateur."), L.t("4 services")));
+        boolean updates = Updater.on(prefs); // GitHub only once the update check is on
+        me.addView(value(L.t("Se connecte à"), updates
+                ? L.t("Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+, GitHub pour les mises à jour. Une recherche web s'ouvre dans ton navigateur.")
+                : L.t("Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+. Une recherche web s'ouvre dans ton navigateur."),
+                updates ? L.t("5 services") : L.t("4 services")));
     }
 
     /** Big figures at the top of a page: {number, unit, label} each, side by side in one panel. */

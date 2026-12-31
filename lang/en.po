@@ -7,9 +7,6 @@ msgstr ""
 msgid "Merci, tes bonus sont dans Personnalisation"
 msgstr "Thank you, your extras are in Personalisation"
 
-msgid "des couleurs et des styles en plus"
-msgstr "more colours and styles"
-
 msgid "Ton soutien"
 msgstr "Your support"
 
@@ -785,7 +782,7 @@ msgid "Maps ouvre "
 msgstr "Maps opens "
 
 msgid "Le fichier n'est pas chiffré, il contient tes notes, tes mémos et ta clé Tessel+ si tu en as une, garde-le dans un dossier de confiance."
-msgstr "The file is not encrypted: it holds your notes, your memos and your Tessel+ key if you have one, so keep it in a folder you trust."
+msgstr "The file is not encrypted, it holds your notes, your memos and your Tessel+ key if you have one, so keep it in a folder you trust."
 
 msgid "en glissant depuis le haut, sinon le volet d'Android"
 msgstr "swipe down from the top, else Android's shade"
@@ -3064,15 +3061,6 @@ msgstr "pay what you like, once"
 msgid "Tu choisis le montant. Une seule personne fait Tessel, sans pub et sans rien collecter sur toi, et ton soutien paie le temps passé dessus et les prochaines versions. Pas d'abonnement ni de compte. Après le paiement, un code arrive par mail. Tessel le vérifie une fois, puis tout reste sur le téléphone."
 msgstr "You choose the amount. One person makes Tessel, with no ads and nothing collected about you, and your support pays for the time put into it and for the next versions. No subscription, no account. After paying, a code arrives by email. Tessel checks it once, then everything stays on the phone."
 
-msgid "Tout Tessel est gratuit. Si tu veux aider, un soutien à prix libre, dès "
-msgstr "All of Tessel is free. If you want to help, pay what you like, from "
-
-msgid ", ajoute des couleurs et des styles. Sans lui, rien ne te manque."
-msgstr ", for more colours and styles. Without it, you miss nothing."
-
-msgid "Tout Tessel est gratuit. Si tu veux aider, ton soutien ajoute des couleurs et des styles, qui apparaissent dans Personnalisation."
-msgstr "All of Tessel is free. If you want to help, your support adds colours and styles, which show up in Personalisation."
-
 msgid "Horloge"
 msgstr "Clock"
 
@@ -3103,8 +3091,8 @@ msgstr "Your day at a glance, 10:42"
 msgid "Celle du téléphone"
 msgstr "The phone's own"
 
-msgid "Space Grotesk, Source Serif, Doto"
-msgstr "Space Grotesk, Source Serif, Doto"
+msgid "Space Grotesk, Doto"
+msgstr "Space Grotesk, Doto"
 
 msgid "par leurs auteurs, sous licence SIL Open Font"
 msgstr "by their authors, under the SIL Open Font License"
@@ -3112,8 +3100,8 @@ msgstr "by their authors, under the SIL Open Font License"
 msgid "Ta police"
 msgstr "Your font"
 
-msgid "Geist, Geist Mono, Space Grotesk, Source Serif ou celle du téléphone."
-msgstr "Geist, Geist Mono, Space Grotesk, Source Serif or the phone's own."
+msgid "Geist, Geist Mono, Space Grotesk ou celle du téléphone."
+msgstr "Geist, Geist Mono, Space Grotesk or the phone's own."
 
 msgid "Ta couleur, en code HEX"
 msgstr "Your colour, as a HEX code"
@@ -3185,7 +3173,7 @@ msgid "Tes notifications, ton agenda et tes contacts sont lus ici, jamais envoy�
 msgstr "Your notifications, calendar and contacts are read here, never sent"
 
 msgid "Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA et à l'activation de Tessel+"
-msgstr "The internet is only used for the weather (position rounded to 1 km), the AI download and the Tessel+ activation"
+msgstr "The internet is only used for the weather (location rounded to 1 km), the AI download and the Tessel+ activation"
 
 msgid "Vers la droite, le hub, tes notifications et tes appels manqués"
 msgstr "To the right, the hub, your notifications and missed calls"
@@ -3421,7 +3409,7 @@ msgstr "I already have a code"
 msgid "Ton téléphone, en plus calme"
 msgstr "Your phone, calmer"
 
-msgid "Ta journée en un coup d'œil, et rien qui clignote pour rien. Tu prends ce qu'il te faut, puis le téléphone retourne dans ta poche."
+msgid "Ta journée en un coup d'œil, et rien qui clignote sans raison. Tu prends ce qu'il te faut, puis le téléphone retourne dans ta poche."
 msgstr "Your day at a glance, and nothing blinking for no reason. You take what you need, then the phone goes back in your pocket."
 
 msgid "Aucun service Google, et un tableau de sécurité fait pour GrapheneOS"
@@ -3500,7 +3488,7 @@ msgid "applis, au résumé"
 msgstr "apps, at the digest"
 
 msgid "messages et appels, tout de suite"
-msgstr "messages and calls, at once"
+msgstr "messages and calls, right away"
 
 msgid "correctifs, verrouillage, connexions"
 msgstr "patches, lock, connections"
@@ -3884,13 +3872,124 @@ msgid "Applis du résumé"
 msgstr "Digest apps"
 
 msgid "les autres arrivent tout de suite, les agendas par défaut"
-msgstr "the others come at once, calendars by default"
+msgstr "the others come right away, calendars by default"
 
 msgid "Toutes les applis dans le résumé"
 msgstr "Every app in the digest"
 
 msgid " applis arrivent tout de suite"
-msgstr " apps come at once"
+msgstr " apps come right away"
 
 msgid " appli arrive tout de suite"
-msgstr " app comes at once"
+msgstr " app comes right away"
+
+
+msgid "Ordre des favoris"
+msgstr "Favourites order"
+
+msgid "A à Z"
+msgstr "A to Z"
+
+msgid "Usage"
+msgstr "Most used"
+
+msgid "Au choix"
+msgstr "Your order"
+
+
+
+
+
+
+msgid "Ranger"
+msgstr "Order"
+
+msgid ", appui long pour déplacer"
+msgstr ", long press to move"
+
+msgid "aucun favori, un appui long sur une appli pour en ajouter"
+msgstr "no favourites, long press an app to add one"
+
+msgid "maintiens une icône pour la déplacer"
+msgstr "hold an icon to move it"
+
+msgid "les plus ouvertes d'abord"
+msgstr "most opened first"
+
+msgid "de A à Z"
+msgstr "A to Z"
+
+msgid "0 tâche"
+msgstr "0 tasks"
+
+msgid "0 note"
+msgstr "0 notes"
+
+msgid "rien de noté"
+msgstr "nothing noted"
+
+msgid "Tessel est à jour"
+msgstr "Tessel is up to date"
+
+msgid "APK refusé, la signature ou la version ne va pas"
+msgstr "APK refused, wrong signature or version"
+
+msgid "Pas de réponse de GitHub"
+msgstr "No answer from GitHub"
+
+msgid "Chercher une mise à jour"
+msgstr "Check for an update"
+
+msgid "Recherche…"
+msgstr "Checking…"
+
+msgid "la météo (position arrondie à 1 km), le téléchargement de l'IA, l'activation de Tessel+, les mises à jour"
+msgstr "the weather (location rounded to 1 km), the AI download, activating Tessel+, updates"
+
+msgid "Nouvelles versions"
+msgstr "New versions"
+
+msgid "chercher chaque jour sur GitHub, et montrer les nouveautés avant d'installer"
+msgstr "check GitHub every day, and show what's new before installing"
+
+msgid ", publiée le "
+msgstr ", released on "
+
+msgid "Nouvelle version"
+msgstr "New version"
+
+msgid "des corrections et des finitions"
+msgstr "fixes and polish"
+
+msgid "Mettre à jour"
+msgstr "Update"
+
+msgid "Autorise Tessel à installer, puis relance la mise à jour"
+msgstr "Allow Tessel to install apps, then start the update again"
+
+msgid "Téléchargement…"
+msgstr "Downloading…"
+
+msgid "Téléchargement impossible"
+msgstr "Download failed"
+
+msgid "Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA, à l'activation de Tessel+ et aux mises à jour si tu les actives"
+msgstr "The internet is only used for the weather (location rounded to 1 km), the AI download, the Tessel+ activation and updates if you turn them on"
+
+msgid "Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+, GitHub pour les mises à jour. Une recherche web s'ouvre dans ton navigateur."
+msgstr "Open-Meteo for the weather, BigDataCloud for the town's name, Hugging Face to download the AI, Polar to activate Tessel+, GitHub for updates. A web search opens in your browser."
+
+msgid "5 services"
+msgstr "5 services"
+
+msgid "Tessel+ est facultatif. Toutes les fonctions de Tessel sont gratuites et le restent, rien n'est bloqué. C'est d'abord un soutien au développement, et pour dire merci, il ajoute des couleurs et des styles dans Personnalisation."
+msgstr "Tessel+ is optional. Every feature of Tessel is free and stays free, nothing is locked. It's mainly a way to support the work on it, and as a thank-you it adds colours and styles in Personalisation."
+
+msgid "Tessel+ est facultatif, toutes les fonctions restent gratuites. C'est surtout un soutien au développement, à prix libre dès "
+msgstr "Tessel+ is optional, every feature stays free. It's mainly a way to support development, pay what you like from "
+
+msgid ", avec des couleurs et des styles en remerciement. Sans lui, rien ne te manque."
+msgstr ", with colours and styles as a thank-you. Without it, you miss nothing."
+
+msgid "facultatif, pour soutenir le développement"
+msgstr "optional, to support development"

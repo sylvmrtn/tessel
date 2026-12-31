@@ -336,6 +336,7 @@ public abstract class HomeSearch extends HomeDrafts {
             favApps.clear();
             for (App a : apps) // favourites on top, as the home's buttons, then every app again under its letter
                 if (favs.contains(a.cn.flattenToString()) && !hidden.contains(a.cn.flattenToString())) favApps.add(a);
+            sortFavs();
             boolean low = favLow();
             if (!favApps.isEmpty() && !low) { firstRow.put(FAV, rows.size()); letters.add(FAV); rows.add(FAVS); }
             for (App a : apps) {
@@ -349,7 +350,7 @@ public abstract class HomeSearch extends HomeDrafts {
                 rows.add(a);
             }
             if (low) { // the favourites sit in the dock over the bar: the list starts at A and ends clear of it
-                int room = belowList + (favApps.isEmpty() ? 0 : px(DOCK_DP));
+                int room = belowList + (favApps.isEmpty() ? 0 : dockH());
                 if (list.getPaddingBottom() != room) list.setPadding(0, list.getPaddingTop(), 0, room);
                 if (index.getPaddingBottom() != room) index.setPadding(0, index.getPaddingTop(), 0, room);
                 fillDock();
@@ -712,6 +713,20 @@ public abstract class HomeSearch extends HomeDrafts {
     private static double score(org.json.JSONObject u, String key) {
         org.json.JSONArray a = u.optJSONArray(key);
         return a == null ? 0 : a.optInt(0) / (1 + (System.currentTimeMillis() - a.optLong(1)) / 86_400_000.0);
+    }
+
+    /** The favourites in the chosen order (prefs "fav_order"): by name (the apps' own), the most used first, or as
+     *  ranged by hand ("fav_list"); then as many as "fav_count" asks. */
+    private void sortFavs() {
+        String order = prefs.getString("fav_order", "alpha");
+        if (order.equals("usage")) {
+            org.json.JSONObject u = usage();
+            favApps.sort((x, y) -> Double.compare(score(u, "a:" + y.cn.flattenToString()), score(u, "a:" + x.cn.flattenToString())));
+        } else if (order.equals("custom")) {
+            List<String> ranged = java.util.Arrays.asList(prefs.getString("fav_list", "").split(","));
+            favApps.sort(java.util.Comparator.comparingInt(a -> { int i = ranged.indexOf(a.cn.flattenToString()); return i < 0 ? Integer.MAX_VALUE : i; }));
+        }
+        while (favApps.size() > favCount()) favApps.remove(favApps.size() - 1);
     }
 
     /** The four apps or contacts opened most, the most used last (nearest the bar); hidden and removed apps left out. */

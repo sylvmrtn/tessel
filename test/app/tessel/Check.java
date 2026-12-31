@@ -35,6 +35,13 @@ final class Check {
         eq(when.apply("buy 2 baguettes"), null, "when: english number is not an hour");
         eq(When.asked("remind me to call Lea tomorrow 9am"), "call Lea tomorrow 9am", "when: remind me");
         eq(String.valueOf(Calc.seconds("5 minutes")), "300", "timer: 5 minutes");
+        // The updater: a release is newer number by number, never the same one again.
+        eq(Updater.newer("v0.6", "0.5"), true, "update: 0.6 over 0.5");
+        eq(Updater.newer("v0.5", "0.5"), false, "update: same");
+        eq(Updater.newer("v0.4.9", "0.5"), false, "update: older");
+        eq(Updater.newer("v1.0", "0.9.9"), true, "update: 1.0 over 0.9.9");
+        eq(Updater.newer("v0.5.1", "0.5"), true, "update: 0.5.1 over 0.5");
+        eq(Updater.lines("- One **bold** [link](http://x)\n\nSigning certificate SHA-256: `ab`\n* Two").toString(), "[One bold link, Two]", "update: notes");
         // The AI's conversation, as each model family reads it.
         java.util.List<String[]> chat = java.util.Arrays.asList(new String[]{"user", "Salut"}, new String[]{"assistant", "Bonjour"}, new String[]{"user", "Ça va ?"});
         eq(Llm.prompt(5, "S", chat), "[SYSTEM_PROMPT]S[/SYSTEM_PROMPT][INST]Salut[/INST]Bonjour</s>[INST]Ça va ?[/INST]", "prompt: mistral");

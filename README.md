@@ -10,7 +10,7 @@
 
 <p align="center">
   Android 14 and later &nbsp;·&nbsp; English and French<br>
-  free, with Tessel+ at the price you choose<br>
+  free, with an optional Tessel+ to support it<br>
   <a href="https://sylvmrtn.github.io/tessel/">sylvmrtn.github.io/tessel</a>, try the bar in your browser
 </p>
 
@@ -135,9 +135,10 @@ shows, or run `apksigner verify --print-certs tessel-vX.Y.apk`.
 All of Tessel is free, with no time limit and nothing locked. That covers everything above, the digest, screen time
 with its limits and pauses, the light theme, and on GrapheneOS the security status.
 
-Tessel+ is how you support the work. You choose the amount, from 5 €, once, with no subscription and no account.
-As a thank-you, it adds four clocks, a row of hours in four styles, button shapes, a colour per button, accent
-colours or your own, five fonts, and square or accent-coloured icons.
+Tessel+ is optional. It's mainly a way to support the work, and Tessel loses nothing without it. You choose the
+amount, from 5 €, once, with no subscription and no account. As a thank-you, it adds four clocks, a row of hours in
+four styles, button shapes, a colour per button, accent colours or your own, four fonts, and square or
+accent-coloured icons.
 
 I make Tessel on my own, with no ads and nothing collected about you. Your support pays for the hours I put in and
 the next versions.
@@ -152,7 +153,7 @@ request. [lang/README.md](lang/README.md) explains how, and a language that is o
 Tessel is free software under the [GNU General Public License v3](LICENSE), and its whole source is in this repo.
 [BUILDING.md](BUILDING.md) says how to build it and what each permission is for. The name "Tessel" and its icon
 are not covered by the licence, so a fork needs its own. [NOTICE](NOTICE) lists the parts that come from
-elsewhere, with their licences, the fonts (Geist, Geist Mono, Doto, Space Grotesk, Source Serif), Shizuku's API and
+elsewhere, with their licences, the fonts (Geist, Geist Mono, Doto, Space Grotesk), Shizuku's API and
 llama.cpp.
 
 <br>
