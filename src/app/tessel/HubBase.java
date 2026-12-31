@@ -19,7 +19,7 @@ import app.tessel.Hub.Host;
 abstract class HubBase extends ScrollView {
     HubBase(Context c) { super(c); }
 
-    static final String ALL = "Tous", TEXTS = "Messages", CALLS = "Appels", MAIL = "Mails", APPS = "Apps", AGENDA = "Agenda";
+    static final String ALL = "Tous", TEXTS = "Messages", CALLS = "Appels", MAIL = "Mails", APPS = "Apps", AGENDA = "Agenda", DIGEST = "digest"; // not a tab: the held notifications
 
     /** One line of the hub. */
     static final class Item {

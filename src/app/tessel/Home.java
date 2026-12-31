@@ -103,6 +103,13 @@ public class Home extends HomeDrawer {    private static int missed;
     /** The card came or went: the home's content makes room for it, or takes it back. */
     void activitiesChanged() { activitiesResized(null); }
 
+    /** The card was rebuilt in place: the home folds again only if its height changed (no transition otherwise). */
+    void activitiesRedrawn() {
+        if (root.getWidth() == 0) return;
+        acts.measure(View.MeasureSpec.makeMeasureSpec(root.getWidth() - px(24), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        if ((acts.has() ? acts.getMeasuredHeight() : 0) != actsH) activitiesResized(null);
+    }
+
     /** The home's room for the card under its content. */
     /** The drawer as such (its letters and the favourites' dock), not the bar searching. */
     boolean drawerMode() { return search.getText().toString().trim().isEmpty() && !search.hasFocus(); }
@@ -429,7 +436,7 @@ public class Home extends HomeDrawer {    private static int missed;
         refreshLive();
         if (welcome != null) welcome.update(); // back from Android's page: the step done moves on
         // App notification icons stay out of the status bar (as in Opale): set again in case the flag was lost.
-        if (IslandService.alive && Shell.ready()) Shell.run(Shell.BLOCK, null);
+        if (IslandService.alive && IslandService.panelOn(this)) Shell.run(Shell.BLOCK, null); // not when the panel is turned off
     }
 
     @Override protected void onStop() {
@@ -594,6 +601,31 @@ public class Home extends HomeDrawer {    private static int missed;
                 .setNegativeButton(L.t("Annuler"), (d, i) -> hubSettings()).show();
     }
 
+    /** Which apps wait for the digest: all of them ticked but the calendars, until chosen; the others come at once. */
+    void digestApps() {
+        Set<String> out = new HashSet<>(Digest.out(this));
+        java.util.LinkedHashMap<String, String> pick = new java.util.LinkedHashMap<>();
+        // The apps that notify now come first, the rest of the drawer after.
+        for (android.service.notification.StatusBarNotification sbn : Badges.heldList()) pick.putIfAbsent(sbn.getPackageName(), appLabel(sbn.getPackageName()));
+        for (android.service.notification.StatusBarNotification sbn : Badges.list()) pick.putIfAbsent(sbn.getPackageName(), appLabel(sbn.getPackageName()));
+        for (App a : apps) pick.putIfAbsent(a.pkg(), a.label);
+        pick.remove(getPackageName());
+        String[] pkgs = pick.keySet().toArray(new String[0]);
+        String[] names = pick.values().toArray(new String[0]);
+        boolean[] checked = new boolean[pkgs.length];
+        for (int i = 0; i < pkgs.length; i++) checked[i] = !out.contains(pkgs[i]);
+        dialog().setTitle(L.t("Applis du résumé"))
+                .setMessage(null)
+                .setMultiChoiceItems(names, checked, (d, i, c) -> { if (c) out.remove(pkgs[i]); else out.add(pkgs[i]); })
+                .setPositiveButton(L.t("Enregistrer"), (d, i) -> {
+                    prefs.edit().putStringSet(Digest.OUT, out).apply();
+                    Badges.recount();
+                    toast(out.isEmpty() ? L.t("Toutes les applis dans le résumé")
+                            : out.size() + L.t(out.size() > 1 ? " applis arrivent tout de suite" : " appli arrive tout de suite"));
+                })
+                .setNegativeButton(L.t("Annuler"), null).show();
+    }
+
     /**
      * Hidden from the hub means no notification at all: Android's own switch for the app goes off (its notification
      * permission, revoked as Réglages › Applis would), and back on when it is shown again. Needs Shizuku.
@@ -687,15 +719,21 @@ public class Home extends HomeDrawer {    private static int missed;
     @Override public boolean alarmInToday(long at) { return Journal.alarmInToday(this, at); }
 
     @Override public View today(Runnable redraw) {
-        View day = Journal.hasToday(this) ? Journal.today(this, redraw) : null, own = (View) mine("today", this);
-        if (own == null || day == null) return own == null ? day : own;
-        LinearLayout both = new LinearLayout(this);
-        both.setOrientation(LinearLayout.VERTICAL);
-        both.addView(own); // the owner's own line first, the day under it
+        View own = (View) mine("today", this);
+        LinearLayout day = Journal.hasToday(this) ? (LinearLayout) Journal.today(this, redraw) : null;
+        if (own == null) return day;
+        if (day == null) { // only the owner's line: under its own "Aujourd'hui", as the day's cards
+            day = new LinearLayout(this);
+            day.setOrientation(LinearLayout.VERTICAL);
+            day.setPadding(0, Math.round(14 * getResources().getDisplayMetrics().density), 0, 0);
+            TextView title = Hub.heading(this, L.t("Aujourd'hui"));
+            title.setPadding(Math.round(4 * getResources().getDisplayMetrics().density), 0, 0, Math.round(10 * getResources().getDisplayMetrics().density));
+            day.addView(title);
+        }
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        l.topMargin = Math.round(10 * getResources().getDisplayMetrics().density);
-        both.addView(day, l);
-        return both;
+        l.bottomMargin = Math.round(10 * getResources().getDisplayMetrics().density);
+        day.addView(own, 1, l); // the owner's line first in "Aujourd'hui", folded as the tasks
+        return day;
     }
 
     /**

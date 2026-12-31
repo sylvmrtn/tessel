@@ -787,6 +787,15 @@ msgstr "Maps opens "
 msgid "Le fichier n'est pas chiffré, il contient tes notes, tes mémos et ta clé Tessel+ si tu en as une, garde-le dans un dossier de confiance."
 msgstr "The file is not encrypted: it holds your notes, your memos and your Tessel+ key if you have one, so keep it in a folder you trust."
 
+msgid "en glissant depuis le haut, sinon le volet d'Android"
+msgstr "swipe down from the top, else Android's shade"
+
+msgid "Barre de son"
+msgstr "Volume bar"
+
+msgid "celle de Tessel aux touches du volume, sinon celle d'Android"
+msgstr "Tessel's on the volume keys, else Android's"
+
 msgid "Appli de mail"
 msgstr "Mail app"
 
@@ -3798,3 +3807,90 @@ msgstr "Backup done"
 
 msgid "Sauvegarder maintenant"
 msgstr "Back up now"
+
+msgid "Nouveau"
+msgstr "New"
+
+msgid "Plus tôt"
+msgstr "Earlier"
+
+msgid "à l'instant"
+msgstr "just now"
+
+msgid "il y a %d min"
+msgstr "%d min ago"
+
+msgid "hier"
+msgstr "yesterday"
+
+msgid "Code · "
+msgstr "Code · "
+
+msgid " nouvelles"
+msgstr " new"
+
+msgid " nouvelle"
+msgstr " new"
+
+msgid " appels manqués"
+msgstr " missed calls"
+
+msgid " appel manqué"
+msgstr " missed call"
+
+msgid "Code "
+msgstr "Code "
+
+msgid "Glisser loin à droite"
+msgstr "Long swipe right"
+
+msgid "Pour le résumé"
+msgstr "For the digest"
+
+msgid " en attente"
+msgstr " waiting"
+
+msgid "à "
+msgstr "at "
+
+msgid "et "
+msgstr "and "
+
+msgid " de plus"
+msgstr " more"
+
+msgid "Voir maintenant"
+msgstr "See now"
+
+msgid " notifications pour le résumé de "
+msgstr " notifications for the digest at "
+
+msgid ", fermé"
+msgstr ", closed"
+
+msgid ", toucher pour les voir maintenant"
+msgstr ", tap to see them now"
+
+msgid "En attente, dans le hub"
+msgstr "Waiting, in the hub"
+
+msgid "Aperçu"
+msgstr "Preview"
+
+msgid "Nombre"
+msgstr "Count"
+
+msgid "Applis du résumé"
+msgstr "Digest apps"
+
+msgid "les autres arrivent tout de suite, les agendas par défaut"
+msgstr "the others come at once, calendars by default"
+
+msgid "Toutes les applis dans le résumé"
+msgstr "Every app in the digest"
+
+msgid " applis arrivent tout de suite"
+msgstr " apps come at once"
+
+msgid " appli arrive tout de suite"
+msgstr " app comes at once"

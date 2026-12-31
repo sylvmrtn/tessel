@@ -804,6 +804,8 @@ final class Setup extends SetupButtons {
         hub.addView(choice(L.t("Onglets"), new String[]{"bottom", "top"}, new String[]{L.t("En bas"), L.t("En haut")},
                 prefs.getBoolean("hub_tabs_bottom", true) ? "bottom" : "top",
                 v -> { prefs.edit().putBoolean("hub_tabs_bottom", v.equals("bottom")).apply(); saved(); }));
+        hub.addView(choice(L.t("Glisser loin à droite"), new String[]{"dismiss", "later"}, new String[]{L.t("Ignorer"), L.t("Plus tard")},
+                prefs.getString("hub_swipe", "dismiss"), v -> { prefs.edit().putString("hub_swipe", v).apply(); saved(); })); // a short swipe does the other
         hub.addView(choice(L.t("Tâches dans Aujourd'hui"), new String[]{"all", "due"}, new String[]{L.t("Toutes"), L.t("Du jour")},
                 prefs.getBoolean("day_all_tasks", true) ? "all" : "due",
                 v -> { prefs.edit().putBoolean("day_all_tasks", v.equals("all")).apply(); saved(); }));
@@ -814,6 +816,11 @@ final class Setup extends SetupButtons {
                 Digest.on(prefs), v -> { prefs.edit().putBoolean(Digest.ON, v).apply(); Badges.recount(); saved(); }));
         if (Digest.on(prefs)) notifs.addView(choice(L.t("Heures du résumé"), Digest.CHOICES, new String[]{"18 h", "12 · 18 h", "8 · 12 · 18 h"},
                 prefs.getString(Digest.HOURS, "12,18"), v -> { prefs.edit().putString(Digest.HOURS, v).apply(); Badges.recount(); saved(); }));
+        if (Digest.on(prefs)) notifs.addView(row(L.t("Applis du résumé"), L.t("les autres arrivent tout de suite, les agendas par défaut"),
+                L.t("Choisir"), v -> home.digestApps()));
+        if (Digest.on(prefs)) notifs.addView(choice(L.t("En attente, dans le hub"), new String[]{"peek", "count", "none"},
+                new String[]{L.t("Aperçu"), L.t("Nombre"), L.t("Rien")},
+                prefs.getString(Digest.SHOW, "peek"), v -> { prefs.edit().putString(Digest.SHOW, v).apply(); saved(); }));
         notifs.addView(toggle(L.t("Copier les codes tout seuls"), L.t("SMS et mails, effacés au bout d'une minute"),
                 prefs.getBoolean("otp_autocopy", false), v -> { prefs.edit().putBoolean("otp_autocopy", v).apply(); saved(); }));
         notifs.addView(choice(L.t("Pastilles sur les icônes"), new String[]{"count", "dot"}, new String[]{L.t("Chiffre"), L.t("Point")}, // what waits, on the icons
@@ -826,6 +833,15 @@ final class Setup extends SetupButtons {
                     Intent sh = Shell.ready() ? home.getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api") : null;
                     if (sh != null) home.start(sh, null); else home.askShizuku();
                 }));
+        tools.addView(toggle(L.t("Panneau d'outils"), L.t("en glissant depuis le haut, sinon le volet d'Android"),
+                prefs.getBoolean("tools_panel", true), v -> {
+                    prefs.edit().putBoolean("tools_panel", v).apply();
+                    IslandService s = IslandService.self;
+                    if (s != null) s.panel(v);
+                    saved();
+                }));
+        tools.addView(toggle(L.t("Barre de son"), L.t("celle de Tessel aux touches du volume, sinon celle d'Android"),
+                prefs.getBoolean("volume_hud", true), v -> { prefs.edit().putBoolean("volume_hud", v).apply(); saved(); }));
     }
 
     private void permsTab() {

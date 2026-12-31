@@ -14,6 +14,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.Gravity;
+import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -62,7 +64,7 @@ final class Volume {
                 PixelFormat.TRANSLUCENT);
         lp.setFitInsetsTypes(0);
         lp.gravity = Gravity.END | Gravity.TOP;
-        lp.y = (int) (service.getResources().getDisplayMetrics().heightPixels * KEYS_AT - Hud.WINDOW_H * dp / 2);
+        place();
         wm.addView(hud, lp);
         service.getContentResolver().registerContentObserver(
                 android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, newImage);
@@ -167,6 +169,7 @@ final class Volume {
         handler.postDelayed(hide, HIDE_AFTER);
         if (shown) return;
         shown = true;
+        place();
         lp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
         wm.updateViewLayout(hud, lp);
         hud.animate().cancel();
@@ -175,6 +178,21 @@ final class Volume {
         hud.setAlpha(0f);
         hud.setTranslationX(hud.slide());
         hud.animate().alpha(1f).translationX(0).setDuration(Ui.T_OPEN).setInterpolator(Ui.SPRING).start();
+    }
+
+    /**
+     * Where the capsule stands, read again at each showing (the phone may have turned): beside the keys in portrait;
+     * in landscape, as Android's own, centred on the right edge, clear of the navigation bar and the camera's cutout.
+     */
+    private void place() {
+        WindowMetrics m = wm.getCurrentWindowMetrics();
+        android.graphics.Rect b = m.getBounds();
+        android.graphics.Insets in = m.getWindowInsets().getInsetsIgnoringVisibility(
+                WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout());
+        float dp = service.getResources().getDisplayMetrics().density;
+        boolean wide = b.width() > b.height();
+        lp.x = in.right;
+        lp.y = (int) ((wide ? b.height() * 0.5f : b.height() * KEYS_AT) - Hud.WINDOW_H * dp / 2);
     }
 
     private void hide() {

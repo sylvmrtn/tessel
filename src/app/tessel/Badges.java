@@ -46,13 +46,17 @@ public class Badges extends NotificationListenerService {
     }
 
     /** How many wait for the next digest (Digest), out of the list. */
-    static int held() {
-        int n = 0;
+    static int held() { return heldList().size(); }
+
+    /** What waits for the next digest, newest first. */
+    static java.util.List<StatusBarNotification> heldList() {
+        java.util.List<StatusBarNotification> out = new java.util.ArrayList<>();
         StatusBarNotification[] active = active();
         if (active != null) for (StatusBarNotification sbn : active)
             if (!sbn.isOngoing() && (sbn.getNotification().flags & Notification.FLAG_GROUP_SUMMARY) == 0
-                    && !hidden(sbn.getPackageName()) && Digest.held(instance, sbn)) n++;
-        return n;
+                    && !hidden(sbn.getPackageName()) && Digest.held(instance, sbn)) out.add(sbn);
+        out.sort((a, b) -> Long.compare(b.getPostTime(), a.getPostTime()));
+        return out;
     }
 
     /** What waits, newest first: no ongoing (music, download) nor group summaries. */

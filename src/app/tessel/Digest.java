@@ -2,6 +2,7 @@ package app.tessel;
 
 import android.app.Notification;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.service.notification.StatusBarNotification;
 
@@ -18,6 +19,25 @@ final class Digest {
     static final String ON = "digest", HOURS = "digest_hours", OPENED = "digest_opened";
     /** The choices offered, as the setting stores them. */
     static final String[] CHOICES = {"18", "12,18", "8,12,18"};
+
+    /** The apps whose notifications come at once, digest or not (Réglages › Notifications › Applis du résumé). */
+    static final String OUT = "digest_out";
+
+    /** The apps left out of the digest: as chosen, or until then the calendars Android knows (an event is not a nuisance). */
+    static java.util.Set<String> out(Context c) {
+        SharedPreferences p = c.getSharedPreferences("tessel", 0);
+        if (p.contains(OUT)) return p.getStringSet(OUT, java.util.Set.of());
+        if (calendars != null) return calendars; // held() asks for each notification: looked up once
+        java.util.Set<String> cal = new java.util.HashSet<>();
+        Intent view = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("content://com.android.calendar/time/0"));
+        for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentActivities(view, 0)) cal.add(r.activityInfo.packageName);
+        return calendars = cal;
+    }
+
+    private static volatile java.util.Set<String> calendars;
+
+    /** How the hub shows what waits: "peek" (a line that opens on them), "count" (the line alone), "none". */
+    static final String SHOW = "digest_hub";
 
     static boolean on(SharedPreferences p) { return p.getBoolean(ON, false); }
 
@@ -78,6 +98,7 @@ final class Digest {
         if (!on(p) || sbn.getPackageName().equals(c.getPackageName()) || !Hub.APPS.equals(Hub.kindOf(p, sbn))) return false;
         Notification n = sbn.getNotification();
         if (n.fullScreenIntent != null) return false; // a ringing alarm, a call
+        if (out(c).contains(sbn.getPackageName())) return false; // chosen to come at once
         if (Hub.cameBack(c, sbn.getKey())) return false; // its time was chosen with "Plus tard": not held to the next digest
         String cat = n.category == null ? "" : n.category;
         switch (cat) {

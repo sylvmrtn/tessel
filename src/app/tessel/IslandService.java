@@ -27,15 +27,28 @@ public class IslandService extends AccessibilityService {
 
     /** Shizuku came up, or allowed Tessel: turn Android's pull-down off, Tessel's panel takes its place. */
     private final rikka.shizuku.Shizuku.OnBinderReceivedListener onShizuku = () -> {
-        if (Shell.ready()) { Shell.run(Shell.BLOCK, null); own(true); }
+        if (panelOn(this)) { Shell.run(Shell.BLOCK, null); own(true); }
     };
     private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener onAllowed = (code, result) -> {
-        if (result == android.content.pm.PackageManager.PERMISSION_GRANTED) { Shell.run(Shell.BLOCK, null); own(true); }
+        if (result == android.content.pm.PackageManager.PERMISSION_GRANTED && panelOn(this)) { Shell.run(Shell.BLOCK, null); own(true); }
     };
     /** Shizuku went away: its guard (Shell.BLOCK) gives Android its pull-down back, so Tessel's strip steps aside. */
     private final rikka.shizuku.Shizuku.OnBinderDeadListener onShizukuDead = () -> own(false);
     /** Tessel's strip takes the pull-down: only while Shizuku keeps Android's off. */
     private boolean owned;
+
+    /** Pref "tools_panel" (on by default): Réglages › Hub et notifications can give Android its pull-down back. */
+    static boolean panelOn(android.content.Context c) {
+        return c.getSharedPreferences("tessel", 0).getBoolean("tools_panel", true) && Shell.ready();
+    }
+
+    /** The switch in the settings, at once: Android's pull-down off and Tessel's strip, or the reverse. */
+    void panel(boolean on) {
+        if (!Shell.ready()) return;
+        Shell.run(on ? Shell.BLOCK : Shell.RELEASE, null);
+        own(on);
+        if (!on && shade != null && shade.isOpen()) shade.hide();
+    }
 
     private void own(boolean on) {
         owned = on;
@@ -57,7 +70,7 @@ public class IslandService extends AccessibilityService {
         shade = new Shade(this, wm);
         shade.onToggle = () -> strip.setVisibility(owned && !shade.isOpen() ? View.VISIBLE : View.GONE);
         addStrip(); // before the island, so the island stays on top of it and keeps its taps
-        own(Shell.ready()); // without Shizuku, Android's own pull-down stays
+        own(panelOn(this)); // without Shizuku, or turned off, Android's own pull-down stays
         island = new Island(this, wm);
         island.start();
         volume = new Volume(this);

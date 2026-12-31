@@ -54,6 +54,11 @@ final class Tabs {
     private static String shown(String n) { return n.equals("Apps") ? "Applis" : n.equals("Appels") ? "Manqués" : n; }
 
     static View segmented(Context c, String[] names, String open, java.util.Set<String> lit, java.util.function.Consumer<String> pick) {
+        return segmented(c, names, null, open, lit, pick);
+    }
+
+    /** With icons (the hub's tabs): each part an icon, its word for TalkBack only, the unread dot on its corner. */
+    static View segmented(Context c, String[] names, String[] icons, String open, java.util.Set<String> lit, java.util.function.Consumer<String> pick) {
         float dp = c.getResources().getDisplayMetrics().density;
         LinearLayout row = new LinearLayout(c);
         row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
@@ -77,6 +82,41 @@ final class Tabs {
             String n = names[k];
             boolean on = n.equals(open);
             int index = k;
+            if (icons != null) {
+                android.widget.FrameLayout part = new android.widget.FrameLayout(c);
+                part.setMinimumHeight(Math.round(44 * dp));
+                Today.Icon ic = new Today.Icon(c, icons[k], false);
+                ic.tint = on ? Tile.accentInk : Tile.dim;
+                part.addView(ic, new android.widget.FrameLayout.LayoutParams(Math.round(24 * dp), Math.round(24 * dp), Gravity.CENTER));
+                if (lit.contains(n)) { // something unread: the rows' red dot, on the icon's corner
+                    View dot = new View(c);
+                    android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                    g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                    g.setColor(Tile.ACCENT);
+                    dot.setBackground(g);
+                    android.widget.FrameLayout.LayoutParams dl = new android.widget.FrameLayout.LayoutParams(Math.round(7 * dp), Math.round(7 * dp), Gravity.CENTER);
+                    dl.leftMargin = Math.round(13 * dp);
+                    dl.bottomMargin = Math.round(13 * dp);
+                    part.addView(dot, dl);
+                }
+                if (on) {
+                    android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+                    g.setColor(plate);
+                    g.setCornerRadius(12 * dp);
+                    part.setBackground(g);
+                }
+                part.setSelected(on);
+                part.setContentDescription(L.t(shown(n)) + (lit.contains(n) ? L.t(", non lus") : "") + L.t(", onglet"));
+                part.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                    @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setCollectionItemInfo(android.view.accessibility.AccessibilityNodeInfo.CollectionItemInfo.obtain(0, 1, index, 1, false, on));
+                    }
+                });
+                part.setOnClickListener(v -> pick.accept(n));
+                row.addView(part, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                continue;
+            }
             TextView l = new TextView(c);
             l.setText(L.t(shown(n)));
             l.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);

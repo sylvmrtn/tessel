@@ -1,6 +1,7 @@
 package app.tessel;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Process;
@@ -110,7 +111,7 @@ final class Health {
 
     /**
      * Time in front, by app, between from and to, from Android's events (an app counts from shown to hidden, the screen
-     * going off ends it); the unlock count under the key "". The home (Tessel) and the system's own bars are left out.
+     * going off ends it); the unlock count under the key "". Only the apps of the app list count (counted()).
      */
     static java.util.Map<String, Long> screenTime(Context c, long from, long to) {
         return screenTime(c, from, to, null, 0);
@@ -120,15 +121,27 @@ final class Health {
      * Same, and when days is given, the time in front each day from dayStart (each 24 h, a stretch over midnight
      * split between the two): a week in one read of Android's events rather than one a day.
      */
-    /** Not time spent on the phone: Android Auto drives the car's screen, the keyboard is part of the app typed into,
-     *  Launcher3 is only the recents screen behind Tessel. */
-    private static final java.util.Set<String> NOT_SCREEN = java.util.Set.of("com.google.android.projection.gearhead",
-            "org.futo.inputmethod.latin", "org.futo.voiceinput", "com.android.launcher3");
+    /** Not time spent on the phone: Android Auto drives the car's screen. */
+    private static final java.util.Set<String> NOT_SCREEN = java.util.Set.of("com.google.android.projection.gearhead");
+
+    /** What counts: the apps one can open from the app list. The rest is the system's passing screens (a chooser,
+     *  permissions, the installer, a photo picker, recents behind Tessel) and the keyboards, part of the app typed into. */
+    private static java.util.Set<String> counted(Context c) {
+        java.util.Set<String> in = new java.util.HashSet<>();
+        Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentActivities(main, 0)) in.add(r.activityInfo.packageName);
+        for (android.view.inputmethod.InputMethodInfo m : c.getSystemService(android.view.inputmethod.InputMethodManager.class).getInputMethodList())
+            in.remove(m.getPackageName());
+        in.removeAll(NOT_SCREEN);
+        in.remove(c.getPackageName()); // the home
+        return in;
+    }
 
     static java.util.Map<String, Long> screenTime(Context c, long from, long to, long[] days, long dayStart) {
         java.util.Map<String, Long> out = new java.util.HashMap<>(), open = new java.util.HashMap<>();
+        java.util.Set<String> counted = counted(c);
         java.util.function.BiConsumer<String, long[]> add = (p, ab) -> {
-            if (p.equals(c.getPackageName()) || p.equals("com.android.systemui") || NOT_SCREEN.contains(p)) return;
+            if (!counted.contains(p)) return;
             if (days != null) for (int i = 0; i < days.length; i++) {
                 long s = dayStart + i * 86_400_000L, e = s + 86_400_000L; // shortcut: a DST day is an hour off, fine for bars
                 days[i] += Math.max(0, Math.min(ab[1], e) - Math.max(ab[0], s));

@@ -169,15 +169,17 @@ final class Activities extends ActivitiesStack {    /** Hidden while the drawer,
         if (!now.contains(front)) front = now.isEmpty() ? null : now.get(0);
         boolean had = !shown.isEmpty();
         shown = now;
-        boolean on = front != null && !covered;
+        boolean on = front != null && !covered, rebuilt = false;
         if (on) {
             // Rebuilt only when what it shows changed: another app's notification (a download's progress) leaves it be.
-            if (!signature().equals(drawn) || getVisibility() != VISIBLE) { draw(true); Health.cardBuilds++; }
+            if (!signature().equals(drawn) || getVisibility() != VISIBLE) { draw(true); rebuilt = true; Health.cardBuilds++; }
             else Health.cardSkips++;
             if (!paused) handler.post(tick);
         }
         show(on);
-        if (had != (front != null)) home.activitiesChanged(); // the home makes room for the card, or takes it back
+        // The home makes room for the card, or takes it back; rebuilt, it may be taller (another app, a line more under its title).
+        if (had != (front != null)) home.activitiesChanged();
+        else if (rebuilt) home.activitiesRedrawn();
     }
 
     /** Comes up from the bar, or goes down into it, fading: on a page change, or when its last activity ends. */

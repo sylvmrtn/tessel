@@ -241,7 +241,7 @@ final class Journal {
         float d = h.getResources().getDisplayMetrics().density;
         android.widget.LinearLayout box = new android.widget.LinearLayout(h);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        box.setPadding(0, Math.round(8 * d), 0, 0); // edge to edge, as the rows of "Reçu" below
+        box.setPadding(0, Math.round(14 * d), 0, 0); // edge to edge, as the rows of "Reçu" below; its title as high as theirs
         android.widget.TextView title = Hub.heading(h, L.t("Aujourd'hui"));
         title.setPadding(Math.round(4 * d), 0, 0, Math.round(10 * d)); // on the same line as "Reçu"
         box.addView(title);
@@ -312,13 +312,13 @@ final class Journal {
                     if (now != null) h.tick(now);
                     redraw.run();
                 }));
-                android.widget.TextView t = Hub.label(h, o.optString("t"), 15, done ? Tile.dim : Tile.ink); // a list, not a headline
+                android.widget.TextView t = Hub.label(h, o.optString("t"), 16, done ? Tile.dim : Tile.ink); // a list, as the day's lines
                 if (done) t.setPaintFlags(t.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
                 else if (!deleting) { // its words open it to change, as a tap does in the task list
                     t.setOnClickListener(v -> { String now = h.findEntry(false, parse(ref)); if (now != null) h.openEntry(false, now); });
                     Ui.pressFade(t);
                 }
-                t.setPadding(Math.round(8 * d), 0, 0, 0);
+                t.setPadding(Math.round(18 * d), 0, 0, 0); // the words on the line every plate's start on
                 t.setMinHeight(Math.round(48 * d));
                 t.setGravity(android.view.Gravity.CENTER_VERTICAL);
                 row.addView(t, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
@@ -340,7 +340,7 @@ final class Journal {
             }
             java.util.List<android.view.View> buttons = new java.util.ArrayList<>();
             android.view.View bin = Hub.action(h, "trash", "",
-                    deleting ? L.t("Terminer la suppression") : L.t("Supprimer des tâches"), v -> { deleting = !deleting; redraw.run(); }, 44);
+                    deleting ? L.t("Terminer la suppression") : L.t("Supprimer des tâches"), v -> { deleting = !deleting; redraw.run(); }, Hub.BUTTON_DP);
             if (deleting) Hub.lit(bin);
             buttons.add(bin);
             c.removeAllViews();
@@ -456,7 +456,7 @@ final class Journal {
                     else if (!Memo.play(h, entry.audio, redraw)) h.toast(L.t("Impossible de lire ce mémo"));
                     redraw.run();
                 });
-                if (on) Hub.lit(play);
+                play.setTag("main"); // a memo is for listening: its main action
                 buttons.add(play);
             }
             if (k.equals(NOTE) && raw != null) { // lit while the bar writes into this note; a second tap leaves that mode
@@ -494,14 +494,14 @@ final class Journal {
                                            android.view.View.OnClickListener stop, long end, Runnable redraw) {
         float d = h.getResources().getDisplayMetrics().density;
         java.util.function.IntUnaryOperator px = v -> Math.round(v * d);
-        card.setPadding(px.applyAsInt(16), px.applyAsInt(8), px.applyAsInt(12), px.applyAsInt(12));
+        card.setPadding(px.applyAsInt(Hub.INSET_DP), px.applyAsInt(8), px.applyAsInt(8), px.applyAsInt(Hub.INSET_DP));
         android.widget.LinearLayout box = new android.widget.LinearLayout(h);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
         android.widget.LinearLayout top = new android.widget.LinearLayout(h);
         top.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        top.addView(new Today.Icon(h, "timer", true), new android.widget.LinearLayout.LayoutParams(px.applyAsInt(24), px.applyAsInt(24)));
+        top.addView(new Today.Icon(h, "timer", true), Hub.leadIcon(h));
         android.widget.TextView head = Hub.label(h, kind, 13, Tile.dim);
-        head.setPadding(px.applyAsInt(14), 0, 0, 0);
+        head.setPadding(px.applyAsInt(Hub.AFTER_LEAD_DP), 0, 0, 0);
         top.addView(head, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
         top.addView(Hub.label(h, when, 13, Tile.dim));
         Today.Icon fold = new Today.Icon(h, "up", false);
@@ -519,23 +519,11 @@ final class Journal {
         android.widget.TextView state = Hub.label(h, paused ? L.t("En pause") : L.t("En cours"), 15, Tile.dim);
         state.setPadding(0, 0, 0, px.applyAsInt(10));
         box.addView(state);
-        box.addView(rule(h, 0));
-        android.widget.LinearLayout foot = new android.widget.LinearLayout(h);
-        foot.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        foot.setPadding(0, px.applyAsInt(10), 0, 0);
-        android.widget.LinearLayout clock = new android.widget.LinearLayout(h);
-        clock.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        clock.setMinimumHeight(px.applyAsInt(48));
-        clock.addView(Hub.label(h, L.t("Ouvrir l'Horloge"), 15, Tile.dim));
-        Today.Icon out = new Today.Icon(h, "external", false);
-        out.tint = Tile.dim;
-        out.setPadding(px.applyAsInt(4), px.applyAsInt(4), px.applyAsInt(4), px.applyAsInt(4));
-        clock.addView(out, new android.widget.LinearLayout.LayoutParams(px.applyAsInt(26), px.applyAsInt(26)));
-        clock.setOnClickListener(v -> h.start(new android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_TIMERS), v));
-        foot.addView(clock, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
-        foot.addView(round(h, paused ? "play" : "pause", paused ? L.t("Reprendre") : L.t("Pause"), toggle));
-        foot.addView(round(h, "stop", L.t("Arrêter"), stop));
-        box.addView(foot);
+        // Pause (or resume) is the main action, on the right; stop and the Clock on the left.
+        java.util.List<android.view.View> side = new java.util.ArrayList<>();
+        side.add(round(h, "stop", L.t("Arrêter"), stop));
+        side.add(round(h, "external", L.t("Ouvrir l'Horloge"), v -> h.start(new android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_TIMERS), v)));
+        box.addView(Hub.foot(h, side, round(h, paused ? "play" : "pause", paused ? L.t("Reprendre") : L.t("Pause"), toggle)));
         return box;
     }
 
@@ -549,14 +537,14 @@ final class Journal {
         int hh = Integer.parseInt(t[0]), mm = Integer.parseInt(t[1]), days = o.optInt("days");
         String name = o.optString("d");
         android.view.View.OnClickListener clock = v -> h.start(new android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), v);
-        card.setPadding(px.applyAsInt(16), px.applyAsInt(8), px.applyAsInt(12), px.applyAsInt(12));
+        card.setPadding(px.applyAsInt(Hub.INSET_DP), px.applyAsInt(8), px.applyAsInt(8), px.applyAsInt(Hub.INSET_DP));
         android.widget.LinearLayout box = new android.widget.LinearLayout(h);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
         android.widget.LinearLayout top = new android.widget.LinearLayout(h);
         top.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        top.addView(new Today.Icon(h, "alarm", true), new android.widget.LinearLayout.LayoutParams(px.applyAsInt(24), px.applyAsInt(24)));
+        top.addView(new Today.Icon(h, "alarm", true), Hub.leadIcon(h));
         android.widget.TextView head = Hub.label(h, off ? L.t("Alarme · désactivée") : L.t("Alarme"), 13, Tile.dim);
-        head.setPadding(px.applyAsInt(14), 0, 0, 0);
+        head.setPadding(px.applyAsInt(Hub.AFTER_LEAD_DP), 0, 0, 0);
         top.addView(head, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
         top.addView(Hub.label(h, when, 13, Tile.dim));
         Today.Icon fold = new Today.Icon(h, "up", false);
@@ -583,34 +571,27 @@ final class Journal {
         box.addView(row(h, "calendar", days == 0 ? (today ? L.t("Aujourd'hui · ") : L.t("Demain · ")) + repeat
                 : Character.toUpperCase(repeat.charAt(0)) + repeat.substring(1), clock));
         box.addView(row(h, "pencil", name.isEmpty() ? L.t("Sans nom") : name, clock));
-        box.addView(rule(h, px.applyAsInt(4)));
-        android.widget.LinearLayout foot = new android.widget.LinearLayout(h);
-        foot.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        foot.setPadding(0, px.applyAsInt(10), 0, 0);
-        android.widget.LinearLayout open = new android.widget.LinearLayout(h);
-        open.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        open.setMinimumHeight(px.applyAsInt(48));
-        open.addView(Hub.label(h, L.t("Ouvrir l'Horloge"), 15, Tile.dim));
-        Today.Icon out = new Today.Icon(h, "external", false);
-        out.tint = Tile.dim;
-        out.setPadding(px.applyAsInt(4), px.applyAsInt(4), px.applyAsInt(4), px.applyAsInt(4));
-        open.addView(out, new android.widget.LinearLayout.LayoutParams(px.applyAsInt(26), px.applyAsInt(26)));
-        open.setOnClickListener(clock);
-        foot.addView(open, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
         // The Clock only lets another app dismiss an alarm about to ring: turning one off or deleting it happens there.
-        if (off) foot.addView(round(h, "bell", L.t("Réactiver"), v -> { // a line turned off before this rule
-            h.setAlarm(hh, mm, name, days);
-            set(h, at, "off", false);
-            redraw.run();
-        }));
-        foot.addView(round(h, "trash", L.t("Supprimer"), v -> {
+        // Main, on the right: turn it back on when off, else open the Clock; delete stays on the left.
+        java.util.List<android.view.View> side = new java.util.ArrayList<>();
+        side.add(round(h, "trash", L.t("Supprimer"), v -> {
             set(h, at, "r", "0");
             redraw.run();
             if (off) return;
             h.start(new android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), v);
             h.toast(L.t("Supprime-la dans l'Horloge"));
         }));
-        box.addView(foot);
+        android.view.View openClock = round(h, "external", L.t("Ouvrir l'Horloge"), clock);
+        android.view.View main = openClock;
+        if (off) { // a line turned off before this rule
+            main = round(h, "bell", L.t("Réactiver"), v -> {
+                h.setAlarm(hh, mm, name, days);
+                set(h, at, "off", false);
+                redraw.run();
+            });
+            side.add(openClock);
+        }
+        box.addView(Hub.foot(h, side, main));
         return box;
     }
 
@@ -639,14 +620,14 @@ final class Journal {
                                           java.util.List<android.view.View> buttons) {
         float d = h.getResources().getDisplayMetrics().density;
         java.util.function.IntUnaryOperator px = v -> Math.round(v * d);
-        card.setPadding(px.applyAsInt(16), px.applyAsInt(8), px.applyAsInt(12), px.applyAsInt(12));
+        card.setPadding(px.applyAsInt(Hub.INSET_DP), px.applyAsInt(8), px.applyAsInt(8), px.applyAsInt(Hub.INSET_DP));
         android.widget.LinearLayout box = new android.widget.LinearLayout(h);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
         android.widget.LinearLayout top = new android.widget.LinearLayout(h);
         top.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        top.addView(new Today.Icon(h, icon, true), new android.widget.LinearLayout.LayoutParams(px.applyAsInt(24), px.applyAsInt(24)));
+        top.addView(new Today.Icon(h, icon, true), Hub.leadIcon(h));
         android.widget.TextView t = Hub.label(h, head, 13, Tile.dim);
-        t.setPadding(px.applyAsInt(14), 0, 0, 0);
+        t.setPadding(px.applyAsInt(Hub.AFTER_LEAD_DP), 0, 0, 0);
         t.setSingleLine();
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         top.addView(t, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
@@ -659,16 +640,13 @@ final class Journal {
         box.addView(rule(h, px.applyAsInt(4)));
         box.addView(body);
         if (link == null && buttons.isEmpty()) return box;
-        box.addView(rule(h, 0));
-        android.widget.LinearLayout foot = new android.widget.LinearLayout(h);
-        foot.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        foot.setPadding(0, px.applyAsInt(10), 0, 0);
-        android.widget.LinearLayout out = new android.widget.LinearLayout(h);
-        out.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        out.setMinimumHeight(px.applyAsInt(48));
-        foot.addView(link != null ? Hub.link(h, link, link, go) : out, new android.widget.LinearLayout.LayoutParams(0, -2, 1));
-        for (android.view.View b : buttons) foot.addView(b);
-        box.addView(foot);
+        // The main action on the right: what the card is for (a memo plays, else it opens its app); the rest on the left.
+        java.util.List<android.view.View> side = new java.util.ArrayList<>();
+        android.view.View main = null;
+        for (android.view.View b : buttons) if ("main".equals(b.getTag())) main = b; else side.add(b);
+        android.view.View out = link == null ? null : round(h, "external", link, go);
+        if (main == null) main = out; else if (out != null) side.add(0, out);
+        box.addView(Hub.foot(h, side, main));
         return box;
     }
 
@@ -702,9 +680,9 @@ final class Journal {
         return r;
     }
 
-    /** A 56dp round button, a shade lighter than the card. */
+    /** A round button, a shade lighter than the card, as every foot's in the hub. */
     private static android.view.View round(Home h, String icon, String label, android.view.View.OnClickListener click) {
-        return Hub.action(h, icon, "", label, click, 56); // universal icons (pause, stop, bell, trash): no word, as the mockups
+        return Hub.action(h, icon, "", label, click, Hub.BUTTON_DP); // universal icons (pause, stop, bell, trash): no word, as the mockups
     }
 
     /** A running timer counts down on its card, once a second, while the card is shown. */

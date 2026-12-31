@@ -27,6 +27,9 @@ abstract class HubRows extends HubCards {
 
     TextView text(String s, float sp, int color) { return label(getContext(), s, sp, color); }
 
+    /** The row just read in place, whose dot fades out on its next fill. */
+    String fadingRead;
+
     /** Rows shown open (their whole text and actions), by notification key or kind and time. */
     static final java.util.Set<String> opened = new java.util.HashSet<>();
 
@@ -51,7 +54,7 @@ abstract class HubRows extends HubCards {
     /** A part's title ("Aujourd'hui", "Reçu"), as the day's own: small, dim, its left edge on what it heads. */
     void section(String name, int left) {
         TextView t = heading(getContext(), name);
-        t.setPadding(left, px(26), 0, px(8)); // more room above a part than below its title
+        t.setPadding(left, px(26), 0, px(10)); // more room above a part than below its title; as "Aujourd'hui"
         t.setAccessibilityHeading(true);
         box.addView(t);
         nameLast("part:" + name);
@@ -62,10 +65,7 @@ abstract class HubRows extends HubCards {
         float d = c.getResources().getDisplayMetrics().density;
         LinearLayout plate = new LinearLayout(c);
         plate.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = Tile.soft ? Tile.outline(Math.round(18 * d), 0) : new GradientDrawable();
-        bg.setColor(Tile.tile);
-        bg.setCornerRadius(Math.round(18 * d));
-        plate.setBackground(bg);
+        plate.setBackground(Tile.outline(Math.round(18 * d), 0)); // as the hub's rows: one plate for all
         plate.setClipToOutline(true); // a line's press ripple keeps to the rounded corners
         return plate;
     }
@@ -77,13 +77,14 @@ abstract class HubRows extends HubCards {
         LinearLayout line = new LinearLayout(c);
         line.setGravity(Gravity.CENTER_VERTICAL);
         line.setMinimumHeight(px.applyAsInt(52));
-        line.setPadding(px.applyAsInt(16), px.applyAsInt(10), px.applyAsInt(16), px.applyAsInt(10));
+        line.setPadding(px.applyAsInt(INSET_DP), px.applyAsInt(10), px.applyAsInt(INSET_DP), px.applyAsInt(10));
         FrameLayout col = new FrameLayout(c); // every title starts on the same line
         FrameLayout.LayoutParams lp = lead.getLayoutParams() instanceof FrameLayout.LayoutParams given ? given // an icon brings its size
                 : new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
+        if (lead instanceof Today.Icon) lp.leftMargin = px.applyAsInt(25) - lp.width / 2; // an icon centred in the avatars' column
         col.addView(lead, lp);
-        line.addView(col, new LinearLayout.LayoutParams(px.applyAsInt(58), LinearLayout.LayoutParams.WRAP_CONTENT));
+        line.addView(col, new LinearLayout.LayoutParams(px.applyAsInt(64), LinearLayout.LayoutParams.WRAP_CONTENT)); // words at 14 + 64, as every plate's
         TextView what = label(c, title, 16, Tile.ink);
         what.setTag("big");
         what.setSingleLine();
@@ -107,7 +108,7 @@ abstract class HubRows extends HubCards {
 
     /** The breath between two rows: each row is its own outlined plate, as the settings' panels. */
     void rule() {
-        box.addView(new View(getContext()), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(8)));
+        box.addView(new View(getContext()), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(10))); // as the day's cards
     }
 
     /** One line of the hub, as a conversation list: an avatar (initials, or the app's or kind's icon) with the kind's small badge,
@@ -122,13 +123,13 @@ abstract class HubRows extends HubCards {
                 View r = new View(getContext()); // from where the titles start
                 r.setBackgroundColor(Tile.line);
                 LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(dp)));
-                rl.leftMargin = px(16 + 58);
+                rl.leftMargin = px(INSET_DP + 64);
                 plate.addView(r, rl);
             } else {
                 plate = dayPlate(getContext());
                 plate.setTag("events");
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.bottomMargin = px(8); // the rows' breath
+                lp.bottomMargin = px(10); // the rows' breath
                 box.addView(plate, lp);
                 nameLast("events");
             }
@@ -162,13 +163,33 @@ abstract class HubRows extends HubCards {
         if (i.part != 0 && i.key != null && pending.containsKey(i.key)) return;
         LinearLayout row = new LinearLayout(getContext());
         row.setOrientation(LinearLayout.VERTICAL);
-        row.setPadding(px(14), px(14), px(14), px(14)); // inside its plate
+        row.setPadding(px(INSET_DP), px(INSET_DP), px(INSET_DP), px(INSET_DP)); // inside its plate
         if (i.key != null && !selecting && i.part == 0) swipeAway(row, i);
         if (i.key != null && pending.containsKey(i.key)) undoLine(row, i);
         else fill(row, i);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         box.addView(row, rl);
         nameLast("row:" + id(i));
+        if (stacked(i) && !selecting) { // a closed stack: the edge of the next card shows under it, as a deck
+            View deck = new View(getContext()) {
+                private final android.graphics.Paint line = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                private final android.graphics.RectF r = new android.graphics.RectF();
+                @Override protected void onDraw(android.graphics.Canvas c) {
+                    c.clipRect(0, 0, getWidth(), getHeight()); // the hub doesn't clip its rows (their transitions): this does
+                    line.setStyle(android.graphics.Paint.Style.STROKE);
+                    line.setStrokeWidth(Math.max(1, Math.round(dp)));
+                    line.setColor(Tile.line);
+                    float in = line.getStrokeWidth() / 2;
+                    r.set(in, -px(40), getWidth() - in, getHeight() - in); // its top hidden behind the row: only its rounded bottom shows
+                    c.drawRoundRect(r, px(16), px(16), line);
+                }
+            };
+            deck.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, px(7));
+            dl.leftMargin = dl.rightMargin = px(12);
+            box.addView(deck, dl);
+            nameLast("deck:" + id(i));
+        }
     }
 
     /** A row's content, rebuilt in place when it opens or closes: the list around it stays as it is. */
@@ -186,6 +207,7 @@ abstract class HubRows extends HubCards {
         int unreadAll = 0;
         for (Item m : all) if (m.unread) unreadAll += m.many;
         LinearLayout top = new LinearLayout(getContext());
+        top.setGravity(Gravity.CENTER_VERTICAL); // a title alone sits level with the avatar, not on its top edge
         boolean chosen = selecting && allPicked(all);
         int[] pad = {row.getPaddingLeft(), row.getPaddingTop(), row.getPaddingRight(), row.getPaddingBottom()};
         row.setBackground(chosen ? chosenPlate() : Tile.outline(px(18), 0)); // its own plate, as a settings panel
@@ -199,11 +221,12 @@ abstract class HubRows extends HubCards {
         LinearLayout head = new LinearLayout(getContext());
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView name = text(i.who, 18, Tile.ink);
-        name.setTypeface(Ui.face(unreadAll > 0 ? 600 : 400)); // bold while unread, as a mail list
+        boolean fading = id.equals(fadingRead) && unreadAll == 0; // just read here: the dot fades, then the name lightens
+        name.setTypeface(Ui.face(unreadAll > 0 || fading ? 600 : 400)); // bold while unread, as a mail list
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
         head.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        TextView when = text(time(i.at), 14, Tile.dim);
+        TextView when = text(time(i.at), 13, Tile.dim); // as every plate's time
         when.setPadding(px(10), 0, 0, 0);
         head.addView(when);
         if (unreadAll > 1) { // several messages: their number on an accent pill, where the dot goes
@@ -220,7 +243,7 @@ abstract class HubRows extends HubCards {
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, px(20));
             dl.leftMargin = px(8);
             head.addView(n, dl);
-        } else if (unreadAll > 0) {
+        } else if (unreadAll > 0 || fading) {
             View dot = new View(getContext());
             GradientDrawable g = new GradientDrawable();
             g.setShape(GradientDrawable.OVAL);
@@ -229,11 +252,18 @@ abstract class HubRows extends HubCards {
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(px(8), px(8));
             dl.leftMargin = px(8);
             head.addView(dot, dl);
+            if (fading) { // the hub may redraw meanwhile (the badges recount): the new row fades it on, until it is done
+                dot.animate().alpha(0f).scaleX(0f).scaleY(0f).setDuration(Ui.T_CLOSE).withEndAction(() -> {
+                    fadingRead = null;
+                    head.removeView(dot);
+                    name.setTypeface(Ui.face(400));
+                }).start();
+            }
         }
         words.addView(head);
         if (!TextUtils.isEmpty(i.preview)) {
             TextView text = text(i.preview, 16, Tile.mix(Tile.ink, Tile.bg, 0.82f));
-            text.setMaxLines(open && !closed ? 30 : 2);
+            text.setMaxLines(open && !closed ? 30 : unreadAll > 0 ? 2 : 1); // what was seen, on one line: the new reads first
             text.setEllipsize(TextUtils.TruncateAt.END);
             text.setPadding(0, px(3), 0, 0);
             words.addView(text);
@@ -242,37 +272,41 @@ abstract class HubRows extends HubCards {
         String meta = i.kind.equals(CALLS) || i.kind.equals(APPS) || i.kind.equals(AGENDA) ? (i.source != null ? i.source : kind)
                 : i.source != null && !i.source.equals(kind) ? i.source + " · " + kind : kind;
         if (closed) meta += " · " + countLine(i);
-        TextView src = text(meta, 13, Tile.dim);
-        src.setSingleLine();
-        src.setEllipsize(TextUtils.TruncateAt.END);
-        src.setPadding(0, px(3), 0, 0);
-        words.addView(src);
+        // The avatar already says the app (its icon, or its badge on a person): the line only for what it adds, a stack's
+        // count, or a person without the app's badge. TalkBack still hears it whole (below).
+        boolean shown = person ? i.badge != null || appIcon(getContext(), i.pkg, px(16)) != null : appIcon(getContext(), i.pkg, px(46)) != null;
+        boolean says = closed || !shown;
+        if (says) {
+            TextView src = text(closed ? countLine(i) : meta, 13, Tile.dim);
+            src.setSingleLine();
+            src.setEllipsize(TextUtils.TruncateAt.END);
+            src.setPadding(0, px(3), 0, 0);
+            words.addView(src);
+        }
         top.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         row.addView(top);
 
         if (open && !closed) {
-            // Round icon buttons, icons before words (the user's rule); aligned with the text. Each says its words to TalkBack.
-            LinearLayout acts = new LinearLayout(getContext());
-            acts.setPadding(px(64), px(8), 0, 0);
-            java.util.function.BiConsumer<View, Boolean> add = (b, first) -> {
-                LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                if (!first) bl.leftMargin = px(12);
-                acts.addView(b, bl);
-            };
-            if (i.reply != null) add.accept(action(getContext(), "reply", "", L.t("Réponse à ") + i.who, v -> replyBox(row, i), 44), true);
+            // The foot every open plate shares: Ignore on the left, the main action on the right (reply, else open or call back).
+            java.util.List<View> side = new java.util.ArrayList<>();
+            View main = null;
+            if (i.key != null && i.part == 0) side.add(action(getContext(), "trash", "", L.t("Ignorer"), v -> dismiss(row, i), BUTTON_DP));
+            View go = null;
             if (i.open != null) {
-                String go = i.kind.equals(CALLS) ? L.t("Rappeler ") + i.who : i.kind.equals(AGENDA) ? L.t("Ouvrir l'agenda")
+                String say = i.kind.equals(CALLS) ? L.t("Rappeler ") + i.who : i.kind.equals(AGENDA) ? L.t("Ouvrir l'agenda")
                         : i.source != null ? L.t("Ouvrir ") + i.source : L.t("Ouvrir");
-                add.accept(action(getContext(), i.kind.equals(CALLS) ? "phone" : "external", "", go, i.open, 44), acts.getChildCount() == 0);
+                go = action(getContext(), i.kind.equals(CALLS) ? "phone" : "external", "", say, i.open, BUTTON_DP);
             }
-            if (i.key != null && i.part == 0) // what the swipe does, in sight
-                add.accept(action(getContext(), "trash", "", L.t("Ignorer"), v -> dismiss(row, i), 44), acts.getChildCount() == 0);
-            if (acts.getChildCount() > 0) row.addView(acts);
+            if (i.reply != null) {
+                main = action(getContext(), "reply", "", L.t("Réponse à ") + i.who, v -> replyBox(row, i), BUTTON_DP);
+                if (go != null) side.add(go);
+            } else main = go;
+            if (main != null || !side.isEmpty()) row.addView(foot(getContext(), side, main));
         }
         Runnable toggle = () -> {
             if (!opened.remove(id)) {
                 opened.add(id);
-                if (i.unread) markRead(java.util.Collections.singletonList(i)); // read in place: the dot goes
+                if (i.unread) { fadingRead = id; markRead(java.util.Collections.singletonList(i)); } // read in place: the dot fades
             }
             android.transition.TransitionManager.beginDelayedTransition(box, new android.transition.ChangeBounds()
                     .setDuration(Ui.T_OPEN).setInterpolator(Ui.SPRING));

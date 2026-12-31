@@ -130,6 +130,148 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
     /** The rows, rules and stack heads, by name: what a stack's opening and closing moves. */
     private final java.util.Set<String> names = new java.util.HashSet<>();
 
+    /** Read while the hub is open: it stays in "Nouveau" until the hub closes, so a row opened does not jump away. */
+    private final java.util.Set<String> readHere = new java.util.HashSet<>();
+
+    private boolean isNew(Item i) {
+        if (unreadIn(i)) return true;
+        for (Item m : i.group != null ? i.group : java.util.Collections.singletonList(i)) if (readHere.contains(readId(m))) return true;
+        return false;
+    }
+
+    /** The digest's line is open on what waits (kept while Tessel runs). */
+    private static boolean digestOpen;
+
+    /** What waits for the digest: the apps' icons, how many, and when; open, the notifications themselves and
+     *  "Voir maintenant" on the right. In "count" mode the line alone, a tap bringing them in now. */
+    private View digestPlate(Item d) {
+        boolean peek = !"count".equals(getContext().getSharedPreferences("tessel", 0).getString(Digest.SHOW, "peek"));
+        java.util.List<StatusBarNotification> held = Badges.heldList();
+        LinearLayout plate = dayPlate(getContext());
+        // The lead: up to three apps' icons, overlapping, each ringed with the background so they read apart.
+        android.widget.FrameLayout stack = new android.widget.FrameLayout(getContext());
+        java.util.List<String> pkgs = new ArrayList<>();
+        for (StatusBarNotification s : held) if (!pkgs.contains(s.getPackageName())) pkgs.add(s.getPackageName());
+        int n = Math.min(3, pkgs.size()), size = px(24), step = px(13);
+        for (int k = n - 1; k >= 0; k--) {
+            android.widget.ImageView ic = new android.widget.ImageView(getContext());
+            ic.setImageDrawable(appIcon(getContext(), pkgs.get(k), size));
+            GradientDrawable ring = new GradientDrawable();
+            ring.setShape(GradientDrawable.OVAL);
+            ring.setColor(Tile.bg);
+            ic.setBackground(ring);
+            ic.setPadding(px(2), px(2), px(2), px(2));
+            android.widget.FrameLayout.LayoutParams il = new android.widget.FrameLayout.LayoutParams(size + px(4), size + px(4));
+            il.leftMargin = k * step;
+            stack.addView(ic, il);
+        }
+        android.widget.FrameLayout.LayoutParams sl = new android.widget.FrameLayout.LayoutParams(size + px(4) + (n - 1) * step, size + px(4));
+        sl.leftMargin = Math.max(0, px(25) - sl.width / 2); // centred in the avatars' column, as the icons below
+        stack.setLayoutParams(sl);
+        int count = Integer.parseInt(d.who);
+        LinearLayout line = dayLine(getContext(), stack, count + L.t(" en attente"), L.t("à ") + d.preview);
+        if (peek) {
+            Today.Icon f = new Today.Icon(getContext(), digestOpen ? "up" : "down", false);
+            f.tint = Tile.dim;
+            f.setPadding(px(4), px(4), 0, px(4));
+            line.addView(f, new LinearLayout.LayoutParams(px(26), px(24)));
+        }
+        plate.addView(line);
+        Runnable now = () -> { Digest.open(getContext()); digestOpen = false; Badges.recount(); refresh(); };
+        if (peek && digestOpen) {
+            LinearLayout list = new LinearLayout(getContext());
+            list.setOrientation(LinearLayout.VERTICAL);
+            list.setPadding(px(INSET_DP), 0, px(INSET_DP), 0);
+            for (StatusBarNotification s : held.subList(0, Math.min(8, held.size()))) { // a look, not the list: the digest is for that
+                Notification nt = s.getNotification();
+                CharSequence who = Badges.with(nt), what = nt.extras.getCharSequence(Notification.EXTRA_TEXT);
+                String app = home.appLabel(s.getPackageName());
+                LinearLayout r = new LinearLayout(getContext());
+                r.setGravity(Gravity.CENTER_VERTICAL);
+                r.setPadding(0, px(8), 0, px(8));
+                android.widget.ImageView ic = new android.widget.ImageView(getContext());
+                ic.setImageDrawable(appIcon(getContext(), s.getPackageName(), px(20)));
+                LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(px(20), px(20));
+                il.leftMargin = px(15);
+                il.rightMargin = px(29); // the words on the line's title (14 + 64)
+                r.addView(ic, il);
+                TextView t = text((who == null ? app : who) + (what == null ? "" : " · " + what), 14, Tile.ink);
+                t.setSingleLine();
+                t.setEllipsize(TextUtils.TruncateAt.END);
+                r.addView(t, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                r.setContentDescription(app + ", " + t.getText());
+                list.addView(r);
+            }
+            if (held.size() > 8) list.addView(text(L.t("et ") + (held.size() - 8) + L.t(" de plus"), 13, Tile.dim));
+            plate.addView(list);
+            LinearLayout foot = foot(getContext(), new ArrayList<>(), action(getContext(), "check-all", "", L.t("Voir maintenant"), v -> now.run(), BUTTON_DP));
+            foot.setPadding(px(INSET_DP), 0, px(INSET_DP), px(INSET_DP));
+            plate.addView(foot);
+        }
+        plate.setOnClickListener(v -> {
+            if (!peek) { now.run(); return; }
+            digestOpen = !digestOpen;
+            android.transition.TransitionManager.beginDelayedTransition((android.view.ViewGroup) getRootView(),
+                    new android.transition.ChangeBounds().setDuration(Ui.T_OPEN).setInterpolator(Ui.SPRING));
+            refresh();
+        });
+        plate.setContentDescription(count + L.t(" notifications pour le résumé de ") + d.preview
+                + (peek ? (digestOpen ? L.t(", ouvert") : L.t(", fermé")) : L.t(", toucher pour les voir maintenant")));
+        return plate;
+    }
+
+    /** The line under the title: what waits; null while choosing. */
+    private TextView waiting;
+
+    /** The code's plate: the app and when, the code large in figures, and Copy, the main action, on the right. */
+    private View codePlate(Item i, String code) {
+        LinearLayout plate = new LinearLayout(getContext());
+        plate.setGravity(Gravity.CENTER_VERTICAL);
+        plate.setPadding(px(INSET_DP), px(INSET_DP), px(INSET_DP), px(INSET_DP));
+        plate.setBackground(Tile.outline(px(18), 0));
+        Today.Icon key = new Today.Icon(getContext(), "lock", true);
+        plate.addView(key, leadIcon(getContext()));
+        LinearLayout words = new LinearLayout(getContext());
+        words.setOrientation(LinearLayout.VERTICAL);
+        words.setPadding(px(AFTER_LEAD_DP), 0, px(8), 0);
+        TextView head = text(L.t("Code · ") + (i.source != null ? i.source : i.who) + " · " + time(i.at), 13, Tile.dim);
+        head.setSingleLine();
+        head.setEllipsize(TextUtils.TruncateAt.END);
+        words.addView(head);
+        TextView big = text(Calc.grouped(code), 28, Tile.ink);
+        big.setTypeface(Ui.face(600));
+        big.setFontFeatureSettings("tnum");
+        words.addView(big);
+        plate.addView(words, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        View copy = action(getContext(), "copy", "", L.t("Copier le code ") + code, null, BUTTON_DP);
+        Today.Icon b = (Today.Icon) ((LinearLayout) copy).getChildAt(0);
+        ((GradientDrawable) b.getBackground()).setColor(Tile.ink); // the main action, filled, as every foot's
+        b.tint = Tile.bg;
+        copy.setOnClickListener(v -> {
+            android.content.ClipData d = android.content.ClipData.newPlainText(IslandAlerts.CODE_LABEL, code);
+            android.os.PersistableBundle extras = new android.os.PersistableBundle();
+            extras.putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true); // kept out of the keyboard's previews
+            d.getDescription().setExtras(extras);
+            android.content.ClipboardManager cm = getContext().getSystemService(android.content.ClipboardManager.class);
+            cm.setPrimaryClip(d);
+            b.name = "check";
+            b.invalidate();
+            Ui.buzz(v, android.view.HapticFeedbackConstants.CONFIRM);
+            v.announceForAccessibility(L.t("Code copié"));
+            v.postDelayed(() -> { // gone from the clipboard after a minute, if it is still the code
+                try {
+                    android.content.ClipData now = cm.getPrimaryClip();
+                    if (now != null && IslandAlerts.CODE_LABEL.contentEquals(now.getDescription().getLabel())) cm.clearPrimaryClip();
+                } catch (RuntimeException ignored) {
+                }
+            }, 60_000);
+        });
+        plate.addView(copy, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        if (i.open != null) plate.setOnClickListener(i.open);
+        plate.setContentDescription(L.t("Code ") + code + ", " + (i.source != null ? i.source : i.who));
+        return plate;
+    }
+
     void nameLast(String n) {
         View v = box.getChildAt(box.getChildCount() - 1);
         v.setTransitionName(n);
@@ -190,9 +332,13 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
         bar.setPadding(px(4), px(2), 0, px(14));
         if (selecting) {
             selHead = head;
+            waiting = null;
             head.setText(picked.isEmpty() ? L.t("choisir") : String.valueOf(picked.size()));
             head.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); // TalkBack says the count as it changes
-            bar.addView(head, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            // Five buttons beside it: the word shrinks to stay on one line ("choi-sir" split over two at 34 sp).
+            head.setMaxLines(1);
+            head.setAutoSizeTextTypeUniformWithConfiguration(20, 34, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
+            bar.addView(head, new LinearLayout.LayoutParams(0, px(48), 1)); // auto-size needs a height
             allBtn = round("checklist", "", v -> pickAll());
             bar.addView(allBtn);
             readAll = round("check-all", L.t("Marquer comme lu"), v -> readPicked()); // ✓✓: read, as message receipts
@@ -203,8 +349,16 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
             bar.addView(trash);
             bar.addView(round("close", L.t("Terminer la sélection"), v -> endSelect()));
         } else {
-            bar.addView(head, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-            readAll = round("checklist", L.t("Choisir des notifications"), v -> fold(false, () -> { selecting = true; picked.clear(); refresh(); }));
+            // Under the title, what waits: "3 nouvelles · 1 appel manqué", filled once the rows are counted (below).
+            LinearLayout titles = new LinearLayout(getContext());
+            titles.setOrientation(LinearLayout.VERTICAL);
+            titles.addView(head);
+            waiting = text("", 14, Tile.dim);
+            waiting.setPadding(px(2), 0, 0, 0);
+            waiting.setVisibility(GONE);
+            titles.addView(waiting);
+            bar.addView(titles, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            readAll = round("check", L.t("Choisir des notifications"), v -> fold(false, () -> { selecting = true; picked.clear(); refresh(); }));
             bar.addView(readAll);
             bar.addView(round("settings", L.t("Réglages de Tessel"), v -> home.openSettings()));
         }
@@ -217,6 +371,7 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
         View tabsView = tabs(java.util.Set.of());
         if (!low) box.addView(tabsView); // else last, pinned above the bar (pin())
         // Opening or closing a card (the day's tasks) grows or shrinks it, and the rows below follow, as a stack does.
+        int codeAt = box.getChildCount(); // a one-time code goes here, above the day (below)
         View day = tab.equals(ALL) && !selecting ? home.today(() -> fold(false, this::refresh)) : null; // what you set today, above what came in
         if (day != null) {
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -231,11 +386,27 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
 
         List<Item> hints = new ArrayList<>();
         List<Item> items = gather(hints);
+        // A one-time code that just came: first, on its own plate, Copy on the right; its row leaves the list meanwhile.
+        if (tab.equals(ALL) && !selecting) for (Item i : items) {
+            String code = i.key == null || i.key.startsWith(CALL) || System.currentTimeMillis() - i.at > 10 * 60_000L ? null
+                    : Calc.code(i.who + " " + i.preview);
+            if (code == null) continue;
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            cl.topMargin = px(12);
+            View plate = codePlate(i, code);
+            plate.setTransitionName("code");
+            names.add("code");
+            box.addView(plate, codeAt, cl);
+            items.remove(i);
+            break;
+        }
         drawnSig = signature(items, hints);
         java.util.Set<String> seen = seen();
         shownItems.clear();
         java.util.Set<String> lit = new java.util.HashSet<>(); // the tabs holding something unread, marked with a dot
-        for (Item i : hints) row(i);
+        Item digest = null; // what waits for the digest: its own line, at the end
+        for (Item i : hints) if (DIGEST.equals(i.kind)) digest = i; else row(i);
+        hints.remove(digest);
         List<Item> visible = new ArrayList<>();
         for (Item i : items) {
             if (i.unread && seen.contains(readId(i))) i.unread = false; // read here, in the hub
@@ -255,13 +426,22 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
             if (h.group == null) { h.group = new ArrayList<>(); h.group.add(h); }
             h.group.add(i);
         }
-        // Two named parts: what is planned today (tasks, timers, alarms, events), then what came in.
-        boolean planned = day != null, received = false;
+        // Named parts: what is planned today (tasks, timers, alarms, events), then what came in, unread first ("Nouveau"),
+        // then what was already seen ("Plus tôt"), each in its own order.
+        List<Item> fresh = new ArrayList<>(), older = new ArrayList<>(), plans = new ArrayList<>();
+        for (Item i : lines) (AGENDA.equals(i.kind) || pinned(i) ? plans : isNew(i) ? fresh : older).add(i);
+        lines = new ArrayList<>(plans);
+        lines.addAll(fresh);
+        lines.addAll(older);
+        boolean planned = day != null, both = !fresh.isEmpty() && !older.isEmpty(), newTitled = false, oldTitled = false;
         for (Item i : lines) {
             boolean plan = AGENDA.equals(i.kind) || pinned(i);
             if (plan && !planned) { section(L.t("Aujourd'hui"), px(4)); planned = true; }
-            boolean titled = !plan && planned && !received;
-            if (titled) { section(L.t("Reçu"), px(4)); received = true; }
+            boolean unread = !plan && isNew(i), titled = false;
+            if (!plan && (planned || both)) { // a title only where there is something to tell apart
+                if (unread && !newTitled) { section(L.t("Nouveau"), px(4)); newTitled = titled = true; }
+                else if (!unread && !oldTitled) { section(L.t("Plus tôt"), px(4)); oldTitled = titled = true; }
+            }
             boolean plate = AGENDA.equals(i.kind) || !shownItems.isEmpty() && AGENDA.equals(shownItems.get(shownItems.size() - 1).kind);
             if (!shownItems.isEmpty() && !plate && !titled) { rule(); nameLast("rule:" + id(i)); } // a card, or a part's title, needs no line
             if (i.group != null && openStacks.contains(stackKey(i))) {
@@ -276,6 +456,21 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
                 nameLast("gap:" + stackKey(i));
             } else row(i);
             if (i.group != null) shownItems.addAll(i.group); else shownItems.add(i);
+        }
+        if (digest != null && !selecting && (tab.equals(ALL) || tab.equals(APPS))) {
+            section(L.t("Pour le résumé"), px(4));
+            box.addView(digestPlate(digest));
+            nameLast("digest");
+            hints.add(digest);
+        }
+        if (waiting != null && !selecting) { // the head's line: what is new, the missed calls apart
+            int news = 0, missed = 0;
+            for (Item i : items) if (i.unread && !AGENDA.equals(i.kind)) { if (CALLS.equals(i.kind)) missed++; else news += i.many; }
+            List<String> says = new ArrayList<>();
+            if (news > 0) says.add(news + L.t(news > 1 ? " nouvelles" : " nouvelle"));
+            if (missed > 0) says.add(missed + L.t(missed > 1 ? " appels manqués" : " appel manqué"));
+            waiting.setText(String.join(" · ", says));
+            waiting.setVisibility(says.isEmpty() ? GONE : VISIBLE);
         }
         lit.remove(tab);
         lit.remove(ALL);
@@ -377,12 +572,14 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
             count.setText(unread + L.t(unread == 1 ? L.t(" non lu") : L.t(" non lus")));
             count.setVisibility(GONE); // each row says its own: a dot, or its number of messages
         }
-        boolean on = selecting ? !picked.isEmpty() : !shownItems.isEmpty();
-        for (View b : new View[]{readAll, selecting ? trash : null, selecting ? snoozeBtn : null}) if (b != null) {
+        boolean any = false; // something to choose: an event is the calendar's, not the hub's
+        for (Item i : shownItems) if (!AGENDA.equals(i.kind)) { any = true; break; }
+        if (!selecting && readAll != null) { readAll.setVisibility(any ? VISIBLE : GONE); return; } // no notification, no Choose
+        boolean on = !picked.isEmpty();
+        for (View b : new View[]{readAll, trash, snoozeBtn}) if (b != null) {
             b.setEnabled(on);
             b.setAlpha(on ? 1 : 0.35f);
         }
-        // nothing to choose: dimmed above (the header keeps its shape from one tab to the next)
     }
     /** Read state goes by notification: a conversation's messages are read together, as Android keeps them. */
     private static String readId(Item i) { return i.key != null ? i.key : id(i); }
@@ -395,6 +592,7 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
         boolean was = open;
         open = isShown() && getWindowVisibility() == VISIBLE;
         if (open && !was) Island.hubOpened();
+        if (!open && was) readHere.clear(); // back next time, what was read sits in "Plus tôt"
     }
 
     @Override protected void onWindowVisibilityChanged(int visibility) {
@@ -428,7 +626,7 @@ final class Hub extends HubRows {    /** The apps whose notifications the hub le
     void markRead(List<Item> read) {
         java.util.Set<String> keep = new java.util.HashSet<>(), old = seen();
         for (Item i : shownItems) if (old.contains(readId(i))) keep.add(readId(i)); // forget what has left the hub
-        for (Item i : read) { keep.add(readId(i)); i.unread = false; }
+        for (Item i : read) { keep.add(readId(i)); i.unread = false; readHere.add(readId(i)); }
         getContext().getSharedPreferences("hub_seen", Context.MODE_PRIVATE).edit().putStringSet("ids", keep).apply();
         counted();
         Badges.recount(); // read here, read everywhere: the apps' badges

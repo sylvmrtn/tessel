@@ -178,7 +178,7 @@ final class Tile extends View {
         line = night ? 0xFF242424 : 0xFFDADADA;
         edge = night ? EDGE_ON_BLACK : 0xFFB4B4B4;
         ink = night ? 0xFFF2F2F2 : 0xFF111111;
-        dim = night ? 0xFF8A8A8A : 0xFF5E5E5E;
+        dim = night ? 0xFF9A9A9A : 0xFF5E5E5E; // night: 6:1 on a tile, the Soft surfaces' lighter tops included (0x8A fell near 4.5:1)
         ACCENT = plus ? prefs.getInt("accent", 0xFFD71921) : 0xFFD71921;
         Ui.family(plus ? prefs.getString("font", "geist") : "geist", c.getAssets());
         Ui.h24 = Today.h24(c);

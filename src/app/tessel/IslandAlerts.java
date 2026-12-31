@@ -43,7 +43,7 @@ abstract class IslandAlerts extends IslandTimer {
         } catch (RuntimeException ignored) {
         }
     }
-    private static final String CODE_LABEL = "Code (Tessel)";
+    static final String CODE_LABEL = "Code (Tessel)"; // the hub's code plate copies under it too
     android.app.PendingIntent answer, decline;
     android.graphics.drawable.Drawable callIcon;
     final Runnable alertTimeout = () -> expand(false);

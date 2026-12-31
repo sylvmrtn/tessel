@@ -82,7 +82,10 @@ abstract class HubSources extends HubBase {
     }
 
     /** The chosen notifications leave the hub and come back later, as new: in an hour, this evening or tomorrow morning. */
-    void laterPicked() {
+    void laterPicked() { later(pickedItems(), this::endSelect); }
+
+    /** These notifications leave the hub and come back later, as new; then `after` (end the choice, or redraw). */
+    void later(List<Item> items, Runnable after) {
         java.util.Calendar c = java.util.Calendar.getInstance();
         int hour = c.get(java.util.Calendar.HOUR_OF_DAY);
         long now = c.getTimeInMillis();
@@ -100,7 +103,7 @@ abstract class HubSources extends HubBase {
                     android.content.SharedPreferences back = getContext().getSharedPreferences(LATER, 0);
                     android.content.SharedPreferences.Editor ed = back.edit();
                     for (String old : back.getAll().keySet()) if (back.getLong(old, 0) < now - 86_400_000L) ed.remove(old); // came back long ago
-                    for (Item i : pickedItems()) {
+                    for (Item i : items) {
                         // calls come from the call log, timers and events are the day's: only real notifications sleep
                         if (i.key == null || i.key.startsWith(CALL) || pinned(i) || !done.add(i.key)) continue;
                         gone.put(i.key, android.os.SystemClock.uptimeMillis());
@@ -109,7 +112,7 @@ abstract class HubSources extends HubBase {
                     }
                     ed.apply();
                     Badges.recount();
-                    endSelect();
+                    after.run();
                     d.dismiss();
                 }).show();
     }
@@ -195,7 +198,8 @@ abstract class HubSources extends HubBase {
 
     /** Tous · Messages · Appels · Mails · Apps: a segmented capsule, the open one lit in the accent. */
     View tabs(java.util.Set<String> lit) {
-        View t = Tabs.segmented(getContext(), TABS, tab, lit, n -> {
+        // Icons, as the user's rule wants (their words stay for TalkBack): all, messages, missed calls, mail, apps.
+        View t = Tabs.segmented(getContext(), TABS, new String[]{"hub", "message", "phone-missed", "mail", "bell"}, tab, lit, n -> {
             if (n.equals(tab)) return;
             Ui.buzz(this, android.view.HapticFeedbackConstants.SEGMENT_TICK); // as the settings' choices
             fold(false, () -> { tab = n; refresh(); });
@@ -316,10 +320,12 @@ abstract class HubSources extends HubBase {
         // Apps chosen in the settings go to their tab; the others, Tessel sorts by what each notification says it is.
         android.content.SharedPreferences prefs = getContext().getSharedPreferences("tessel", 0);
         int held = Badges.held();
-        long next = Digest.next(prefs, System.currentTimeMillis());
-        if (held > 0) hints.add(hint(APPS, held + L.t(held == 1 ? " notification attend le résumé de " : " notifications attendent le résumé de ")
-                        + (android.text.format.DateUtils.isToday(next) ? "" : L.t("demain ")) + new java.text.SimpleDateFormat("H", L.locale()).format(new java.util.Date(next)) + " h",
-                L.t("voir maintenant"), v -> { Digest.open(getContext()); Badges.recount(); refresh(); }));
+        if (held > 0 && !"none".equals(prefs.getString(Digest.SHOW, "peek"))) { // drawn apart, at the end (Hub.digestPlate)
+            long next = Digest.next(prefs, System.currentTimeMillis());
+            Item d = hint(DIGEST, String.valueOf(held), (android.text.format.DateUtils.isToday(next) ? "" : L.t("demain "))
+                    + new java.text.SimpleDateFormat("H", L.locale()).format(new java.util.Date(next)) + " h", null);
+            hints.add(d);
+        }
         dropCallNotifications(prefs.getStringSet(HIDDEN_CALLS, java.util.Set.of())); // swiped before the Phone app posted
         for (StatusBarNotification sbn : Badges.list()) {
             if (gone(sbn.getKey())) continue; // dismissed, Android not done dropping it yet
@@ -387,6 +393,13 @@ abstract class HubSources extends HubBase {
         }
         timers(out);
         alarm(out);
+    }
+
+    /** Something unread in it: the row, or any row of its stack. */
+    static boolean unreadIn(Item i) {
+        if (i.group == null) return i.unread;
+        for (Item m : i.group) if (m.unread) return true;
+        return false;
     }
 
     static boolean pinned(Item i) { return "timer".equals(i.badge) || "alarm".equals(i.badge); }
@@ -492,9 +505,18 @@ abstract class HubSources extends HubBase {
 
     // ---------- Views ----------
 
+    /**
+     * When it came, as one says it: "à l'instant", "il y a 12 min", then the hour today, "hier", the day this week,
+     * else the date. An hour alone ("04:15") on yesterday's notification would read as today's.
+     */
     static String time(long at) {
-        return DateUtils.isToday(at) ? new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at))
-                : new SimpleDateFormat("EEE d", L.locale()).format(new Date(at)).replace(".", "");
+        long ago = System.currentTimeMillis() - at;
+        if (ago >= 0 && ago < 60_000) return L.t("à l'instant");
+        if (ago >= 0 && ago < 3_600_000) return String.format(L.locale(), L.t("il y a %d min"), ago / 60_000);
+        if (DateUtils.isToday(at)) return new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
+        if (DateUtils.isToday(at + 86_400_000L)) return L.t("hier");
+        if (ago >= 0 && ago < 6 * 86_400_000L) return new SimpleDateFormat("EEEE", L.locale()).format(new Date(at));
+        return new SimpleDateFormat("d MMM", L.locale()).format(new Date(at)).replace(".", "");
     }
 
     /** Notifications put off with "Plus tard": key → when they come back. */
