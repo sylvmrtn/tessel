@@ -191,13 +191,13 @@ abstract class HubCards extends HubSources {
     static final float LONG = 0.6f;
 
     /** A notification row slides to the right with the finger: past Ui.COMMIT of the width (or flicked) its short action,
-     *  past LONG its long one; which is which, prefs "hub_swipe" (Setup). To the left, the hub closes (HomeSearch). */
+     *  past LONG its long one; prefs "hub_swipe" (Setup) names the short one, the long does the other. To the left, the hub closes (HomeSearch). */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     void swipeAway(LinearLayout row, Item i) {
         Ui.action(row, L.t("Ignorer"), () -> dismiss(row, i)); // TalkBack: the swipe
         // "Plus tard" for a real notification only (calls, timers and events are not Android's to put off).
         boolean sleeps = !i.key.startsWith(CALL) && !pinned(i);
-        boolean longLater = "later".equals(getContext().getSharedPreferences("tessel", 0).getString("hub_swipe", "dismiss"));
+        boolean longLater = !"later".equals(getContext().getSharedPreferences("tessel", 0).getString("hub_swipe", "dismiss")); // the choice is the swipe's, short or flicked
         java.util.function.Function<Float, Boolean> later = dx -> sleeps && longLater == Math.abs(dx) > row.getWidth() * LONG; // what letting go here does
         java.util.List<Item> all = i.group != null && stacked(i) ? i.group : java.util.Collections.singletonList(i);
         if (sleeps) Ui.action(row, L.t("Plus tard"), () -> later(all, this::refresh));

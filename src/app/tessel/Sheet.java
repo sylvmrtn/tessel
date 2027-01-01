@@ -418,6 +418,7 @@ final class Sheet {
         if (other != null) s.setNeutralButton(otherWord, (d, w) -> other.run());
         Dialog d = s.setNegativeButton(L.t("Annuler"), null).show();
         e.setOnEditorActionListener((v, action, ev) -> {
+            if (ev != null && ev.getAction() != android.view.KeyEvent.ACTION_DOWN) return true; // a hardware Enter comes twice: once
             ok.accept(e.getText().toString().trim());
             d.dismiss();
             return true;

@@ -326,7 +326,7 @@ final class Ask {
     /** The conversation outlives the home: written after each answer, read when the window is first made. */
     private void save() {
         JSONArray a = new JSONArray();
-        for (String[] m : said.subList(Math.max(0, said.size() - 40), said.size())) a.put(new JSONArray().put(m[0]).put(m[1]));
+        for (String[] m : Keep.last(said, Keep.of(home, Keep.CHAT))) a.put(new JSONArray().put(m[0]).put(m[1]));
         home.getSharedPreferences("tessel", 0).edit().putString("ask_chat", a.toString()).apply();
     }
 

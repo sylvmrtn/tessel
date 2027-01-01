@@ -8,7 +8,7 @@ android
 
 ## Users
 
-Today, one person: Tessel's author, on a Pixel 10a running GrapheneOS (Android 17), as the phone's only launcher, all day. Tomorrow, the public: a release (GitHub, F-Droid) is planned, without a date. Future users are people who chose a phone without Google (GrapheneOS or similar), want a calmer phone, and still expect reaching anything to take one gesture.
+Today, one person: Tessel's author, on a Pixel 10a running GrapheneOS (Android 17), as the phone's only launcher, all day. Tomorrow, the public: a release on GitHub is planned, without a date. Future users are people who chose a phone without Google (GrapheneOS or similar), want a calmer phone, and still expect reaching anything to take one gesture.
 
 The job: open the phone, see what matters today (date, weather, agenda, what is waiting), act in one gesture (an app, a message, a call, a timer, a note), then put the phone down.
 

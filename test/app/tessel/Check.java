@@ -11,6 +11,17 @@ final class Check {
     public static void main(String[] a) {
         // The bar's calculator: French decimals, null for anything that is not a calculation.
         eq(Calc.eval("12*7"), "84", "12*7");
+        eq(Calc.eval("2+3*4"), "14", "calc: 2+3*4");
+        eq(Calc.eval("(1+2)x3"), "9", "calc: (1+2)x3");
+        eq(Calc.eval("10 / 4"), "2,5", "calc: 10 / 4");
+        eq(Calc.eval("1,5×2"), "3", "calc: 1,5×2");
+        eq(Calc.eval("-3+1"), "-2", "calc: -3+1");
+        eq(Calc.eval("200*15%"), "30", "calc: 200*15%");
+        eq(Calc.eval("0.1+0.2"), "0,3", "calc: 0.1+0.2");
+        eq(Calc.eval("12"), null, "calc: 12");
+        eq(Calc.eval("06 12 34 56"), null, "calc: 06 12 34 56");
+        eq(Calc.eval("(3"), null, "calc: (3");
+        eq(Calc.eval("abc"), null, "calc: abc");
         java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("EEE d HH:mm", java.util.Locale.ROOT);
         java.util.Calendar w = java.util.Calendar.getInstance();
         w.set(2026, java.util.Calendar.DECEMBER, 28, 13, 30, 0); // a Monday
@@ -35,12 +46,36 @@ final class Check {
         eq(when.apply("buy 2 baguettes"), null, "when: english number is not an hour");
         eq(When.asked("remind me to call Lea tomorrow 9am"), "call Lea tomorrow 9am", "when: remind me");
         eq(String.valueOf(Calc.seconds("5 minutes")), "300", "timer: 5 minutes");
+        // A backup restored: what the file has and the phone lacks goes on top, in the file's order; nothing is lost or doubled.
+        java.util.List<String> kept = new java.util.ArrayList<>(java.util.List.of("pain", "lait"));
+        eq(Backup.merge(java.util.Arrays.asList("œufs", "lait", "", null, "café"), kept), 2, "backup: two added");
+        eq(kept.toString(), "[œufs, café, pain, lait]", "backup: file's order on top, phone's kept");
         // The updater: a release is newer number by number, never the same one again.
         eq(Updater.newer("v0.6", "0.5"), true, "update: 0.6 over 0.5");
         eq(Updater.newer("v0.5", "0.5"), false, "update: same");
         eq(Updater.newer("v0.4.9", "0.5"), false, "update: older");
         eq(Updater.newer("v1.0", "0.9.9"), true, "update: 1.0 over 0.9.9");
         eq(Updater.newer("v0.5.1", "0.5"), true, "update: 0.5.1 over 0.5");
+        // Santé: the step sensor's readings folded by day; a restart; the night's screen-off spans.
+        eq(java.util.Arrays.toString(Body.fold(10, 500, 1000, 10, 1200)), "[10, 700, 1200, -1, 0]", "steps: same day");
+        eq(java.util.Arrays.toString(Body.fold(10, 700, 1200, 11, 1250)), "[11, 50, 1250, 10, 700]", "steps: next day closes the last");
+        eq(java.util.Arrays.toString(Body.fold(11, 50, 1250, 11, 30)), "[11, 80, 30, -1, 0]", "steps: after a restart");
+        eq(Body.csv("20000:1000", 20001, 400, 0, 70, null), "date,steps,distance_m,steps_kcal\n2024-10-04,1000,750,26.3\n2024-10-05,400,300,10.5\n", "health csv: steps");
+        eq(Body.csv("", -1, 0, 0, 70, java.util.Map.of(20001L, new double[]{20, 5.44})), "date,steps,distance_m,steps_kcal,pushups,pushups_kcal\n2024-10-05,0,0,0.0,20,5.4\n", "health csv: push-ups");
+        eq(Math.round(Body.stride(180) * 100), 75, "stride: 180 cm walks 75 cm");
+        eq(Math.round(Body.walkKcal(10000, 180, 80)), 298L, "walk kcal: 10 000 steps, 180 cm, 80 kg");
+        eq(java.util.Arrays.toString(Body.fold(-1, 0, -1, 11, 9000)), "[11, 0, 9000, -1, 0]", "steps: first reading counts nothing");
+        eq(Body.keep("1:5,2:6", 3, 7, 0), "1:5,2:6,3:7", "steps: history");
+        { String h = ""; for (int d = 1; d <= 400; d++) h = Body.keep(h, d, d, 0); eq(h.split(",").length, 400, "steps: nothing dropped"); }
+        { long t = Body.day(); String h = ""; for (long d = t - 99; d < t; d++) h = Body.keep(h, d, 1, 30);
+          eq(h.split(",").length, 29, "steps: 30 days, today's still to come"); eq(Body.keep(h, -1, 0, 0), h, "steps: all keeps"); }
+        long hr = 3_600_000L;
+        eq(java.util.Arrays.toString(Body.longest(java.util.List.of(new long[]{0, 3 * hr}, new long[]{3 * hr + 300_000, 8 * hr}), 600_000, 3 * hr)),
+                "[0, " + 8 * hr + "]", "night: a short wake joined");
+        eq(Body.longest(java.util.List.of(new long[]{0, hr}), 600_000, 3 * hr) == null, true, "night: too short");
+        eq(java.util.Arrays.toString(Body.average("93:6000,94:8000", 100, 900, 100)), "[7000, 2]", "steps mean: whole days only, today out");
+        eq(java.util.Arrays.toString(Body.average("92:4000", 99, 2000, 100)), "[2000, 1]", "steps mean: older than 7 days out, yesterday not closed yet in");
+
         eq(Updater.lines("- One **bold** [link](http://x)\n\nSigning certificate SHA-256: `ab`\n* Two").toString(), "[One bold link, Two]", "update: notes");
         // The AI's conversation, as each model family reads it.
         java.util.List<String[]> chat = java.util.Arrays.asList(new String[]{"user", "Salut"}, new String[]{"assistant", "Bonjour"}, new String[]{"user", "Ça va ?"});
@@ -158,6 +193,9 @@ final class Check {
         eq(Tile.visible(0xFF2F6BFF), 0xFF2F6BFF, "a blue stays");
         eq(Tile.contrast(Tile.visible(0xFF000000), 0xFF000000) >= 1.6, true, "black lifted");
         try { Backup.selfCheck(); } catch (AssertionError e) { failed++; System.err.println("FAIL backup: " + e.getMessage()); }
+        try { Seal.selfCheck(); } catch (AssertionError e) { failed++; System.err.println("FAIL seal: " + e.getMessage()); }
+        try { Commands.selfCheck(); } catch (AssertionError e) { failed++; System.err.println("FAIL commands: " + e.getMessage()); }
+        try { Keep.selfCheck(); } catch (AssertionError e) { failed++; System.err.println("FAIL keep: " + e.getMessage()); }
         if (failed > 0) { System.err.println(failed + " check(s) failed"); System.exit(1); }
         eq(String.join("|", Activities.episode("Loups garous - S3 • E5")), "Loups garous|S03E05", "Trakt episode");
         eq(Activities.episode("Un film"), null, "no episode");

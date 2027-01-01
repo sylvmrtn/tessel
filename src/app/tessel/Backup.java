@@ -25,7 +25,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Tessel's backup: one JSON file with what the Sauvegarde page ticks (notes and their voice memos, tasks, settings),
+ * Tessel's backup: one JSON file with what the Sauvegarde page ticks (notes and their voice memos, tasks, settings,
+ * the journal, the AI conversation), sealed with a password if one is set (Seal),
  * written where the user picks, by hand or on its own into a chosen folder. Tessel itself sends nothing anywhere: the
  * folder's app (Nextcloud, a drive) syncs the file, if it does.
  */
@@ -33,21 +34,24 @@ final class Backup {
     private Backup() {}
 
     static final String NOTES = "backup_notes", TASKS = "backup_tasks", SETTINGS = "backup_settings",
+            JOURNAL = "backup_journal", CHAT = "backup_chat",
             AUTO = "backup_auto", DIR = "backup_dir", WEEKLY = "backup_weekly", LAST = "backup_last";
     private static final String PREFIX = "tessel-sauvegarde-";
-    /** Automatic backups kept in the folder: the oldest beyond go. */
-    private static final int KEEP = 7;
     private static final int JOB = 7301;
-    /** Not settings: the notebook (its own part), what was used or seen, where the phone is, and this phone's folder. */
+    /**
+     * Not settings: the notebook (its own part), what was used or seen, where the phone is, this phone's folder, and
+     * health data (steps, weight, height), which has its own CSV export and stays out of an unencrypted file.
+     */
     private static final Set<String> NOT_SETTINGS = Set.of("notes", "tasks", "done", "journal", "ask_chat", "usage",
-            "weather_lat", "weather_lon", "black_wallpaper", AUTO, DIR, LAST);
+            "weather_lat", "weather_lon", "black_wallpaper", AUTO, DIR, LAST, Seal.KEY, Seal.SALT,
+            Body.DAY, Body.TODAY, Body.LAST, Body.PAST, Body.KG, Body.CM);
     /** A memo's file name, as Memo makes it: anything else in a file is not written (no ../ out of memos). */
     private static final java.util.regex.Pattern MEMO = java.util.regex.Pattern.compile("memo-\\d+\\.m4a");
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("tessel", 0); }
 
-    /** Notes, tasks, settings: ticked unless unticked. */
-    static boolean on(SharedPreferences p, String part) { return p.getBoolean(part, true); }
+    /** Notes, tasks, settings: ticked unless unticked; the journal and the AI conversation: only once ticked. */
+    static boolean on(SharedPreferences p, String part) { return p.getBoolean(part, !part.equals(JOURNAL) && !part.equals(CHAT)); }
 
     static String name() {
         return PREFIX + new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT).format(new java.util.Date()) + ".json";
@@ -65,6 +69,8 @@ final class Backup {
                 memos.put(f.getName(), android.util.Base64.encodeToString(java.nio.file.Files.readAllBytes(f.toPath()), android.util.Base64.NO_WRAP));
             o.put("memos", memos);
         }
+        if (on(p, JOURNAL)) o.put("journal", new JSONArray(p.getString("journal", "[]")));
+        if (on(p, CHAT)) o.put("ask_chat", new JSONArray(p.getString("ask_chat", "[]")));
         if (on(p, TASKS)) {
             o.put("tasks", new JSONArray(p.getString("tasks", "[]")));
             o.put("done", new JSONArray(p.getString("done", "[]")));
@@ -82,11 +88,62 @@ final class Backup {
         return o;
     }
 
+    /** Writes the file, sealed when a password is set: then only "tessel", how it was sealed and the sealed bytes show. */
     static void write(Context c, Uri to, JSONObject o) throws java.io.IOException {
+        byte[] bytes = o.toString().getBytes(StandardCharsets.UTF_8);
+        SharedPreferences p = prefs(c);
+        if (Seal.on(p)) try {
+            bytes = new JSONObject().put("tessel", 1).put("sealed", "aes-256-gcm").put("kdf", "pbkdf2-sha256").put("iter", Seal.ITER)
+                    .put("salt", p.getString(Seal.SALT, "")).put("data", Seal.b64(Seal.close(Seal.key(p), bytes)))
+                    .toString().getBytes(StandardCharsets.UTF_8);
+        } catch (JSONException | java.security.GeneralSecurityException e) {
+            throw new java.io.IOException("not sealed", e); // never written in the clear by mistake
+        }
         try (java.io.OutputStream out = c.getContentResolver().openOutputStream(to, "wt")) {
             if (out == null) throw new java.io.IOException("no stream");
-            out.write(o.toString().getBytes(StandardCharsets.UTF_8));
+            out.write(bytes);
         }
+    }
+
+    static boolean sealed(JSONObject o) { return o.has("sealed"); }
+
+    /** A sealed file opened with its password: slow (the key is drawn again), so off the main thread. */
+    static JSONObject unseal(JSONObject o, String password) throws JSONException, java.security.GeneralSecurityException {
+        int iter = o.getInt("iter");
+        if (iter < 10_000 || iter > 10_000_000) throw new JSONException("rounds"); // a made-up file can't hold the phone for hours
+        byte[] key = Seal.derive(password, Seal.unb64(o.getString("salt")), iter);
+        JSONObject plain = new JSONObject(new String(Seal.open(key, Seal.unb64(o.getString("data"))), StandardCharsets.UTF_8));
+        if (plain.optInt("tessel") != 1) throw new JSONException("not Tessel's");
+        return plain;
+    }
+
+    /** The file's journal lines this one lacks (same moment, same title), in time order. */
+    static int journal(Context c, JSONObject o) throws JSONException {
+        JSONArray from = o.optJSONArray("journal");
+        if (from == null) return 0;
+        List<JSONObject> all = Journal.list(c);
+        java.util.Set<String> have = new java.util.HashSet<>();
+        for (JSONObject e : all) have.add(e.optLong("at") + "|" + e.optString("t"));
+        int added = 0;
+        for (int i = 0; i < from.length(); i++) {
+            JSONObject e = from.optJSONObject(i);
+            if (e != null && have.add(e.optLong("at") + "|" + e.optString("t"))) { all.add(e); added++; }
+        }
+        all.sort(java.util.Comparator.comparingLong(e -> e.optLong("at")));
+        JSONArray a = new JSONArray();
+        for (JSONObject e : all) a.put(e);
+        prefs(c).edit().putString("journal", a.toString()).apply();
+        Journal.trim(c); // within what is kept here
+        return added;
+    }
+
+    /** The file's AI conversation, only where this phone has none: two conversations are not mixed. */
+    static int chat(Context c, JSONObject o) {
+        JSONArray from = o.optJSONArray("ask_chat");
+        SharedPreferences p = prefs(c);
+        if (from == null || from.length() == 0 || !p.getString("ask_chat", "[]").equals("[]")) return 0;
+        p.edit().putString("ask_chat", from.toString()).apply();
+        return from.length();
     }
 
     /** A file picked to import: Tessel's, or an exception. */
@@ -105,9 +162,16 @@ final class Backup {
     static int merge(JSONObject o, String key, List<String> into) {
         JSONArray a = o.optJSONArray(key);
         if (a == null) return 0;
+        List<String> from = new java.util.ArrayList<>();
+        for (int i = 0; i < a.length(); i++) from.add(a.optString(i, null));
+        return merge(from, into);
+    }
+
+    /** The same on plain lists (Check runs it: android.jar's JSON is a stub on the computer). */
+    static int merge(List<String> from, List<String> into) {
         int added = 0;
-        for (int i = a.length() - 1; i >= 0; i--) {
-            String e = a.optString(i, null);
+        for (int i = from.size() - 1; i >= 0; i--) {
+            String e = from.get(i);
             if (e != null && !e.isEmpty() && !into.contains(e)) { into.add(0, e); added++; }
         }
         return added;
@@ -168,7 +232,40 @@ final class Backup {
         return null;
     }
 
-    /** Writes today's file into the folder (again, if it is there), then keeps only the KEEP newest. */
+    /** Tessel's backups in the chosen folder: name → document, oldest first (the date in the name sorts them). Empty without one. */
+    static TreeMap<String, String> files(Context c) {
+        TreeMap<String, String> ours = new TreeMap<>();
+        String dir = prefs(c).getString(DIR, null);
+        if (dir == null) return ours;
+        try {
+            Uri tree = Uri.parse(dir);
+            try (Cursor q = c.getContentResolver().query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)),
+                    new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                while (q != null && q.moveToNext()) {
+                    String n = q.getString(1);
+                    if (n != null && n.startsWith(PREFIX) && n.endsWith(".json")) ours.put(n, q.getString(0));
+                }
+            }
+        } catch (RuntimeException ignored) { // the folder gone or no longer allowed: nothing of ours to see
+        }
+        return ours;
+    }
+
+    /** Deletes the oldest backups beyond Keep's choice (the last 7 unless chosen otherwise). */
+    static void prune(Context c) { prune(c, files(c)); }
+
+    private static void prune(Context c, TreeMap<String, String> ours) {
+        int max = Keep.of(c, Keep.BACKUPS);
+        String dir = prefs(c).getString(DIR, null);
+        if (max == 0 || dir == null) return;
+        Uri tree = Uri.parse(dir);
+        try {
+            while (ours.size() > max) DocumentsContract.deleteDocument(c.getContentResolver(), DocumentsContract.buildDocumentUriUsingTree(tree, ours.pollFirstEntry().getValue()));
+        } catch (java.io.FileNotFoundException | RuntimeException ignored) { // already gone: nothing more to do
+        }
+    }
+
+    /** Writes today's file into the folder (again, if it is there), then keeps only as many as Keep says. */
     static boolean auto(Context c) {
         SharedPreferences p = prefs(c);
         String dir = p.getString(DIR, null);
@@ -177,21 +274,14 @@ final class Backup {
             ContentResolver cr = c.getContentResolver();
             Uri tree = Uri.parse(dir);
             String rootId = DocumentsContract.getTreeDocumentId(tree);
-            TreeMap<String, String> ours = new TreeMap<>(); // name, document: the date in the name sorts them
-            try (Cursor q = cr.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, rootId), new String[]{
-                    DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
-                while (q != null && q.moveToNext()) {
-                    String n = q.getString(1);
-                    if (n != null && n.startsWith(PREFIX) && n.endsWith(".json")) ours.put(n, q.getString(0));
-                }
-            }
+            TreeMap<String, String> ours = files(c);
             String name = name();
             Uri doc = ours.containsKey(name) ? DocumentsContract.buildDocumentUriUsingTree(tree, ours.get(name))
                     : DocumentsContract.createDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, rootId), "application/json", name);
             if (doc == null) return false;
             write(c, doc, make(c));
             ours.put(name, DocumentsContract.getDocumentId(doc));
-            while (ours.size() > KEEP) DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, ours.pollFirstEntry().getValue()));
+            prune(c, ours);
             p.edit().putLong(LAST, System.currentTimeMillis()).apply();
             return true;
         } catch (java.io.IOException | JSONException | RuntimeException e) {
@@ -225,5 +315,6 @@ final class Backup {
         if (!MEMO.matcher("memo-1735550000000.m4a").matches() || MEMO.matcher("../memo-1.m4a").matches() || MEMO.matcher("memo-1.m4a/x").matches())
             throw new AssertionError("memo names");
         if (!name().startsWith(PREFIX) || !name().endsWith(".json")) throw new AssertionError("file name");
+        if (!NOT_SETTINGS.containsAll(Set.of(Body.PAST, Body.KG, Body.CM))) throw new AssertionError("health data in the file");
     }
 }

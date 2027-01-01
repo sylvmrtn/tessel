@@ -155,12 +155,8 @@ public abstract class HomeBase extends Activity implements Hub.Host {
         return MARKS.matcher(Normalizer.normalize(s, Normalizer.Form.NFD)).replaceAll("").toLowerCase(Locale.ROOT);
     }
 
-    /** The commands, as the bar shows them when you tap it: prefix, then what it does. */
-    static final String[][] HELP = {
-            {"@", "@nom message, écrire un message", "message"}, {"#", "#nom ou #numéro, appeler", "appel"},
-            {"-", "-texte, nouvelle tâche", "tâche"}, {"!", "!texte, nouvelle note", "note"},
-            {"+", "+5, +30s, +1h30, minuteur", "minuteur"}, {":", ":7h30 texte, alarme", "alarme"}, {"?", "?question, demander à l'IA", "IA"}, // the web stays on the Web button
-    };
+    /** The row of command signs above the bar, as a place in the list; the commands themselves are in Commands. */
+    static final Object HELP = new Object();
 
     /** "Alex Morgan" → "AM"; a number → "#". */
     static String initials(String name) {

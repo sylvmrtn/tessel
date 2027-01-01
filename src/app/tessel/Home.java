@@ -288,7 +288,8 @@ public class Home extends HomeDrawer {    private static int missed;
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
             public void afterTextChanged(Editable s) {
-                boolean asking = s.length() > 0 && s.charAt(0) == '?';
+                String ai = Commands.sign(Home.this, "ai");
+                boolean asking = ai != null && s.length() > 0 && s.charAt(0) == ai.charAt(0);
                 if (asking && !warmed) Ask.warm(Home.this); // the model loads while the question is typed
                 warmed = asking;
                 filter();
@@ -425,6 +426,7 @@ public class Home extends HomeDrawer {    private static int missed;
 
     @Override protected void onResume() {
         super.onResume();
+        Body.start(this); // the steps, if Santé is on: again after the app was killed
         if (stale && !(this instanceof SettingsWindow)) { stale = false; recreate(); return; } // back from the settings' window
         // The settings' window is a Home too: the one in front takes the badges' redraw and the theme back from it.
         Badges.listener = redrawer;
@@ -435,6 +437,8 @@ public class Home extends HomeDrawer {    private static int missed;
         // A transition cut short by another app coming in front leaves its views half faded: ended, not resumed.
         android.transition.TransitionManager.endTransitions(root);
         acts.setPaused(false);
+        today.startState = null; // a permission or the home role may have changed meanwhile
+        pkgFor.clear(); // an app may have been chosen meanwhile (Maps, Mail…, asked at the first tap)
         armFar();
         refreshLive();
         if (welcome != null) welcome.update(); // back from Android's page: the step done moves on
@@ -511,6 +515,7 @@ public class Home extends HomeDrawer {    private static int missed;
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         // the mic just allowed from the notes' mic button: the memo starts, no second tap
+        if (code == Body.PERMISSION) { Body.start(this); if (setup instanceof Setup s) s.saved(); return; }
         if (code == 7 && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED && setup instanceof Notebook) { ((Notebook) setup).record(); return; }
         getContentResolver().unregisterContentObserver(live); // already watching what onCreate could read: once, not twice
         try {
@@ -523,7 +528,7 @@ public class Home extends HomeDrawer {    private static int missed;
 
     private final BroadcastReceiver clock = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            if (Intent.ACTION_TIME_TICK.equals(i.getAction())) redraw();
+            if (Intent.ACTION_TIME_TICK.equals(i.getAction())) { if (!away) redraw(); } // hidden: onResume redraws it all anyway
             else refreshLive();
         }
     };
@@ -531,6 +536,7 @@ public class Home extends HomeDrawer {    private static int missed;
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             HubRows.forget();
+            pkgFor.clear();
             if (i.getBooleanExtra(Intent.EXTRA_REPLACING, false) && Intent.ACTION_PACKAGE_REMOVED.equals(i.getAction())) return;
             loadApps();
             filter();
@@ -743,7 +749,7 @@ public class Home extends HomeDrawer {    private static int missed;
 
     /**
      * What the owner's build adds (personal/Mine), found by name, so a public build has none (null): "today", its line in
-     * the hub's "Aujourd'hui" (a View); "card", its home card (Today.mine); "part", that card's switch (Setup.PARTS' row).
+     * the hub's "Aujourd'hui" (a View); "card", its home card (Today.mine); "part", that card's switch (SetupHome.PARTS' row).
      */
     static Object mine(String what, android.content.Context c) {
         try {
@@ -800,6 +806,13 @@ public class Home extends HomeDrawer {    private static int missed;
     /** The quick actions: the ones the bar can do start it with their command typed in. */
     /** The app a home button opens, for its notification badge; null for Tessel's own pages (notes, tasks…). */
     String packageFor(String what) {
+        if (pkgFor.containsKey(what)) return pkgFor.get(what);
+        String p = packageFor0(what);
+        pkgFor.put(what, p);
+        return p;
+    }
+
+    private String packageFor0(String what) {
         if (what.startsWith("app:")) { App a = appFor(what); return a == null ? null : a.pkg(); }
         switch (what) {
             case "mail": case "pass": case "drive": return chosenPkg(what);

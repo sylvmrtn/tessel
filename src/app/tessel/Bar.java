@@ -132,11 +132,17 @@ final class Bar extends LinearLayout {
         mode.setText(name == null ? "" : name);
     }
 
+    /** An example as the bar shows it: in the owner's signs, or the plain question when its command is gone. */
+    private String shown(int i) {
+        String e = Commands.example(getContext(), L.t(HINTS[i]));
+        return e == null ? L.t(HINTS[0]) : e;
+    }
+
     private final Runnable drift = new Runnable() {
         @Override public void run() {
             if (!isAttachedToWindow()) return;
             // Examples only while the bar waits for a word, and not over Home's own hints ("Autre tâche"): the home at rest stays still.
-            if (field.getText().length() == 0 && field.hasFocus() && java.util.Arrays.stream(HINTS).map(L::t).anyMatch(String.valueOf(field.getHint())::equals)
+            if (field.getText().length() == 0 && field.hasFocus() && java.util.stream.IntStream.range(0, HINTS.length).mapToObj(Bar.this::shown).anyMatch(String.valueOf(field.getHint())::equals)
                     && Setup.on(getContext().getSharedPreferences("tessel", 0), "bar_hints")) {
                 hint = (hint + 1) % HINTS.length;
                 // Only the hint's colour fades: the field's own alpha would draw it through an offscreen layer each frame.
@@ -147,7 +153,7 @@ final class Bar extends LinearLayout {
                 if (slow) field.setRequestedFrameRate(30f);
                 out.addListener(new android.animation.AnimatorListenerAdapter() {
                     @Override public void onAnimationEnd(android.animation.Animator x) {
-                        field.setHint(L.t(HINTS[hint]));
+                        field.setHint(shown(hint));
                         out.removeAllListeners();
                         out.addListener(new android.animation.AnimatorListenerAdapter() {
                             @Override public void onAnimationEnd(android.animation.Animator y) {

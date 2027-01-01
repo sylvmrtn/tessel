@@ -1,6 +1,6 @@
 Tessel remplace l'écran d'accueil d'Android. On ouvre le téléphone, on voit ce que la journée contient, on fait la seule chose pour laquelle on l'a pris, puis on le repose.
 
-Fond noir, texte blanc, un seul rouge. Pas de services Google, pas de compte, pas de statistiques d'usage envoyées. Internet ne sert qu'à la météo (position arrondie à environ 1 km), au téléchargement de l'IA et à l'activation de Tessel+, qui est facultatif.
+Fond noir, texte blanc, un seul rouge. Pas de services Google, pas de compte, pas de statistiques d'usage envoyées. Internet ne sert qu'à la météo (position arrondie à environ 1 km), au téléchargement de l'IA, à l'activation de Tessel+, qui est facultatif, et aux mises à jour si tu les actives.
 
 <b>Accueil</b>
 La date, la météo, l'agenda du jour, la prochaine tâche et douze actions rapides à renommer, réordonner ou masquer. Le soir, un bilan de la journée remplace le temps d'écran.
@@ -19,6 +19,9 @@ Avec le service d'accessibilité, une pastille autour de la caméra montre la mu
 
 <b>Temps d'écran</b>
 Des limites par appli ou par groupe, des heures de repos, une pause avant d'ouvrir une appli choisie.
+
+<b>Santé</b>
+Éteinte tant que tu ne l'allumes pas. Les pas viennent du capteur du téléphone, et la nuit est devinée d'après la plus longue période écran éteint. Donne ton poids et ta taille, la distance et les kcal de la marche en tiennent compte, sinon Tessel prend 70 kg et un pas de 75 cm, et le dit. Il y a un objectif par jour et un graphique des dernières semaines, et Sauvegarde exporte le tout en CSV.
 
 <b>IA sur le téléphone</b>
 Un « ? » dans la barre pose une question à une IA qui tourne dans Tessel, sans connexion. Le modèle se télécharge une fois depuis Hugging Face, de 0,5 à 5,6 Go selon la mémoire du téléphone.

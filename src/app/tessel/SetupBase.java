@@ -40,6 +40,8 @@ abstract class SetupBase extends LinearLayout {
     private static long anchorAt;
 
     void hold(View row, String label) {
+        for (android.view.ViewParent v = row.getParent(); v != box; v = v.getParent())
+            if (!(v instanceof View)) { anchor = null; return; } // a row of a sheet, not of the page: the page keeps its scroll
         anchor = label;
         anchorY = top(row) - body.getScrollY();
         anchorAt = android.os.SystemClock.uptimeMillis();
@@ -162,8 +164,9 @@ abstract class SetupBase extends LinearLayout {
             Ui.pressFade(r);
         } else if (action != null && !action.isEmpty()) {
             // Red only where something waits on you (a permission, a feature off); every other action in ink.
-            TextView a = text(action, 14, action.equals("Autoriser") || action.equals("Activer") ? Tile.accentInk : Tile.ink);
+            TextView a = text(action, 14, action.equals(L.t("Autoriser")) || action.equals(L.t("Activer")) ? Tile.accentInk : Tile.ink);
             a.setTypeface(Ui.face(500));
+            a.setPaddingRelative(px(12), 0, 0, 0); // a long sub wraps before it instead of touching it
             r.addView(a);
             r.setOnClickListener(click);
         }
@@ -306,11 +309,12 @@ abstract class SetupBase extends LinearLayout {
             });
             seg.addView(t);
         }
-        if (getResources().getConfiguration().fontScale >= 1.3f || keys.length > 4) { // no room beside the label: under it
+        if (getResources().getConfiguration().fontScale >= 1.3f || keys.length > 3) { // no room beside the label: under it, across
             r.setOrientation(LinearLayout.VERTICAL);
             r.setGravity(Gravity.START);
             r.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            for (int i = 0; i < seg.getChildCount(); i++) seg.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+            LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             sl.topMargin = px(6);
             r.addView(seg, sl);
         } else r.addView(seg);

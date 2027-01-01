@@ -807,8 +807,8 @@ final class Notebook extends LinearLayout {
         g.setColor(Tile.ACCENT);
         dot.setBackground(g);
         c.addView(dot, new LayoutParams(px(10), px(10)));
+        android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(dot, ALPHA, 1f, 0.25f);
         if (android.animation.ValueAnimator.areAnimatorsEnabled()) { // breathes while the mic is open
-            android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(dot, ALPHA, 1f, 0.25f);
             a.setDuration(700);
             a.setRepeatMode(android.animation.ValueAnimator.REVERSE);
             a.setRepeatCount(android.animation.ValueAnimator.INFINITE);
@@ -820,7 +820,7 @@ final class Notebook extends LinearLayout {
         c.addView(time, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         Runnable tick = new Runnable() {
             @Override public void run() {
-                if (!Memo.recording() || !time.isAttachedToWindow()) return;
+                if (!Memo.recording() || !time.isAttachedToWindow()) { a.cancel(); return; } // else it runs on, unseen, for good
                 time.setText(Memo.length(Memo.elapsed()));
                 time.postDelayed(this, 250);
             }

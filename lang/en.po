@@ -403,8 +403,6 @@ msgstr "Hardware attestation"
 msgid "Au début de la barre"
 msgstr "At the start of the bar"
 
-msgid "Au-dessus de la barre"
-msgstr "Above the bar"
 
 msgid "Aucun enregistreur"
 msgstr "No recorder"
@@ -493,14 +491,10 @@ msgstr "buttons, cards, activities"
 msgid "Boutons de l'accueil"
 msgstr "Home buttons"
 
-msgid "Calcul"
-msgstr "Calculate"
 
 msgid "Carte d'activités"
 msgstr "Activity card"
 
-msgid "Cartes de l'accueil"
-msgstr "Home cards"
 
 msgid "Ce que Tessel fait"
 msgstr "What Tessel does"
@@ -791,7 +785,7 @@ msgid "Barre de son"
 msgstr "Volume bar"
 
 msgid "celle de Tessel aux touches du volume, sinon celle d'Android"
-msgstr "Tessel's on the volume keys, else Android's"
+msgstr "Tessel's on the volume keys, otherwise Android's"
 
 msgid "Appli de mail"
 msgstr "Mail app"
@@ -1381,14 +1375,12 @@ msgstr "off"
 msgid "au-delà, fermée jusqu'au lendemain"
 msgstr "past it, closed until the next day"
 
-msgid "au-dessus de la date"
-msgstr "above the date"
 
 msgid "aucun résultat"
 msgstr "no results"
 
 msgid "par les auteurs de ggml, l'IA sur le téléphone"
-msgstr "by the ggml authors, the AI on the phone"
+msgstr "by the ggml authors, for the on-phone AI"
 
 msgid "Ce code est désactivé ou déjà utilisé sur trop de téléphones"
 msgstr "This code is disabled or already used on too many phones"
@@ -1438,8 +1430,6 @@ msgstr "ongoing"
 msgid "en pause"
 msgstr "paused"
 
-msgid "glisse pour passer d'une activité à l'autre"
-msgstr "swipe to go from one activity to the next"
 
 msgid "iOS"
 msgstr "iOS"
@@ -1609,8 +1599,6 @@ msgstr "?capital of Japan"
 msgid "12 × 3 + 4"
 msgstr "12 × 3 + 4"
 
-msgid " Mo pour l'affichage"
-msgstr " MB for display"
 
 msgid " d'affilée sous l'objectif de "
 msgstr " in a row under the goal of "
@@ -1618,8 +1606,6 @@ msgstr " in a row under the goal of "
 msgid " fois"
 msgstr " times"
 
-msgid " images, la plus lente "
-msgstr " frames, the slowest "
 
 msgid " min"
 msgstr " min"
@@ -1867,8 +1853,6 @@ msgstr "in Device unlock"
 msgid "depuis le démarrage du téléphone, surtout la météo"
 msgstr "since the phone started, mostly the weather"
 
-msgid "dont "
-msgstr "of which "
 
 msgid "désactivée"
 msgstr "off"
@@ -1963,8 +1947,8 @@ msgstr "without unlocking, data is encrypted again, in Exploit protection"
 msgid "sans lui, rien n'est chiffré au repos"
 msgstr "without it, nothing is encrypted at rest"
 
-msgid "temps d'écran et limites"
-msgstr "screen time and limits"
+msgid "temps d'écran, limites et nuit estimée"
+msgstr "screen time, limits and estimated sleep"
 
 msgid "tout le trafic passe par le tunnel"
 msgstr "all traffic goes through the tunnel"
@@ -2041,8 +2025,6 @@ msgstr "Next alarm"
 msgid "seulement si une alarme est réglée"
 msgstr "only if an alarm is set"
 
-msgid "la prochaine tâche"
-msgstr "the next task"
 
 msgid "Notes"
 msgstr "Notes"
@@ -2053,8 +2035,6 @@ msgstr "the latest note"
 msgid "le temps du jour, comparé à hier à la même heure"
 msgstr "today's time, compared with yesterday at the same hour"
 
-msgid "le temps qu'il fait"
-msgstr "the weather now"
 
 msgid "Appel en cours"
 msgstr "Ongoing call"
@@ -2468,7 +2448,7 @@ msgid " pour "
 msgstr " for "
 
 msgid "Elles arrivent dans le hub, rangées par onglet, et les applis portent leurs pastilles. Rien ne quitte le téléphone."
-msgstr "They land in the hub, sorted by kind, and apps show their badges. Nothing leaves the phone."
+msgstr "They land in the hub, sorted into tabs, and apps show their badges. Nothing leaves the phone."
 
 msgid "Ton agenda, tes appels manqués, le nom de tes contacts et la météo de là où tu es. Android te le demande en une seule fois."
 msgstr "Your calendar, missed calls, contact names and the weather where you are. Android asks for it all at once."
@@ -2494,8 +2474,6 @@ msgstr "% of the day"
 msgid "Temps d'écran des 7 derniers jours, "
 msgstr "Screen time for the last 7 days, "
 
-msgid "%.1f %% saccadées"
-msgstr "%.1f %% janky"
 
 msgid " points à revoir"
 msgstr " points to review"
@@ -2680,26 +2658,18 @@ msgstr "#name or #number, call"
 msgid "appel"
 msgstr "call"
 
-msgid "-texte, nouvelle tâche"
-msgstr "-text, new task"
 
 msgid "tâche"
 msgstr "task"
 
-msgid "!texte, nouvelle note"
-msgstr "!text, new note"
 
 msgid "note"
 msgstr "note"
 
-msgid "+5, +30s, +1h30, minuteur"
-msgstr "+5, +30s, +1h30, timer"
 
 msgid "minuteur"
 msgstr "timer"
 
-msgid ":7h30 texte, alarme"
-msgstr ":7h30 text, alarm"
 
 msgid "alarme"
 msgstr "alarm"
@@ -3391,8 +3361,6 @@ msgstr "the weather (location rounded to 1 km), downloading the AI, activating T
 msgid "Applis utilisées par Tessel"
 msgstr "Apps Tessel uses"
 
-msgid "@ message, # appel, - tâche, + minuteur, ? IA…"
-msgstr "@ message, # call, - task, + timer, ? AI…"
 
 msgid "Pastilles sur les icônes"
 msgstr "Badges on icons"
@@ -3493,8 +3461,6 @@ msgstr "messages and calls, right away"
 msgid "correctifs, verrouillage, connexions"
 msgstr "patches, lock, connections"
 
-msgid "Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+. Une recherche web s'ouvre dans ton navigateur."
-msgstr "Open-Meteo for the weather, BigDataCloud for the town's name, Hugging Face to download the AI, Polar to activate Tessel+. A web search opens in your browser."
 
 msgid "4 services"
 msgstr "4 services"
@@ -3730,8 +3696,6 @@ msgstr "MB"
 msgid "Aperçu de l'accueil"
 msgstr "Home preview"
 
-msgid "notes, tâches, réglages, automatique"
-msgstr "notes, tasks, settings, automatic"
 
 msgid "À sauvegarder"
 msgstr "What to back up"
@@ -3751,8 +3715,8 @@ msgstr "Importing adds notes and tasks without erasing anything, and replaces th
 msgid "Sauvegarde automatique"
 msgstr "Automatic backup"
 
-msgid "dans un dossier de ton choix, les 7 dernières gardées"
-msgstr "into a folder you choose, the last 7 kept"
+msgid "dans un dossier de ton choix"
+msgstr "in a folder you choose"
 
 msgid "Dossier"
 msgstr "Folder"
@@ -3829,8 +3793,8 @@ msgstr " missed call"
 msgid "Code "
 msgstr "Code "
 
-msgid "Glisser loin à droite"
-msgstr "Long swipe right"
+msgid "Glisser à droite"
+msgstr "Swipe right"
 
 msgid "Pour le résumé"
 msgstr "For the digest"
@@ -3976,8 +3940,6 @@ msgstr "Download failed"
 msgid "Internet ne sert qu'à la météo (position arrondie à 1 km), au téléchargement de l'IA, à l'activation de Tessel+ et aux mises à jour si tu les actives"
 msgstr "The internet is only used for the weather (location rounded to 1 km), the AI download, the Tessel+ activation and updates if you turn them on"
 
-msgid "Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+, GitHub pour les mises à jour. Une recherche web s'ouvre dans ton navigateur."
-msgstr "Open-Meteo for the weather, BigDataCloud for the town's name, Hugging Face to download the AI, Polar to activate Tessel+, GitHub for updates. A web search opens in your browser."
 
 msgid "5 services"
 msgstr "5 services"
@@ -3993,3 +3955,478 @@ msgstr ", with colours and styles as a thank-you. Without it, you miss nothing."
 
 msgid "facultatif, pour soutenir le développement"
 msgstr "optional, to support development"
+
+msgid "pas · "
+msgstr "steps · "
+
+msgid "objectif atteint"
+msgstr "goal reached"
+
+msgid " pas"
+msgstr " steps"
+
+msgid "pas aujourd'hui"
+msgstr "steps today"
+
+
+
+
+
+msgid "Santé"
+msgstr "Health"
+
+msgid "les pas et la nuit, comptés sur le téléphone, rien n'en sort"
+msgstr "steps and sleep, counted on the phone, nothing leaves it"
+
+msgid "Capteur de pas"
+msgstr "Step sensor"
+
+
+msgid "Activité physique"
+msgstr "Physical activity"
+
+msgid "l'autorisation qui laisse compter les pas"
+msgstr "the permission that lets Tessel count steps"
+
+msgid "Objectif du jour"
+msgstr "Daily goal"
+
+msgid "Pas"
+msgstr "Steps"
+
+
+msgid "les pas du jour et l'objectif"
+msgstr "today's steps and the goal"
+
+
+msgid "Nuit dernière"
+msgstr "Last night"
+
+msgid "pour estimer la nuit d'après l'écran éteint"
+msgstr "to estimate the night from the screen being off"
+
+msgid "Sommeil estimé"
+msgstr "Estimated sleep"
+
+msgid "pas de longue pause de l'écran cette nuit"
+msgstr "no long screen break last night"
+
+msgid ", d'après l'écran éteint"
+msgstr ", from the screen being off"
+
+msgid "pas, nuit, objectif"
+msgstr "steps, night, goal"
+
+msgid "capteur absent"
+msgstr "no sensor"
+
+msgid "à autoriser"
+msgstr "needs permission"
+
+msgid "sur %s"
+msgstr "of %s"
+
+msgid "Par jour"
+msgstr "By day"
+
+msgid "absent sur ce téléphone, rien ne peut être compté"
+msgstr "no step sensor on this phone, nothing can be counted"
+
+msgid "pas"
+msgstr "steps"
+
+msgid "objectif atteint, %s"
+msgstr "goal reached, %s"
+
+msgid "sur %1$s, encore %2$s"
+msgstr "of %1$s, %2$s to go"
+
+msgid " km"
+msgstr " km"
+
+msgid "distance estimée"
+msgstr "estimated distance"
+
+msgid "moyenne, dès demain"
+msgstr "average, from tomorrow"
+
+msgid "par jour, sur %d j"
+msgstr "a day, over %d d"
+
+msgid "semaine d'avant"
+msgstr "previous week"
+
+msgid "semaine d'après"
+msgstr "next week"
+
+msgid "du %1$s au %2$s"
+msgstr "%1$s to %2$s"
+
+msgid "500 pas par touche"
+msgstr "500 steps a touch"
+
+msgid "objectif plus bas"
+msgstr "lower goal"
+
+msgid "objectif plus haut"
+msgstr "higher goal"
+
+msgid "En haut"
+msgstr "At the top"
+
+msgid "Cartes"
+msgstr "Cards"
+
+msgid "Activités"
+msgstr "Activities"
+
+msgid "au-dessus de la barre, glisse pour passer d'une activité à l'autre"
+msgstr "above the bar, swipe to go from one activity to the next"
+
+msgid "la prochaine tâche"
+msgstr "the next task"
+
+msgid "Touche une carte pour l'afficher ou la masquer"
+msgstr "Tap a card to show or hide it"
+
+msgid "au-dessus de la date, le bonjour et les notifications en attente"
+msgstr "above the date, the hello and pending notifications"
+
+msgid "Prénom"
+msgstr "First name"
+
+msgid "pour dire bonjour"
+msgstr "to say hello"
+
+msgid "Boutons"
+msgstr "Buttons"
+
+msgid ", modifier"
+msgstr ", edit"
+
+msgid "Touche une zone de l'aperçu pour la modifier"
+msgstr "Tap a part of the preview to change it"
+
+
+
+msgid "Données de santé"
+msgstr "Health data"
+
+msgid "pas, distance et kcal par jour, en CSV, lisible par d'autres applis et tableurs"
+msgstr "steps, distance and kcal per day, as CSV, readable by other apps and spreadsheets"
+
+msgid "Données de santé exportées"
+msgstr "Health data exported"
+
+msgid "kcal en marchant"
+msgstr "kcal walking"
+
+msgid "Pour des calculs justes"
+msgstr "For accurate figures"
+
+msgid "Poids"
+msgstr "Weight"
+
+msgid "Taille"
+msgstr "Height"
+
+msgid "Régler"
+msgstr "Set"
+
+msgid "pour les kcal des pas et des pompes"
+msgstr "for the kcal of steps and push-ups"
+
+msgid "pour les kcal, %d kg en attendant"
+msgstr "for the kcal, %d kg until then"
+
+msgid "pour la longueur du pas et la distance"
+msgstr "for the stride and the distance"
+
+msgid "pour la distance, un pas de 75 cm en attendant"
+msgstr "for the distance, a 75 cm stride until then"
+
+msgid "en kilos, de 30 à 250"
+msgstr "in kilos, from 30 to 250"
+
+msgid "en centimètres, de 100 à 230"
+msgstr "in centimetres, from 100 to 230"
+
+msgid "entre %1$d et %2$d"
+msgstr "between %1$d and %2$d"
+
+msgid "L'âge et le sexe ne changent pas ce qu'un pas dépense, ils ne sont pas demandés."
+msgstr "Age and sex don't change what a step burns, so they aren't asked."
+
+msgid "Ouvrir les pompes"
+msgstr "Open push-ups"
+
+msgid "les pas, pour Santé"
+msgstr "steps, for Health"
+
+msgid "Historique"
+msgstr "History"
+
+msgid "Tout"
+msgstr "All"
+
+msgid "1 an"
+msgstr "1 yr"
+
+msgid "30 j"
+msgstr "30 d"
+
+msgid "Raccourcir l'historique"
+msgstr "Shorten the history"
+
+msgid "%d jours d'historique seront supprimés. C'est définitif."
+msgstr "%d days of history will be deleted. This can't be undone."
+
+msgid "Ce qui est gardé"
+msgstr "What is kept"
+
+msgid "14 j"
+msgstr "14 d"
+
+msgid "Tâches terminées"
+msgstr "Done tasks"
+
+msgid "Conversation IA"
+msgstr "AI conversation"
+
+msgid "Fichiers gardés"
+msgstr "Files kept"
+
+msgid "%d lignes du journal seront supprimées. C'est définitif."
+msgstr "%d journal lines will be deleted. This can't be undone."
+
+msgid "%d tâches terminées seront supprimées. C'est définitif."
+msgstr "%d done tasks will be deleted. This can't be undone."
+
+msgid "%d messages de la conversation seront supprimés. C'est définitif."
+msgstr "%d conversation messages will be deleted. This can't be undone."
+
+msgid "%d fichiers de sauvegarde seront supprimés du dossier. C'est définitif."
+msgstr "%d backup files will be deleted from the folder. This can't be undone."
+
+msgid "ce que tu as fait avec Tessel"
+msgstr "what you did with Tessel"
+
+msgid "tes questions et ses réponses"
+msgstr "your questions and its answers"
+
+msgid "Le fichier est chiffré avec ton mot de passe, sans lui personne ne peut l'ouvrir, pas même toi."
+msgstr "The file is encrypted with your password, without it nobody can open it, not even you."
+
+msgid "Chiffrement"
+msgstr "Encryption"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "les sauvegardes sont chiffrées, un mot de passe oublié ne se récupère pas"
+msgstr "backups are encrypted, a forgotten password can't be recovered"
+
+msgid "facultatif, pour chiffrer les sauvegardes"
+msgstr "optional, to encrypt backups"
+
+msgid "Définir"
+msgstr "Set"
+
+msgid "8 caractères ou plus"
+msgstr "8 characters or more"
+
+msgid "Encore une fois"
+msgstr "Once more"
+
+msgid "le même mot de passe"
+msgstr "the same password"
+
+msgid "Chiffrer"
+msgstr "Encrypt"
+
+msgid "Les deux mots de passe diffèrent"
+msgstr "The two passwords differ"
+
+msgid "Sauvegardes chiffrées"
+msgstr "Backups encrypted"
+
+msgid "Chiffrement impossible sur ce téléphone"
+msgstr "Encryption isn't available on this phone"
+
+msgid "Sauvegarde chiffrée"
+msgstr "Encrypted backup"
+
+msgid "mot de passe"
+msgstr "password"
+
+msgid "Ouverture…"
+msgstr "Opening…"
+
+msgid "Mot de passe incorrect"
+msgstr "Wrong password"
+
+msgid "notes, tâches, journal, chiffrement"
+msgstr "notes, tasks, journal, encryption"
+
+msgid "attend Shizuku, d'ici là le volet d'Android s'ouvre"
+msgstr "waits for Shizuku, until then Android's shade opens"
+
+msgid "Ensuite, cette page montre ton temps d'écran du jour et de la semaine, les applis qui le prennent, et les limites et freins à poser."
+msgstr "Then this page shows your screen time for the day and the week, the apps that take it, and the limits and brakes you can set."
+
+msgid "Mémoire pour l'affichage"
+msgstr "Memory for display"
+
+msgid "Image la plus lente"
+msgstr "Slowest frame"
+
+msgid " images comptées"
+msgstr " frames counted"
+
+msgid "actif"
+msgstr "active"
+
+msgid "inactif"
+msgstr "inactive"
+
+msgid "visibles"
+msgstr "shown"
+
+msgid "Chercher sur un site"
+msgstr "Search a site"
+
+msgid "texte, chercher sur "
+msgstr "text, search "
+
+msgid "Chercher sur "
+msgstr "Search "
+
+
+msgid "modifier"
+msgstr "edit"
+
+msgid "Ajouter une commande"
+msgstr "Add a command"
+
+msgid "un signe et ce qu'il fait"
+msgstr "a sign and what it does"
+
+msgid "Commandes d'origine"
+msgstr "Original commands"
+
+msgid "les signes et actions de départ"
+msgstr "the signs and actions Tessel started with"
+
+
+
+msgid "Changer le signe"
+msgstr "Change the sign"
+
+msgid "Changer l'action"
+msgstr "Change the action"
+
+msgid "Supprimer la commande "
+msgstr "Delete the command "
+
+msgid "Ce signe redevient du texte ordinaire dans la barre."
+msgstr "This sign goes back to being plain text in the bar."
+
+
+msgid "un seul signe, comme * ou &"
+msgstr "a single sign, such as * or &"
+
+
+
+
+msgid "Adresse du site"
+msgstr "Site address"
+
+msgid "avec %s à la place du texte cherché"
+msgstr "with %s where your search goes"
+
+msgid "Une adresse en https:// avec %s dedans"
+msgstr "An https:// address with %s in it"
+
+msgid "aucune, ajoute-en une"
+msgstr "none, add one"
+
+msgid "au-dessus de la barre"
+msgstr "above the bar"
+
+msgid "chercher sur "
+msgstr "search "
+
+msgid "Remettre"
+msgstr "Reset"
+
+msgid "Ouvrir une appli"
+msgstr "Open an app"
+
+msgid "appli"
+msgstr "app"
+
+msgid ", ouvrir "
+msgstr ", open "
+
+
+
+msgid "appli introuvable, choisis-en une autre dans Commandes"
+msgstr "app not found, pick another one in Commands"
+
+msgid "Monter"
+msgstr "Move up"
+
+msgid " seul, ou touche-le au-dessus de la barre"
+msgstr " alone, or tap it above the bar"
+
+msgid "toujours là"
+msgstr "always there"
+
+
+msgid "Ajouter une tâche"
+msgstr "Add a task"
+
+msgid "-texte, ajouter une tâche"
+msgstr "-text, add a task"
+
+msgid "Prendre une note"
+msgstr "Take a note"
+
+msgid "!texte, prendre une note"
+msgstr "!text, take a note"
+
+msgid "Lancer un minuteur"
+msgstr "Start a timer"
+
+msgid "+5, +30s, +1h30, lancer un minuteur"
+msgstr "+5, +30s, +1h30, start a timer"
+
+msgid "Régler une alarme"
+msgstr "Set an alarm"
+
+msgid ":7h30 texte, régler une alarme"
+msgstr ":7h30 text, set an alarm"
+
+msgid "Calculer"
+msgstr "Calculate"
+
+msgid "Revenir aux commandes d'origine"
+msgstr "Back to the original commands"
+
+msgid "Tes changements et les commandes ajoutées sont effacés, Tessel reprend ses signes de départ."
+msgstr "Your changes and added commands are cleared, Tessel goes back to its original signs."
+
+msgid "Quel signe ?"
+msgstr "Which sign?"
+
+msgid "Un seul signe, ni lettre, ni chiffre, ni ="
+msgstr "A single sign, not a letter, a digit or ="
+
+msgid " sert déjà à "
+msgstr " is already used for "
+
+msgid "Que fait ce signe ?"
+msgstr "What does it do?"
+
+msgid "Quelle appli ?"
+msgstr "Which app?"

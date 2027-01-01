@@ -112,7 +112,7 @@ abstract class SetupSecurity extends SetupBase {
             });
         }
         int notes = Health.lockNotifications(home);
-        if (notes >= 0) lock.addView(opens(value(L.t("Notifications sur l'écran verrouillé"), null, notes == 1 ? "visibles" : L.t("masquées")),
+        if (notes >= 0) lock.addView(opens(value(L.t("Notifications sur l'écran verrouillé"), null, notes == 1 ? L.t("visibles") : L.t("masquées")),
                 new Intent("android.settings.LOCK_SCREEN_NOTIFICATIONS_SETTINGS")));
         lock.addView(row(L.t("Réglages de sécurité"), null, L.t("Ouvrir"), v -> home.start(security, v)));
 
@@ -163,7 +163,7 @@ abstract class SetupSecurity extends SetupBase {
 
         section(L.t("VPN et traqueurs"));
         LinearLayout priv = panel();
-        priv.addView(opens(value(L.t("VPN"), vpn ? L.t("tout le trafic passe par le tunnel") : L.t("le trafic sort directement"), vpn ? "actif" : "inactif", !vpn),
+        priv.addView(opens(value(L.t("VPN"), vpn ? L.t("tout le trafic passe par le tunnel") : L.t("le trafic sort directement"), vpn ? L.t("actif") : L.t("inactif"), !vpn),
                 new Intent(Settings.ACTION_VPN_SETTINGS)));
         if (Health.has(home, "ch.protonvpn.android"))
             priv.addView(row(L.t("Traqueurs bloqués"), L.t("NetShield de Proton VPN les compte dans son appli"), L.t("Ouvrir"),
@@ -177,9 +177,8 @@ abstract class SetupSecurity extends SetupBase {
         Intent shizukuApp = home.getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
         me.addView(shizukuApp != null ? opens(shizuku, shizukuApp) : shizuku);
         boolean updates = Updater.on(prefs); // GitHub only once the update check is on
-        me.addView(value(L.t("Se connecte à"), updates
-                ? L.t("Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+, GitHub pour les mises à jour. Une recherche web s'ouvre dans ton navigateur.")
-                : L.t("Open-Meteo pour la météo, BigDataCloud pour le nom de la ville, Hugging Face pour télécharger l'IA, Polar pour activer Tessel+. Une recherche web s'ouvre dans ton navigateur."),
+        // names only: what each is for is in À propos, Confidentialité
+        me.addView(value(L.t("Se connecte à"), "Open-Meteo, BigDataCloud, Hugging Face, Polar" + (updates ? ", GitHub" : ""),
                 updates ? L.t("5 services") : L.t("4 services")));
     }
 

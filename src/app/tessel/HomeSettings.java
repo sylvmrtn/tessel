@@ -104,7 +104,11 @@ public abstract class HomeSettings extends HomeSearch {
 
     /** A setting changed: everything is rebuilt in it, the settings page reopened where it was. */
     /** A home button changed in Réglages: only the home needs redrawing (no recreate, Réglages keeps its place). */
-    void quickChanged() { redraw(); }
+    /** packageFor's answers: each asks Android (a call to another process), and the buttons ask each minute. Emptied when
+     *  an app comes or goes (packages) and at each settings change (quickChanged). */
+    final java.util.Map<String, String> pkgFor = new java.util.HashMap<>();
+
+    void quickChanged() { today.quickSig = null; pkgFor.clear(); redraw(); } // a setting the buttons' signature may not read (accent, font)
 
     void settingsChanged() {
         reopenSetup = true;

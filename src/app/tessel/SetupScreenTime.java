@@ -34,6 +34,9 @@ abstract class SetupScreenTime extends SetupSecurity {
             p.addView(row(L.t("Autoriser Tessel"), L.t("Android compte le temps passé dans chaque appli, Tessel le lit sans rien envoyer"),
                     L.t("Ouvrir"), v -> home.start(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS,
                             android.net.Uri.parse("package:" + home.getPackageName())), null)));
+            TextView then = text(L.t("Ensuite, cette page montre ton temps d'écran du jour et de la semaine, les applis qui le prennent, et les limites et freins à poser."), 13, Tile.dim);
+            then.setPadding(px(4), px(10), px(4), 0);
+            box.addView(then);
             return;
         }
         TextView[] figs = stats(new String[]{"…", "", L.t("aujourd'hui")}, new String[]{"…", "", L.t("moyenne 7 j")}, new String[]{"…", "", L.t("déverrouillages")});
@@ -420,13 +423,13 @@ abstract class SetupScreenTime extends SetupSecurity {
         section(L.t("Depuis le démarrage de Tessel, il y a ") + (h < 1 ? Math.max(1, Math.round(h * 60)) + " min" : String.format(L.locale(), "%.1f h", h)));
         LinearLayout run = panel();
         picture(run, Scene.PERF, 120);
-        run.addView(value(L.t("Processeur"), String.format(L.locale(), "%.1f", Health.cpuMinutes()) + L.t(" min de calcul"),
-                String.format(L.locale(), "%.1f %%", Health.cpuPercent())));
+        // the three figures above, detailed here: what they come from, never the same number twice
+        run.addView(value(L.t("Processeur"), null, String.format(L.locale(), "%.1f", Health.cpuMinutes()) + L.t(" min de calcul")));
         TextView memV = new TextView(home);
-        View memRow = value(L.t("Mémoire"), "…", "…", memV);
+        View memRow = value(L.t("Mémoire pour l'affichage"), null, "…", memV);
         run.addView(memRow);
-        run.addView(value(L.t("Fluidité"), f == 0 ? L.t("aucune image comptée") : f + L.t(" images, la plus lente ") + Health.worstNs / 1_000_000 + L.t(" ms"),
-                f == 0 ? "–" : String.format(L.locale(), L.t("%.1f %% saccadées"), 100f * Health.janky / f)));
+        run.addView(value(L.t("Image la plus lente"), f == 0 ? L.t("aucune image comptée") : f + L.t(" images comptées"),
+                f == 0 ? "–" : Health.worstNs / 1_000_000 + L.t(" ms")));
         run.addView(value(L.t("Notifications reçues"), L.t("l'accueil redessiné ") + Health.redraws + L.t(" fois"), String.valueOf(Health.posts)));
         long builds = Health.cardBuilds, skips = Health.cardSkips;
         run.addView(value(L.t("Carte d'activités"), skips + L.t(" mises à jour sans effet, ignorées"), builds + L.t(" reconstructions")));
@@ -444,8 +447,7 @@ abstract class SetupScreenTime extends SetupSecurity {
             post(() -> {
                 fig(figs[1], String.valueOf(mem[0]), L.t("Mo"));
                 countUp(figs[1], String.valueOf(mem[0]), L.t("Mo"));
-                memV.setText(mem[0] + L.t(" Mo"));
-                sub(memRow, mem[1] < 0 ? null : L.t("dont ") + mem[1] + L.t(" Mo pour l'affichage"));
+                if (mem[1] <= 0) memRow.setVisibility(GONE); // unknown, or none counted yet else memV.setText(mem[1] + L.t(" Mo"));
                 if (st == null) { stRow.setVisibility(GONE); return; }
                 stV.setText(Health.size(st[0] + st[1]));
                 sub(stRow, L.t("appli ") + Health.size(st[0]) + L.t(", cache ") + Health.size(st[2]));

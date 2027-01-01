@@ -152,10 +152,38 @@ final class Today extends LinearLayout {
 
     /** The small copy in Réglages › Accueil: the date and the cards only, never folded, its reads also redrawing the home. */
     boolean preview;
+    /**
+     * The settings' preview: the part of the home at (x, y), in this view's pixels, as {zone, its bounds, a button's
+     * slot or -1}. The zones are "top" (greeting, date, weather, hours), "cards", "buttons" and "button" (one of them).
+     */
+    Object[] zone(float x, float y) {
+        boolean buttons = quickBox.getVisibility() == VISIBLE && quickBox.getHeight() > 0, hasCards = cards.getVisibility() == VISIBLE && cards.getHeight() > 0;
+        if (buttons && y >= quickBox.getTop()) {
+            for (int i = 0; i < quickBox.getChildCount(); i++) {
+                android.view.ViewGroup row = (android.view.ViewGroup) quickBox.getChildAt(i);
+                for (int k = 0; k < row.getChildCount(); k++) {
+                    View b = row.getChildAt(k);
+                    int l = quickBox.getLeft() + row.getLeft() + b.getLeft(), t = quickBox.getTop() + row.getTop() + b.getTop();
+                    if (x >= l && x < l + b.getWidth() && y >= t && y < t + b.getHeight() && b.getTag() instanceof Integer slot)
+                        return new Object[]{"button", new android.graphics.Rect(l, t, l + b.getWidth(), t + b.getHeight()), slot};
+                }
+            }
+            return new Object[]{"buttons", new android.graphics.Rect(quickBox.getLeft(), quickBox.getTop(), quickBox.getRight(), quickBox.getBottom()), -1};
+        }
+        if (hasCards && y >= cards.getTop()) return new Object[]{"cards", new android.graphics.Rect(cards.getLeft(), cards.getTop(), cards.getRight(), cards.getBottom()), -1};
+        int end = hasCards ? cards.getTop() : buttons ? quickBox.getTop() : getHeight() - getPaddingBottom();
+        return new Object[]{"top", new android.graphics.Rect(getPaddingLeft(), getPaddingTop(), getWidth() - getPaddingRight(), end), -1};
+    }
+
+    /** Off: no line above the date, neither the hello nor what waits in the hub. */
+    static final String GREET = "show_greet";
 
     private final View skyRow, dayDots, dotsGap;
     private final TextView gestures;
     private final LinearLayout start;
+
+    /** Welcome.state, asked of Android once per return home (Home.onResume empties it), not each minute. */
+    boolean[] startState;
 
     /**
      * The first days: what Tessel needs, one tap each, every line gone once done. The card leaves when the first three
@@ -163,7 +191,8 @@ final class Today extends LinearLayout {
      */
     private void startCard() {
         start.removeAllViews();
-        boolean[] s = Welcome.state(home);
+        if (startState == null) startState = Welcome.state(home);
+        boolean[] s = startState;
         boolean isHome = s[0], notes = s[1], day = s[2], extra = s[3];
         if (prefs.getBoolean("start_closed", false) || isHome && notes && day) { start.setVisibility(GONE); return; }
         start.setVisibility(VISIBLE);
@@ -249,7 +278,7 @@ final class Today extends LinearLayout {
         int tall = px(DayDots.written(home).equals("none") ? 12 : 30);
         if (dayDots.getLayoutParams().height != tall) { dayDots.getLayoutParams().height = tall; dayDots.requestLayout(); }
         dotsGap.setVisibility(dots ? GONE : VISIBLE);
-        quickBox.setVisibility(Setup.on(prefs, "show_quick") && !preview ? VISIBLE : GONE);
+        quickBox.setVisibility(Setup.on(prefs, "show_quick") ? VISIBLE : GONE); // the preview too: what the buttons' switches do shows
     }
 
     private int px(float v) { return Math.round(v * dp); }
@@ -260,7 +289,21 @@ final class Today extends LinearLayout {
     /** The buttons' names, to give them all the size the longest one needed. */
     private final java.util.List<TextView> names = new java.util.ArrayList<>();
 
+    /** What the buttons last drew from; null after a settings change (HomeSettings.quickChanged). */
+    String quickSig;
+
     private void quickRows() {
+        // The same twelve buttons each minute: rebuilt only when what they show changed (7 ms saved on the Pixel).
+        StringBuilder sig = new StringBuilder().append(named()).append(prefs.getString("badge_style", "count")).append(corner(prefs));
+        for (int i = 0; i < QUICK.length; i++) {
+            if (Setup.hidden(prefs, i)) continue;
+            String[] q = slot(i);
+            String pkg = home.packageFor(q[0]);
+            sig.append('|').append(i).append(q[0]).append(q[1]).append(q[2]).append(tint(prefs, i)).append(',').append(pkg == null ? 0 : Badges.count(pkg));
+        }
+        String now = sig.toString();
+        if (!preview && now.equals(quickSig) && quickBox.getChildCount() > 0) return;
+        quickSig = now;
         quickBox.removeAllViews();
         names.clear();
         // Hidden buttons leave no hole: the others close up, four to a row, and a short last row shares its width.
@@ -303,8 +346,11 @@ final class Today extends LinearLayout {
         return q;
     }
 
+    /** The buttons show their names: as chosen, unless the home is short of room (TalkBack still reads them). */
+    private boolean named() { return Setup.on(prefs, "quick_names") && !bare; }
+
     private LayoutParams cell(int k) {
-        LayoutParams lp = new LayoutParams(0, px(Setup.on(prefs, "quick_names") ? 96 : 64), 1); // icons alone: a third lower
+        LayoutParams lp = new LayoutParams(0, px(named() ? 96 : 64), 1); // icons alone: a third lower
         if (k > 0) lp.leftMargin = px(10);
         return lp;
     }
@@ -331,6 +377,7 @@ final class Today extends LinearLayout {
 
     private View quick(String[] q, int i) {
         LinearLayout b = new LinearLayout(home);
+        b.setTag(i); // its slot: the settings' preview edits the button touched
         b.setOrientation(VERTICAL);
         b.setGravity(Gravity.CENTER);
         b.setBackground(panel(corner(prefs)));
@@ -341,7 +388,7 @@ final class Today extends LinearLayout {
         int n = pkg == null ? 0 : Badges.count(pkg);
         b.setContentDescription(n > 0 ? q[2] + ", " + n + L.t(n > 1 ? " notifications" : " notification") : q[2]); // the name stays for TalkBack
         b.setOnClickListener(v -> actions.act(q[0], v));
-        if (!Setup.on(prefs, "quick_names")) return badged(b, n);
+        if (!named()) return badged(b, n);
         TextView t = new TextView(home);
         t.setText(q[2]);
         t.setMaxLines(1); // shrinks to fit at large font sizes instead of "Événe…"
@@ -396,6 +443,9 @@ final class Today extends LinearLayout {
 
     /** The date on one line, the greeting hidden: the activity card opened needs the room. */
     private boolean tight;
+
+    /** The later folds, each only when the one before was not enough: chips three to a row, the day dots closer, the buttons without their names. */
+    private boolean trio, thin, bare;
 
     /** Where its last row ends: below it, the room left for the activity card. */
     int contentBottom() { return getChildCount() == 0 ? 0 : getChildAt(getChildCount() - 1).getBottom(); }
@@ -481,7 +531,13 @@ final class Today extends LinearLayout {
             if (!free) rl.bottomMargin = px(10);
             cards.addView(chips, rl);
         }
-        LinearLayout c = new LinearLayout(home);
+        // Its gap stretches only to the height its row sets (the tiles of a row level): offered the room left on the
+        // screen (the scroll view fills it), it took all of it and pushed the buttons off the screen.
+        LinearLayout c = new LinearLayout(home) {
+            @Override protected void onMeasure(int w, int h) {
+                super.onMeasure(w, MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? h : MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            }
+        };
         c.setOrientation(VERTICAL);
         c.setPadding(px(14), px(14), px(12), px(12));
         if (!free) c.setMinimumHeight(px(per == 3 ? 104 : 112));
@@ -537,7 +593,7 @@ final class Today extends LinearLayout {
     /** A card folded to a chip: in one row shared by all, each the same width; TalkBack reads the whole card. As tiles, see tile. */
     private void chip(String icon, String brief, String sub, String said, OnClickListener open) {
         if (tiles()) { tile(icon, brief, sub, said, open); return; }
-        if (chips == null || chips.getChildCount() == 2) { // two to a row, words whole; a last one alone takes the width
+        if (chips == null || chips.getChildCount() == (trio ? 3 : 2)) { // two to a row (three when short of room), a last one alone takes the width
             chips = new LinearLayout(home);
             LayoutParams rl = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT); // each chip at least 64 dp
             rl.bottomMargin = px(10);
@@ -581,10 +637,21 @@ final class Today extends LinearLayout {
         return f.equals("auto") ? android.text.format.DateFormat.is24HourFormat(c) : f.equals("24");
     }
 
+    private static final java.util.Map<String, SimpleDateFormat> FORMATS = new java.util.HashMap<>();
+    private static String formatsFor;
+
+    /** A date format, made once per pattern, language and time zone (each keeps the zone it was made in): each costs about
+     *  a millisecond, and the home redraws each minute. The main thread only (SimpleDateFormat is not thread-safe). */
+    static SimpleDateFormat fmt(String pattern) {
+        String key = L.locale() + "|" + java.util.TimeZone.getDefault().getID();
+        if (!key.equals(formatsFor)) { FORMATS.clear(); formatsFor = key; }
+        return FORMATS.computeIfAbsent(pattern, k -> new SimpleDateFormat(k, L.locale()));
+    }
+
     static CharSequence clock(android.content.Context c, String style, Date now) {
-        String day = new SimpleDateFormat("EEEE,", L.locale()).format(now), month = new SimpleDateFormat("d MMMM", L.locale()).format(now);
+        String day = fmt("EEEE,").format(now), month = fmt("d MMMM").format(now);
         if (style.equals("date")) return day + "\n" + month;
-        String hour = new SimpleDateFormat(h24(c) ? "HH:mm" : "h:mm", L.locale()).format(now); // big: no am/pm
+        String hour = fmt(h24(c) ? "HH:mm" : "h:mm").format(now); // big: no am/pm
         String plain = day.replace(",", "") + " " + month;
         android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();
         switch (style) {
@@ -598,12 +665,12 @@ final class Today extends LinearLayout {
                 put(s, hour, 62, dots, Tile.ink);
                 int colon = hour.indexOf(':');
                 if (colon >= 0) s.setSpan(new android.text.style.ForegroundColorSpan(Tile.ACCENT), at + colon, at + colon + 1, 0);
-                put(s, "\n" + new SimpleDateFormat("EEE d MMM", L.locale()).format(now).replace(".", "").toUpperCase(L.locale()), 17, dots, Tile.dim);
+                put(s, "\n" + fmt("EEE d MMM").format(now).replace(".", "").toUpperCase(L.locale()), 17, dots, Tile.dim);
                 break;
             }
             default: // big
-                put(s, new SimpleDateFormat("d", L.locale()).format(now), 88, Ui.face(600), Tile.ink);
-                put(s, "\n" + day.replace(",", "") + " · " + new SimpleDateFormat("MMMM", L.locale()).format(now) + " · " + hour, 16, Ui.face(400), Tile.dim);
+                put(s, fmt("d").format(now), 88, Ui.face(600), Tile.ink);
+                put(s, "\n" + day.replace(",", "") + " · " + fmt("MMMM").format(now) + " · " + hour, 16, Ui.face(400), Tile.dim);
         }
         return s;
     }
@@ -619,18 +686,20 @@ final class Today extends LinearLayout {
 
     void refresh() {
         Date now = new Date();
-        String day = new SimpleDateFormat("EEEE,", L.locale()).format(now);
-        String month = new SimpleDateFormat("d MMMM", L.locale()).format(now);
+        String day = fmt("EEEE,").format(now);
+        String month = fmt("d MMMM").format(now);
         date.setText(clock(getContext(), Plus.has(getContext()) ? prefs.getString("clock", "date") : "date", now));
-        date.setContentDescription(android.text.format.DateFormat.getTimeFormat(getContext()).format(now) + ", " + day + " " + month);
+        date.setContentDescription(fmt(Ui.hm()).format(now) + ", " + day + " " + month); // Tessel's own hour choice, as on the cards
         date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
         boolean wasTight = tight;
         tight = false;
+        trio = thin = bare = false;
+        dots(22);
         String who = prefs.getString("greet_name", "");
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         // What waits in the hub takes the greeting's line (no room taken from the rest), the greeting back once all is read.
         int waiting = Hub.waiting(home);
-        boolean says = waiting > 0 || !who.isEmpty();
+        boolean says = Setup.on(prefs, GREET) && (waiting > 0 || !who.isEmpty());
         greet.setVisibility(says ? VISIBLE : GONE);
         greet.setText(waiting > 0 ? waiting + L.t(waiting == 1 ? " notification en attente" : " notifications en attente")
                 : L.t(hour >= 5 && hour < 18 ? "Bonjour, " : "Bonsoir, ") + who);
@@ -690,34 +759,86 @@ final class Today extends LinearLayout {
         // "two", "three" tiles to a row, or "masonry" two columns of tiles as tall as what they say.
         plain = false;
         boolean auto = !tiles();
+        loadDay();
         fill(!auto);
         if (auto && cards.getChildCount() > 1) fill(true);
         View screen = preview ? null : (View) getParent();
         if (preview) { } // as the home shows it unfolded: what each switch adds stays readable
         else if (screen != null && screen.getHeight() > 0 && getWidth() > 0) {
-            measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            if (getMeasuredHeight() > screen.getHeight()) { // would scroll: fold the cards
-                fill(true);
-                measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                if (getMeasuredHeight() > screen.getHeight()) { // still (the activity card opened): the date on one line, no greeting
-                    tight = true;
-                    greet.setVisibility(GONE);
-                    date.setText(day.replace(",", "") + " " + month);
-                    date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-                    date.setPadding(px(6), px(8), 0, px(6));
-                    measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                    if (getMeasuredHeight() > screen.getHeight() && tiles()) { // tiles still too tall: the chips', smaller
-                        plain = true;
-                        fill(true);
-                    }
-                }
+            // Would scroll: fold, one step at a time, the ones that lose least first. Nothing essential goes: what waits
+            // in the hub, the date, the next things and every button stay.
+            if (over(screen)) fill(true); // the cards as chips
+            if (over(screen) && !tiles()) { trio = true; fill(true); } // three chips to a row
+            if (over(screen)) { // the date on one line; the greeting goes, what waits in the hub stays
+                tight = true;
+                if (Hub.waiting(home) == 0) greet.setVisibility(GONE);
+                date.setText(day.replace(",", "") + " " + month);
+                date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+                date.setPadding(px(6), px(8), 0, px(6));
             }
+            if (over(screen) && tiles()) { plain = true; fill(true); } // tiles still too tall: the chips', smaller
+            if (over(screen) && !trio) { trio = true; fill(true); }
+            if (over(screen)) { thin = true; dots(8); } // the day dots closer to what is around them
+            if (over(screen)) { bare = true; quickRows(); } // the buttons' icons alone
         } else post(() -> { if (getHeight() > 0) refresh(); }); // not laid out yet: decide once it is
         for (int i = 0; i < getChildCount(); i++) getChildAt(i).invalidate();
         if (tight != wasTight) { // the date changes size: it fades back in rather than jump
             date.setAlpha(0f);
             date.animate().alpha(1f).setStartDelay(Ui.T_OPEN / 3).setDuration(Ui.T_OPEN).start();
         }
+    }
+
+    /** Measured at the screen's width: taller than the screen, it would scroll. */
+    private boolean over(View screen) {
+        measure(MeasureSpec.makeMeasureSpec(getWidth(), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+        return getMeasuredHeight() > screen.getHeight();
+    }
+
+    private void dots(int gapDp) {
+        LayoutParams l = (LayoutParams) dayDots.getLayoutParams();
+        if (l.topMargin == px(gapDp)) return;
+        l.topMargin = l.bottomMargin = px(gapDp);
+        dayDots.setLayoutParams(l);
+    }
+
+    /**
+     * Something under the home grew or shrank after it was built (the activity card's second message, a longer text):
+     * it folds again, its parts sliding from where they were to where they go, rather than jumping or being covered.
+     */
+    @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        if (preview || reflowing || !(getParent() instanceof View screen) || screen.getHeight() == 0) return;
+        if (getHeight() > screen.getHeight() && !bare && getHeight() != reflowedAt) { // once per height: a measure that disagrees with the layout cannot loop
+            reflowedAt = getHeight();
+            reflowing = true;
+            post(this::reflow);
+        }
+    }
+
+    private boolean reflowing;
+    private int reflowedAt;
+
+    /** refresh(), its parts moving from their old place to the new one (and the rebuilt ones fading in). */
+    void reflow() {
+        int n = getChildCount();
+        int[] was = new int[n];
+        for (int i = 0; i < n; i++) was[i] = getChildAt(i).getTop();
+        refresh();
+        if (!android.animation.ValueAnimator.areAnimatorsEnabled()) { reflowing = false; return; }
+        getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                getViewTreeObserver().removeOnPreDrawListener(this);
+                reflowing = false;
+                for (int i = 0; i < Math.min(n, getChildCount()); i++) {
+                    View v = getChildAt(i);
+                    if (v.getVisibility() != VISIBLE) continue;
+                    v.setTranslationY(was[i] - v.getTop());
+                    if (v == cards || v == quickBox) v.setAlpha(0.35f); // rebuilt: its new rows come in
+                    v.animate().translationY(0).alpha(1).setDuration(Ui.T_OPEN).setInterpolator(Ui.SPRING).withLayer().start();
+                }
+                return true;
+            }
+        });
     }
 
     /** What a background read calls once done: this card, and the home's too when this is the settings' copy. */
@@ -753,10 +874,14 @@ final class Today extends LinearLayout {
         // The owner's build's own card (personal/Mine): {its switch's pref, icon, text, brief, sub, what a tap does}.
         if (Home.mine("card", home) instanceof Object[] own && Setup.on(prefs, (String) own[0]))
             card((String) own[1], (String) own[2], 0, (String) own[3], (String) own[4], v -> ((Runnable) own[5]).run());
+        Object[] b = Body.card(home);
+        if (b != null) card((String) b[1], (String) b[2], 0, (String) b[3], (String) b[4], v -> ((Runnable) b[5]).run());
         boolean evening = Setup.on(prefs, "show_recap") && java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) >= 20;
         String[] spent = Setup.on(prefs, Limits.REPORT) || evening ? Limits.report(home, again()) : null; // read in the background, then here
         if (evening) recap(spent);
-        else if (spent != null) card("clock", spent[0], 0, spent[1], spent[2], v -> { Setup.tab = L.t("Temps"); home.openSetup(true); });
+        else if (spent != null) card("clock", spent[0], 0, trio || tiles() ? spent[1].replace(L.t(" d'écran"), "") : spent[1], // narrow: the time whole
+                trio ? L.t("d'écran") : tiles() ? L.t("d'écran, ") + spent[2] : spent[2],
+                v -> { Setup.tab = L.t("Temps"); home.openSetup(true); });
     }
 
     /** From 20 h, in place of the screen time: what the day counted, the tasks ticked and the notes written with Tessel. */
@@ -831,10 +956,10 @@ final class Today extends LinearLayout {
         android.app.AlarmManager.AlarmClockInfo next = home.getSystemService(android.app.AlarmManager.class).getNextAlarmClock();
         if (next == null) return;
         long at = next.getTriggerTime();
-        String hm = new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at));
+        String hm = fmt(Ui.hm()).format(new Date(at));
         String day = android.text.format.DateUtils.isToday(at) ? L.t("aujourd'hui")
                 : android.text.format.DateUtils.isToday(at - android.text.format.DateUtils.DAY_IN_MILLIS) ? L.t("demain")
-                : new SimpleDateFormat("EEEE", L.locale()).format(new Date(at));
+                : fmt("EEEE").format(new Date(at));
         android.app.PendingIntent show = next.getShowIntent();
         card("alarm", L.t("alarme · ") + day + " " + hm, 0, hm, L.t("alarme ") + day, v -> {
             try {
@@ -858,7 +983,7 @@ final class Today extends LinearLayout {
             String brief = null, sub = null, said = null;
             for (Object[] r : day) if ((boolean) r[3] || (long) r[2] > now) {
                 String name = TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0];
-                brief = (boolean) r[3] ? L.t("journée") : new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date((long) r[1]));
+                brief = (boolean) r[3] ? L.t("journée") : fmt(Ui.hm()).format(new Date((long) r[1]));
                 said = L.t("Agenda, ") + brief + ", " + name;
                 sub = name;
                 break;
@@ -866,7 +991,7 @@ final class Today extends LinearLayout {
             if (brief != null && "masonry".equals(prefs.getString(LOOK, "auto"))) { // the room for the next three: time, then name
                 java.util.List<String> next = new java.util.ArrayList<>();
                 for (Object[] r : day) if (next.size() < 3 && ((boolean) r[3] || (long) r[2] > now))
-                    next.add(((boolean) r[3] ? L.t("journée") : new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date((long) r[1])))
+                    next.add(((boolean) r[3] ? L.t("journée") : fmt(Ui.hm()).format(new Date((long) r[1])))
                             + "  " + (TextUtils.isEmpty((String) r[0]) ? L.t("événement") : (String) r[0]));
                 detail = TextUtils.join("\n", next);
             }
@@ -874,12 +999,6 @@ final class Today extends LinearLayout {
             detail = null;
             return;
         }
-        Calendar from = Calendar.getInstance();
-        from.set(Calendar.HOUR_OF_DAY, 0);
-        from.set(Calendar.MINUTE, 0);
-        from.set(Calendar.SECOND, 0);
-        Calendar to = (Calendar) from.clone();
-        to.add(Calendar.DAY_OF_MONTH, 1);
         long now = System.currentTimeMillis();
         LinearLayout w = new LinearLayout(home);
         w.setOrientation(VERTICAL);
@@ -893,8 +1012,7 @@ final class Today extends LinearLayout {
         head.addView(title);
         w.addView(head);
         int shown = 0, more = 0;
-        SimpleDateFormat hm = new SimpleDateFormat(Ui.hm(), L.locale());
-        loadDay(from.getTimeInMillis(), to.getTimeInMillis());
+        SimpleDateFormat hm = fmt(Ui.hm());
         {
             for (Object[] r : day) {
                 if (shown == (compact ? 2 : 5)) { more++; continue; }
@@ -930,7 +1048,16 @@ final class Today extends LinearLayout {
     private static java.util.List<Object[]> day = new java.util.ArrayList<>();
     private static String daySig = "";
 
-    private void loadDay(long from, long to) {
+    /** Once a redraw, not once a card built: the fold builds the cards up to six times, the chips too need the day. */
+    private void loadDay() {
+        if (!Setup.on(prefs, "show_event") || !home.granted(Manifest.permission.READ_CALENDAR)) return;
+        Calendar day0 = Calendar.getInstance();
+        day0.set(Calendar.HOUR_OF_DAY, 0);
+        day0.set(Calendar.MINUTE, 0);
+        day0.set(Calendar.SECOND, 0);
+        long from = day0.getTimeInMillis();
+        day0.add(Calendar.DAY_OF_MONTH, 1);
+        long to = day0.getTimeInMillis();
         Home.io.execute(() -> {
             java.util.List<Object[]> rows = new java.util.ArrayList<>();
             StringBuilder sig = new StringBuilder();

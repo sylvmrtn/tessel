@@ -47,9 +47,8 @@ abstract class SetupButtons extends SetupScreenTime {
     // ---------- Home buttons ----------
 
     /** The home buttons as they look on the home screen; a tap opens that button's sheet. */
-    void quickSection() {
-        section(L.t("Boutons de l'accueil"));
-        LinearLayout quick = panel();
+    /** The buttons' switches and grid, in {@code quick}: a panel of the page, or the preview's sheet. */
+    void quickInto(LinearLayout quick) {
         quick.setPadding(px(10), px(4), px(10), px(6));
         boolean shown = on(prefs, "show_quick");
         View sw = toggle(L.t("Afficher les boutons"), null, shown, v -> { prefs.edit().putBoolean("show_quick", v).apply(); saved(); });
@@ -163,7 +162,7 @@ abstract class SetupButtons extends SetupScreenTime {
     }
 
     /** One button's sheet: what it opens, its icon, hide or show it, and back to how it came. */
-    private void editButton(int k) {
+    void editButton(int k) {
         String[] q = Today.slot(home, prefs, k);
         boolean hid = hidden(prefs, k);
         java.util.List<String> names = new java.util.ArrayList<>(), icons = new java.util.ArrayList<>();

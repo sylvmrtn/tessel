@@ -167,12 +167,12 @@ abstract class IslandAlerts extends IslandTimer {
                 || Badges.hidden(sbn.getPackageName())) return;
         if (message && service.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked()) return;
         if (message && Badges.fromMe(n)) return; // the app showing back the reply just sent
+        boolean chat = android.app.Notification.CATEGORY_MESSAGE.equals(n.category) || x.containsKey(android.app.Notification.EXTRA_MESSAGES);
         // On Tessel, a conversation goes to the activity card (with its reply), not to a banner over it.
-        if (message && onCard(Activities.MSG) && (android.app.Notification.CATEGORY_MESSAGE.equals(n.category)
-                || x.containsKey(android.app.Notification.EXTRA_MESSAGES))) return;
+        if (message && chat && onCard(Activities.MSG)) return;
         CharSequence title = x.getCharSequence(android.app.Notification.EXTRA_TITLE), text = x.getCharSequence(android.app.Notification.EXTRA_TEXT);
         String said = title + "\n" + text;
-        if (message) { // a banner only for a code: every other notification is Android's own banner and the hub's
+        if (message && !chat) { // a banner for a message or a code: every other notification is Android's own banner and the hub's
             CharSequence whole = x.getCharSequence(android.app.Notification.EXTRA_BIG_TEXT);
             if (Calc.code(title + "\n" + (!TextUtils.isEmpty(whole) ? whole : text)) == null) return;
         }
@@ -203,7 +203,7 @@ abstract class IslandAlerts extends IslandTimer {
             alertIcon.setBackground(null);
             alertIcon.setPadding(0, 0, 0, 0);
         } else {
-            alertIcon.setImageDrawable(line(ringing ? "phone" : "lock", accentInk()));
+            alertIcon.setImageDrawable(line(ringing ? "phone" : code == null ? "message" : "lock", accentInk()));
             android.graphics.drawable.GradientDrawable plate = new android.graphics.drawable.GradientDrawable();
             plate.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             plate.setColor(PLATE);
@@ -214,7 +214,7 @@ abstract class IslandAlerts extends IslandTimer {
         alertIcon.setVisibility(View.VISIBLE);
         alertLines.setPaddingRelative((int) (12 * dp), 0, (int) (8 * dp), 0);
         CharSequence app = appName(sbn.getPackageName());
-        alertApp.setText(ringing ? L.t("Appel entrant · ") + app : L.t("Code · ") + (TextUtils.isEmpty(title) ? app : title));
+        alertApp.setText(ringing ? L.t("Appel entrant · ") + app : code == null ? app : L.t("Code · ") + (TextUtils.isEmpty(title) ? app : title));
         alertApp.setCompoundDrawablesRelative(null, null, null, null);
         CharSequence group = context(x);
         alertWhen.setText(!ringing && !TextUtils.isEmpty(group) ? group : age(sbn.getPostTime()));
@@ -225,14 +225,14 @@ abstract class IslandAlerts extends IslandTimer {
             alertTitle.setFontFeatureSettings("tnum");
             alertTitle.setLetterSpacing(0.04f);
             alertText.setVisibility(View.GONE);
-        } else { // a ringing call: who, as a card's title; the app's own line only when it says more than "Appel entrant"
+        } else { // a ringing call or a message: who, as a card's title; the app's own line only when it says more than "Appel entrant"
             alertTitle.setText(TextUtils.isEmpty(title) ? L.t("Numéro inconnu") : title);
             alertTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 19);
             alertTitle.setTypeface(Ui.face(500));
             alertTitle.setFontFeatureSettings(null);
             alertTitle.setLetterSpacing(Ui.tracking(19));
             alertText.setText(text == null ? "" : text);
-            alertText.setMaxLines(1);
+            alertText.setMaxLines(ringing ? 1 : 2);
             alertText.setVisibility(TextUtils.isEmpty(text) || "Appel entrant".contentEquals(text) ? View.GONE : View.VISIBLE);
         }
         codeButton.setVisibility(code != null ? View.VISIBLE : View.GONE);
@@ -244,7 +244,8 @@ abstract class IslandAlerts extends IslandTimer {
         answerButton.setVisibility(ringing ? View.VISIBLE : View.GONE);
         declineButton.setVisibility(ringing && no != null ? View.VISIBLE : View.GONE);
         measureAlert();
-        String said2 = code != null ? "Code " + code + ", " + (title == null ? app : title) : L.t("Appel entrant, ") + alertTitle.getText();
+        String said2 = code != null ? "Code " + code + ", " + (title == null ? app : title)
+                : ringing ? L.t("Appel entrant, ") + alertTitle.getText() : app + ", " + alertTitle.getText() + ", " + alertText.getText();
         pill.setContentDescription(said2);
         pill.announceForAccessibility(said2);
         update(); // adds the window if needed

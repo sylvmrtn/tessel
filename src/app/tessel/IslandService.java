@@ -57,6 +57,7 @@ public class IslandService extends AccessibilityService {
 
     @Override protected void onServiceConnected() {
         alive = true;
+        Body.start(this); // the steps keep counting while the island runs
         self = this;
         android.accessibilityservice.AccessibilityServiceInfo info = getServiceInfo();
         info.flags |= android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS // Sender finds Send by its id

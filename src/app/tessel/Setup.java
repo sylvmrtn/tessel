@@ -22,20 +22,7 @@ import android.widget.TextView;
  * Tessel's settings, in its own style: theme and accent, what the home shows and its eight quick actions, the bar, the
  * hub, and the permissions Tessel needs. Every change applies at once (the home is rebuilt).
  */
-final class Setup extends SetupButtons {
-    /** What the home can show, with the pref that hides it and what it is: all shown by default. (The buttons' own switch is in their section.) */
-    static final String[][] PARTS = {
-            {"show_weather", "Météo", "le temps qu'il fait"},
-            {"show_dots", "Heures en points", "la journée, heure par heure"},
-            {"show_event", "Agenda du jour", "le prochain événement"},
-            {"show_calls", "Appels manqués", "seulement s'il y en a"},
-            {"show_alarm", "Prochaine alarme", "seulement si une alarme est réglée"},
-            {"show_tasks", "Tâches", "la prochaine tâche"},
-            {"show_notes", "Notes", "la dernière note"},
-            {Limits.REPORT, "Temps d'écran", "le temps du jour, comparé à hier à la même heure"},
-            {"show_recap", "Bilan du soir", "dès 20 h, les tâches faites et le temps d'écran du jour"},
-    };
-
+final class Setup extends SetupHome {
     Setup(Home h) {
         super(h);
         home = h;
@@ -61,6 +48,7 @@ final class Setup extends SetupButtons {
         head.removeAllViews();
         box.removeAllViews();
         String[] cat = category();
+        if (!"Accueil".equals(tab) && zoneSheet != null) zoneSheet.dismiss(); // a zone's sheet goes with its page
         TextView title = text(cat == null ? L.t("réglages") : L.t(cat[1]).toLowerCase(L.locale()), 34, Tile.ink); // lowercase, as hub and outils
         title.setTypeface(Ui.face(700));
         title.setPadding(px(4), px(6), 0, px(8));
@@ -89,9 +77,10 @@ final class Setup extends SetupButtons {
             case "Performances": perfTab(); break;
             case "Sécurité": securityTab(); break;
             case "Temps": screenTab(); break;
+            case "Sante": Body.page(this); break;
             case "Blocage": brakesTab(); break;
             case "Activites": activitiesTab(); break;
-            case "Commandes": commandsTab(); break;
+            case "Commandes": Commands.page(this); break;
             case "Apropos": aboutTab(); break;
             case "Sauvegarde": backupTab(); break;
             case "Plus": plusTab(); break;
@@ -104,14 +93,15 @@ final class Setup extends SetupButtons {
     /** The page whose pictures last played. */
     private static String pictured = "";
     /** Key, name, what it holds, icon: the list, as Android's settings. */
-    private static final String[][] CATEGORIES = {
+    static final String[][] CATEGORIES = {
             // What you set, then (a second card) what you keep and check.
             {"Accueil", "Accueil", "boutons, cartes, activités", "home"},
             {"Style", "Personnalisation", "thème, boutons, fond d'écran, vibrations", "contrast"},
             {"Apps", "Applis et recherche", "tiroir, barre, commandes", "search"},
             {"Système", "Hub et notifications", "hub, codes, pastilles, panneau d'outils", "bell"},
             {"Temps", "Temps d'écran", "limites, freins, semaine", "timer"},
-            {"Sauvegarde", "Sauvegarde", "notes, tâches, réglages, automatique", "folder"},
+            {"Sante", "Santé", "pas, nuit, objectif", "steps"},
+            {"Sauvegarde", "Sauvegarde", "notes, tâches, journal, chiffrement", "folder"},
             {"Autorisations", "Autorisations", "tout ce que Tessel peut lire", "lock"},
             {"Sécurité", "Sécurité", "GrapheneOS, correctifs, connexions", "shield"},
             {"Performances", "Performances", "processeur, mémoire, batterie", "gauge"},
@@ -121,7 +111,7 @@ final class Setup extends SetupButtons {
     private static final String CHECKS = "Sauvegarde"; // a backup is kept, not set: with what is checked
 
     /** Pages inside a category: key, name, the category Back returns to. */
-    private static final String[][] SUBS = {{"Blocage", "Limites et freins", "Temps"}, {"Activites", "Activités et lecteur", "Accueil"}, // the row's own name
+    static final String[][] SUBS = {{"Blocage", "Limites et freins", "Temps"}, {"Activites", "Activités et lecteur", "Accueil"}, // the row's own name
             {"Commandes", "Commandes", "Apps"}, {"Plus", "Tessel+", ""}};
 
     private static String[] category() {
@@ -175,7 +165,7 @@ final class Setup extends SetupButtons {
             list.addView(r);
         }
         boolean plus = Plus.bought(prefs);
-        if (plus) return; // bought: the row leaves the list, Tessel+ stays in À propos
+        if (plus) return; // bought: the row leaves the list for À propos
         LinearLayout pr = line(plus ? "Tessel+" : L.t("Soutenir Tessel"), Plus.status(home));
         // Tessel's own icon, its full stop turned into a plus once bought: the supporter's mark, small
         android.widget.ImageView logo = new android.widget.ImageView(home);
@@ -202,49 +192,6 @@ final class Setup extends SetupButtons {
      * The home's clock as it will look, on the home's own black (or light) ground, so a style can be picked here
      * without going back home. A new pick blurs the old one up and away while the new one rises into focus.
      */
-    /** The home's own card, small, at the top of its switches: each one shows there at once, without a trip home. */
-    private Today live;
-
-    private View homePreview() {
-        if (live == null) {
-            live = new Today(home, (what, from) -> { });
-            live.preview = true;
-            live.setPadding(px(16), px(14), px(16), px(18));
-            live.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        }
-        if (live.getParent() != null) ((android.view.ViewGroup) live.getParent()).removeView(live);
-        int inner = getResources().getDisplayMetrics().widthPixels; // drawn at the home's width, then shrunk: the same line breaks
-        FrameLayout frame = new FrameLayout(home) {
-            @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) { return true; } // a picture: its taps stay here
-            @Override protected void onMeasure(int ws, int hs) {
-                int w = MeasureSpec.getSize(ws);
-                live.measure(MeasureSpec.makeMeasureSpec(inner, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-                float s = w / (float) inner;
-                live.setPivotX(0);
-                live.setPivotY(0);
-                live.setScaleX(s);
-                live.setScaleY(s);
-                setMeasuredDimension(w, Math.round(live.getMeasuredHeight() * s));
-            }
-            @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-                live.layout(0, 0, live.getMeasuredWidth(), live.getMeasuredHeight());
-            }
-        };
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(Tile.bg);
-        g.setCornerRadius(px(18));
-        g.setStroke(Math.max(1, px(1)), Tile.line);
-        frame.setBackground(g);
-        frame.setClipToOutline(true);
-        frame.setContentDescription(L.t("Aperçu de l'accueil"));
-        frame.addView(live);
-        live.refresh();
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(px(16), px(10), px(16), px(4));
-        frame.setLayoutParams(lp);
-        return frame;
-    }
-
     private View clockPreview() {
         String style = prefs.getString("clock", "date");
         android.widget.FrameLayout box = new android.widget.FrameLayout(home);
@@ -469,14 +416,6 @@ final class Setup extends SetupButtons {
                 prefs.getBoolean("haptics", true), v -> prefs.edit().putBoolean("haptics", v).apply()));
     }
 
-    /** Activities the card can show: key, name, what it offers. */
-    private static final String[][] ACTS = {{"act_call", "Appel en cours", "raccrocher d'un geste"},
-            {"act_alarm", "Alarme", "répéter ou arrêter sous le pouce"},
-            {"act_timer", "Minuteur", "pause et une minute de plus"}, {"act_nav", "Navigation", "la prochaine manœuvre"},
-            {"act_tv", "Série en cours", "le check-in de Trakt, sa fin et sa progression"},
-            {"act_rec", "Enregistrement audio", "pause et arrêt"}, {"act_watch", "Chronomètre", "tour, pause et remise à zéro"},
-            {"act_msg", "Messages", "lire et répondre sans ouvrir l'appli"}, {"act_music", "Musique", "lecture et morceau suivant"}};
-
 
     /**
      * Tessel+'s page, a thank-you rather than a shop: what supporting adds, by where it shows, then the price once,
@@ -557,29 +496,40 @@ final class Setup extends SetupButtons {
         LinearLayout parts = panel();
         picture(parts, Scene.BACKUP, 130);
         String[][] what = {{Backup.NOTES, "Notes", "et leurs mémos vocaux"}, {Backup.TASKS, "Tâches", "à faire et terminées"},
-                {Backup.SETTINGS, "Réglages", "thème, boutons, applis masquées, limites…"}};
+                {Backup.SETTINGS, "Réglages", "thème, boutons, applis masquées, limites…"},
+                {Backup.JOURNAL, "Journal", "ce que tu as fait avec Tessel"}, {Backup.CHAT, "Conversation IA", "tes questions et ses réponses"}};
         for (String[] w : what)
             parts.addView(toggle(L.t(w[1]), L.t(w[2]), Backup.on(prefs, w[0]), v -> { prefs.edit().putBoolean(w[0], v).apply(); saved(); }));
-        boolean any = Backup.on(prefs, Backup.NOTES) || Backup.on(prefs, Backup.TASKS) || Backup.on(prefs, Backup.SETTINGS);
+        boolean any = java.util.Arrays.stream(what).anyMatch(w -> Backup.on(prefs, w[0]));
         LinearLayout go = new LinearLayout(home);
         go.setPadding(0, px(14), 0, 0);
         Runnable none = () -> home.toast(L.t("Coche au moins une chose à sauvegarder"));
-        go.addView(button("upload", L.t("Exporter"), true, v -> { if (any) home.exportBackup(); else none.run(); }),
+        // The password first: it decides what the export writes
+        boolean sealed = Seal.on(prefs);
+        section(L.t("Chiffrement"));
+        LinearLayout lock = panel();
+        lock.addView(row(L.t("Mot de passe"), sealed ? L.t("les sauvegardes sont chiffrées, un mot de passe oublié ne se récupère pas")
+                        : L.t("facultatif, pour chiffrer les sauvegardes"), sealed ? L.t("Retirer") : L.t("Définir"),
+                v -> { if (sealed) { Seal.clear(prefs); saved(); } else askPassword(); }));
+        go.addView(button("download", L.t("Importer"), false, v -> { if (any) home.importBackup(); else none.run(); }),
                 new LinearLayout.LayoutParams(0, px(52), 1));
         View gap = new View(home);
         go.addView(gap, new LinearLayout.LayoutParams(px(10), 1));
-        go.addView(button("download", L.t("Importer"), false, v -> { if (any) home.importBackup(); else none.run(); }),
+        go.addView(button("upload", L.t("Exporter"), true, v -> { if (any) home.exportBackup(); else none.run(); }), // the main one on the right
                 new LinearLayout.LayoutParams(0, px(52), 1));
         box.addView(go);
         TextView how = text(L.t("Importer ajoute les notes et tâches sans rien effacer, et remplace les réglages.") + " "
-                + L.t("Le fichier n'est pas chiffré, il contient tes notes, tes mémos et ta clé Tessel+ si tu en as une, garde-le dans un dossier de confiance."), 13, Tile.dim);
+                + (sealed ? L.t("Le fichier est chiffré avec ton mot de passe, sans lui personne ne peut l'ouvrir, pas même toi.")
+                : L.t("Le fichier n'est pas chiffré, il contient tes notes, tes mémos et ta clé Tessel+ si tu en as une, garde-le dans un dossier de confiance.")), 13, Tile.dim);
         how.setPadding(px(4), px(10), px(4), 0);
         box.addView(how);
+
+        Keep.section(this);
 
         section(L.t("Automatique"));
         LinearLayout auto = panel();
         boolean on = prefs.getBoolean(Backup.AUTO, false) && prefs.getString(Backup.DIR, null) != null;
-        auto.addView(toggle(L.t("Sauvegarde automatique"), L.t("dans un dossier de ton choix, les 7 dernières gardées"), on, v -> {
+        auto.addView(toggle(L.t("Sauvegarde automatique"), L.t("dans un dossier de ton choix"), on, v -> {
             if (v && prefs.getString(Backup.DIR, null) == null) { home.chooseBackupFolder(); return; } // on once the folder is chosen
             prefs.edit().putBoolean(Backup.AUTO, v).apply();
             Backup.schedule(home);
@@ -594,6 +544,7 @@ final class Setup extends SetupButtons {
                         Backup.schedule(home);
                         saved();
                     }));
+            auto.addView(Keep.backups(this));
             long last = prefs.getLong(Backup.LAST, 0);
             auto.addView(value(L.t("Dernière"), null, last == 0 ? L.t("pas encore")
                     : java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, L.locale()).format(new java.util.Date(last))));
@@ -602,6 +553,31 @@ final class Setup extends SetupButtons {
             nl.topMargin = px(14);
             box.addView(now, nl);
         }
+
+        section(L.t("Santé")); // apart: a CSV for other apps, not a Tessel backup
+        LinearLayout health = panel();
+        health.addView(row(L.t("Données de santé"), L.t("pas, distance et kcal par jour, en CSV, lisible par d'autres applis et tableurs"),
+                L.t("Exporter"), v -> home.exportHealth()));
+    }
+
+    /** The backup's password, typed twice (a mistyped one would lock the files for good), then its key drawn off the main thread. */
+    private void askPassword() { askPassword(L.t("Mot de passe")); }
+
+    /** A mistake asks again, its reason as the title, rather than closing: nothing to start over from the page. */
+    private void askPassword(String title) {
+        int hidden = android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD;
+        Sheet.ask(home, title, L.t("8 caractères ou plus"), "", 0, L.t("Suivant"), pw -> {
+            if (pw.length() < 8) { postDelayed(() -> askPassword(L.t("8 caractères ou plus")), 250); return; }
+            Sheet.ask(home, L.t("Encore une fois"), L.t("le même mot de passe"), "", 0, L.t("Chiffrer"), again -> {
+                if (!again.equals(pw)) { postDelayed(() -> askPassword(L.t("Les deux mots de passe diffèrent")), 250); return; }
+                new Thread(() -> {
+                    boolean ok;
+                    try { Seal.set(prefs, pw); ok = true; } catch (java.security.GeneralSecurityException e) { ok = false; }
+                    boolean done = ok;
+                    home.runOnUiThread(() -> { home.toast(done ? L.t("Sauvegardes chiffrées") : L.t("Chiffrement impossible sur ce téléphone")); saved(); });
+                }, "tessel-seal").start();
+            }, null, null).setInputType(hidden);
+        }, null, null).setInputType(hidden);
     }
 
     /** A wide button, its icon before its word: the accent for the one to do, an outline for the other. */
@@ -629,9 +605,9 @@ final class Setup extends SetupButtons {
     private void aboutTab() {
         section(L.t("Tessel"));
         LinearLayout me = panel();
-        picture(me, Scene.HELLO, 150);
         me.addView(row(L.t("Présentation"), L.t("ce que fait Tessel, ce qu'il garde pour lui"), L.t("Revoir"), v -> home.replayWelcome()));
-        me.addView(row("Tessel+", Plus.status(home), L.t("Ouvrir"), v -> { tab = "Plus"; build(); body.scrollTo(0, 0); rise(); }));
+        if (Plus.bought(prefs)) // before, the settings list has it: once is enough
+            me.addView(row("Tessel+", Plus.status(home), L.t("Ouvrir"), v -> { tab = "Plus"; build(); body.scrollTo(0, 0); rise(); }));
         try {
             android.content.pm.PackageInfo p = home.getPackageManager().getPackageInfo(home.getPackageName(), 0);
             me.addView(value(L.t("Version"), L.t("build ") + p.getLongVersionCode(), p.versionName));
@@ -659,62 +635,11 @@ final class Setup extends SetupButtons {
         if (AppIcon.grapheneLogo(home) != null) thanks.addView(value(L.t("GrapheneOS"), L.t("son logo, tel qu'il le publie"), ""));
     }
 
-    private void homeTab() {
-        quickSection();
-        section(L.t("Cartes de l'accueil"));
-        LinearLayout parts = panel();
-        parts.addView(homePreview());
-        parts.addView(choice(L.t("Disposition"), new String[]{"auto", "two", "three", "masonry"},
-                new String[]{L.t("Auto"), L.t("Par 2"), L.t("Par 3"), L.t("Mosaïque")},
-                prefs.getString(Today.LOOK, "auto"), v -> { prefs.edit().putString(Today.LOOK, v).apply(); saved(); }));
-        parts.addView(choice(L.t("À côté de la date"), new String[]{"none", "weather", "battery"}, new String[]{L.t("Rien"), L.t("Météo"), L.t("Batterie")},
-                prefs.getString("date_side", "none"), v -> { prefs.edit().putString("date_side", v).apply(); saved(); }));
-        String who = prefs.getString("greet_name", "");
-        parts.addView(row(L.t("Salutation"), who.isEmpty() ? L.t("au-dessus de la date") : L.t("« Bonjour, ") + who + L.t(" »"),
-                who.isEmpty() ? L.t("Ajouter") : L.t("Modifier"), v -> greetName()));
-        for (String[] p : PARTS) {
-            parts.addView(toggle(L.t(p[1]), L.t(p[2]), on(prefs, p[0]), v -> { prefs.edit().putBoolean(p[0], v).apply(); saved(); }));
-            // The city, right under the weather it sets (the card, or beside the date).
-            if (p[0].equals("show_weather") && (on(prefs, p[0]) || "weather".equals(prefs.getString("date_side", "none")))) weatherRows(parts);
-            if (p[0].equals("show_notes") && Home.mine("part", home) instanceof String[] own) // the owner's build's own card, after the notes
-                parts.addView(toggle(own[1], own[2], on(prefs, own[0]), v -> { prefs.edit().putBoolean(own[0], v).apply(); saved(); }));
-        }
-        section(L.t("Carte d'activités"));
-        LinearLayout acts = panel();
-        boolean on = on(prefs, "show_activities");
-        acts.addView(toggle(L.t("Au-dessus de la barre"), L.t("glisse pour passer d'une activité à l'autre"), on,
-                v -> { prefs.edit().putBoolean("show_activities", v).apply(); saved(); Island.settingsChanged(); }));
-        if (on) {
-            int n = 0;
-            for (String[] a : ACTS) if (on(prefs, a[0])) n++;
-            LinearLayout more = line(L.t("Activités et lecteur"), n == ACTS.length ? L.t("toutes les activités") : n + L.t(n > 1 ? L.t(" activités") : L.t(" activité")) + L.t(" sur ") + ACTS.length);
-            Today.Icon go = new Today.Icon(home, "next", false);
-            go.tint = Tile.dim;
-            go.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            more.addView(go, new LinearLayout.LayoutParams(px(18), px(18)));
-            more.setOnClickListener(v -> { tab = "Activites"; build(); body.scrollTo(0, 0); rise(); });
-            Ui.pressFade(more);
-            acts.addView(more);
-        }
-    }
-
-    private void weatherRows(LinearLayout p) {
-        String where = Weather.city(home);
-        if (!Weather.online(home)) p.addView(row(L.t("Accès réseau"), L.t("refusé, la météo ne se met pas à jour"), L.t("Autoriser"),
-                v -> home.start(Weather.networkSettings(home), v)));
-        p.addView(row(L.t("Ville"), where != null ? where : L.t("position du téléphone") + (Weather.place != null ? ", " + Weather.place : ""),
-                L.t("Choisir"), v -> pickCity()));
-        if (where != null) p.addView(row(L.t("Suivre ma position"), L.t("plutôt qu'une ville"), L.t("Activer"), v -> {
-            Weather.setCity(home, null, 0, 0);
-            apply();
-        }));
-    }
-
     /** What the activity card shows, and how its player looks. */
     private void activitiesTab() {
         section(L.t("Activités affichées"));
         LinearLayout acts = panel();
-        picture(acts, Scene.ISLAND, 150);
+        picture(acts, Scene.ACTS, 150);
         for (String[] a : ACTS) {
             acts.addView(toggle(L.t(a[1]), L.t(a[2]), on(prefs, a[0]), v -> { prefs.edit().putBoolean(a[0], v).apply(); saved(); Island.settingsChanged(); }));
             if (a[0].equals("act_msg") && on(prefs, a[0]))
@@ -851,8 +776,15 @@ final class Setup extends SetupButtons {
         section(L.t("Barre de recherche"));
         LinearLayout bar = panel();
         picture(bar, Scene.SEARCH, 150);
-        bar.addView(row(L.t("Les commandes"), L.t("@ message, # appel, - tâche, + minuteur, ? IA…"), L.t("Ouvrir"), v -> { tab = L.t("Commandes"); build(); body.scrollTo(0, 0); rise(); }));
-        bar.addView(toggle(L.t("Commandes au toucher"), L.t("@ # - ! + : ? au-dessus de la barre"), on(prefs, "bar_commands"), v -> { prefs.edit().putBoolean("bar_commands", v).apply(); saved(); }));
+        StringBuilder some = new StringBuilder(), signs = new StringBuilder();
+        String[][] cmds = Commands.help(home);
+        for (int i = 0; i < cmds.length; i++) {
+            if (i < 5) some.append(i == 0 ? "" : ", ").append(cmds[i][0]).append(' ').append(L.t(cmds[i][2]));
+            signs.append(cmds[i][0]).append(' ');
+        }
+        bar.addView(row(L.t("Les commandes"), cmds.length == 0 ? L.t("aucune, ajoute-en une") : some + (cmds.length > 5 ? "…" : ""), L.t("Ouvrir"),
+                v -> { tab = "Commandes"; build(); body.scrollTo(0, 0); rise(); }));
+        bar.addView(toggle(L.t("Commandes au toucher"), signs + L.t("au-dessus de la barre"), on(prefs, "bar_commands"), v -> { prefs.edit().putBoolean("bar_commands", v).apply(); saved(); }));
         bar.addView(toggle(L.t("Exemples qui défilent"), L.t("dans le champ vide"), on(prefs, "bar_hints"), v -> { prefs.edit().putBoolean("bar_hints", v).apply(); saved(); }));
 
         section(L.t("IA sur le téléphone"));
@@ -872,26 +804,6 @@ final class Setup extends SetupButtons {
         }));
     }
 
-    /** What each sign at the start of the bar does, with an example. */
-    private void commandsTab() {
-        section(L.t("Au début de la barre"));
-        LinearLayout help = panel();
-        picture(help, Scene.SEARCH, 150);
-        String[][] cmds = {{"@", "Écrire un message", "@marie on mange ensemble ?"}, {"#", "Appeler", "#maman ou #0612…"},
-                {"-", "Nouvelle tâche", "-acheter du pain"}, {"!", "Nouvelle note", "!une idée"},
-                {"+", "Minuteur", "+5, +30s, +1h30"}, {":", "Alarme", ":7h30 marche"}, {"?", "Demander à l'IA", "?capitale du Japon"}, {"=", "Calcul", "12 × 3 + 4"}};
-        for (String[] c : cmds) {
-            LinearLayout r = line(L.t(c[1]), L.t(c[2]));
-            TextView sign = text(c[0], 18, Tile.accentInk);
-            sign.setTypeface(Ui.face(500));
-            sign.setGravity(Gravity.CENTER);
-            sign.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            r.setContentDescription(c[0] + " : " + L.t(c[1]) + L.t(", par exemple ") + L.t(c[2]));
-            r.addView(sign, 0, new LinearLayout.LayoutParams(px(34), LinearLayout.LayoutParams.WRAP_CONTENT));
-            help.addView(r);
-        }
-    }
-
     private void systemTab() {
         if (!Badges.connected()) { // nothing below works without it: first, and only then
             section(L.t("À autoriser"));
@@ -904,8 +816,8 @@ final class Setup extends SetupButtons {
         hub.addView(choice(L.t("Onglets"), new String[]{"bottom", "top"}, new String[]{L.t("En bas"), L.t("En haut")},
                 prefs.getBoolean("hub_tabs_bottom", true) ? "bottom" : "top",
                 v -> { prefs.edit().putBoolean("hub_tabs_bottom", v.equals("bottom")).apply(); saved(); }));
-        hub.addView(choice(L.t("Glisser loin à droite"), new String[]{"dismiss", "later"}, new String[]{L.t("Ignorer"), L.t("Plus tard")},
-                prefs.getString("hub_swipe", "dismiss"), v -> { prefs.edit().putString("hub_swipe", v).apply(); saved(); })); // a short swipe does the other
+        hub.addView(choice(L.t("Glisser à droite"), new String[]{"dismiss", "later"}, new String[]{L.t("Ignorer"), L.t("Plus tard")},
+                prefs.getString("hub_swipe", "dismiss"), v -> { prefs.edit().putString("hub_swipe", v).apply(); saved(); })); // a long swipe does the other
         hub.addView(choice(L.t("Tâches dans Aujourd'hui"), new String[]{"all", "due"}, new String[]{L.t("Toutes"), L.t("Du jour")},
                 prefs.getBoolean("day_all_tasks", true) ? "all" : "due",
                 v -> { prefs.edit().putBoolean("day_all_tasks", v.equals("all")).apply(); saved(); }));
@@ -933,13 +845,16 @@ final class Setup extends SetupButtons {
                     Intent sh = Shell.ready() ? home.getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api") : null;
                     if (sh != null) home.start(sh, null); else home.askShizuku();
                 }));
-        tools.addView(toggle(L.t("Panneau d'outils"), L.t("en glissant depuis le haut, sinon le volet d'Android"),
+        View panelOn = toggle(L.t("Panneau d'outils"), Shell.ready() ? L.t("en glissant depuis le haut, sinon le volet d'Android")
+                        : L.t("attend Shizuku, d'ici là le volet d'Android s'ouvre"),
                 prefs.getBoolean("tools_panel", true), v -> {
                     prefs.edit().putBoolean("tools_panel", v).apply();
                     IslandService s = IslandService.self;
                     if (s != null) s.panel(v);
                     saved();
-                }));
+                });
+        if (!Shell.ready()) panelOn.setAlpha(0.5f); // on or off, nothing shows until Shizuku runs
+        tools.addView(panelOn);
         tools.addView(toggle(L.t("Barre de son"), L.t("celle de Tessel aux touches du volume, sinon celle d'Android"),
                 prefs.getBoolean("volume_hud", true), v -> { prefs.edit().putBoolean("volume_hud", v).apply(); saved(); }));
     }
@@ -953,14 +868,15 @@ final class Setup extends SetupButtons {
                 isHome, v -> home.start(new Intent(Settings.ACTION_HOME_SETTINGS), v)));
         section(L.t("Ce que Tessel lit"));
         LinearLayout read = panel();
-        picture(read, Scene.PRIVACY, 150);
         View.OnClickListener ask = v -> home.askPermissions();
         read.addView(access("phone", L.t("Appels"), L.t("les appels manqués sur l'accueil"), home.granted(Manifest.permission.READ_CALL_LOG), ask));
         read.addView(access("calendar", L.t("Agenda"), L.t("le prochain événement"), home.granted(Manifest.permission.READ_CALENDAR), ask));
         read.addView(access("people", L.t("Contacts"), L.t("les noms dans la barre et le hub"), home.granted(Manifest.permission.READ_CONTACTS), ask));
         read.addView(access("pin", L.t("Position approximative"), L.t("la météo de là où tu es"), home.granted(Manifest.permission.ACCESS_COARSE_LOCATION), ask));
         read.addView(access("bell", L.t("Notifications"), L.t("le hub, la carte d'activités et les pastilles"), Badges.connected(), v -> home.openNotificationAccess()));
-        read.addView(access("timer", L.t("Utilisation des applis"), L.t("temps d'écran et limites"), Health.usageAllowed(home),
+        if (Body.hasSensor(home)) read.addView(access("steps", L.t("Activité physique"), L.t("les pas, pour Santé"), Body.allowed(home),
+                v -> home.requestPermissions(new String[]{Manifest.permission.ACTIVITY_RECOGNITION}, Body.PERMISSION)));
+        read.addView(access("timer", L.t("Utilisation des applis"), L.t("temps d'écran, limites et nuit estimée"), Health.usageAllowed(home),
                 v -> home.start(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, android.net.Uri.parse("package:" + home.getPackageName())), v)));
         section(L.t("Ce que Tessel fait"));
         LinearLayout act = panel();

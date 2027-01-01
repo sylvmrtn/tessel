@@ -33,7 +33,7 @@ import java.util.List;
  * iOS Dynamic Island for whatever is playing: a black pill around the front camera with the artwork and a moving
  * equalizer; a tap opens the playing app. It opens only for a banner (a call, a message) or a ringing timer: the player
  * and the timer's controls are on the home's activity card (Activities).
- * Hidden when nothing plays (10 s after a pause), in landscape, and inside the playing app itself, as on iOS.
+ * Hidden when nothing plays (10 s after a pause), in landscape (banners and an app limit's time left excepted), and inside the playing app itself, as on iOS.
  */
 final class Island extends IslandAlerts {    private final FrameLayout root;
     private final WindowManager.LayoutParams lp;
@@ -363,7 +363,8 @@ final class Island extends IslandAlerts {    private final FrameLayout root;
         boolean timerShown = timer != null && !callShown && !onCard(Activities.TIMER) && !timer.getPackageName().equals(foreground);
         // A notice shows over the Control Center too (its window comes back on top), where the ringer is switched.
         boolean limiting = limitShown();
-        boolean show = portrait && (!covered || notice && alert == null) && (alert != null || notice || callShown || timerShown || limiting
+        // Landscape: a banner (a message, a code, a call) or an app limit's time left, centred at the top; nothing else.
+        boolean show = (portrait || alert != null || limiting) && (!covered || notice && alert == null) && (alert != null || notice || callShown || timerShown || limiting
                 || (on || lingering || expanded) && !inApp && media != null);
         pill.setContentDescription(said(callShown, timerShown));
         bubble(show && alert == null && !notice && !expanded && timerShown && media != null && (on || lingering) && !inApp);
@@ -579,7 +580,8 @@ final class Island extends IslandAlerts {    private final FrameLayout root;
 
     void layoutWindow(boolean open) {
         lp.y = 0;
-        lp.x = open ? 0 : holeX - compactW() / 2;
+        int w = wm.getCurrentWindowMetrics().getBounds().width(); // landscape: wider than screenW, the portrait width
+        lp.x = open ? Math.max(0, (w - screenW) / 2) : (w > screenW ? w / 2 : holeX) - compactW() / 2;
         lp.width = open ? screenW : compactW();
         // Open: just the island and its shadow, so touches beside it reach the app (they no longer close it).
         lp.height = open ? (int) (INSET * dp) + bigH() + (int) (28 * dp) : topCompact() + compactH();

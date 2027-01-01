@@ -16,8 +16,8 @@ import android.view.View;
  */
 final class Scene extends View {
     static final String HELLO = "hello", PRIVACY = "privacy", GESTURES = "gestures", HOME = "home", NOTIFS = "notifs",
-            DAY = "day", ISLAND = "island", PLUS = "plus", SEARCH = "search", AI = "ai", LIMITS = "limits",
-            DIGEST = "digest", TOOLS = "tools", ICONS = "icons", SURFACES = "surfaces", THEMES = "themes", BACKUP = "backup", PERF = "perf";
+            DAY = "day", ISLAND = "island", ACTS = "acts", PLUS = "plus", SEARCH = "search", AI = "ai", LIMITS = "limits",
+            DIGEST = "digest", TOOLS = "tools", ICONS = "icons", SURFACES = "surfaces", THEMES = "themes", BACKUP = "backup", PERF = "perf", STEPS = "steps";
 
     private final String kind;
     private final float dp;
@@ -90,6 +90,7 @@ final class Scene extends View {
         if (kind.equals(THEMES)) { themes(c, w, h); return; }
         if (kind.equals(BACKUP)) { backup(c, w, h); return; }
         if (kind.equals(PERF)) { perf(c, w, h); return; }
+        if (kind.equals(STEPS)) { steps(c, w, h); return; }
         // The phone: as tall as the room allows, Pixel-shaped.
         float ph = h * 0.94f, pw = ph * 0.47f;
         if (pw > w * 0.62f) { pw = w * 0.62f; ph = pw / 0.47f; }
@@ -122,6 +123,7 @@ final class Scene extends View {
             }
             case NOTIFS: hub(c, screen, 1, 0); break;
             case ISLAND: home(c, screen, 0.35f, null); island(c, screen); break;
+            case ACTS: home(c, screen, 0.3f, null); acts(c, screen); break;
             case PRIVACY: home(c, screen, 0.25f, null); break;
             case DAY: home(c, screen, 1, "day"); break;
             case HOME: home(c, screen, 1, "bar"); break;
@@ -230,6 +232,61 @@ final class Scene extends View {
         fill.setAlpha(Math.max(0, Math.min(255, Math.round(alpha))));
         r.set(x, y, x + len, y + th);
         c.drawRoundRect(r, th / 2, th / 2, fill);
+    }
+
+    /** The activity card, risen above the bar: the music playing, then a swipe brings the timer, and back (2.6 s each). */
+    private void acts(Canvas c, RectF s) {
+        float w = s.width(), u = w / 100f, rise = ease(intro * 1.4f - 0.3f);
+        float bottom = s.bottom - u * 18, top = bottom - u * 17 + (1 - rise) * u * 8;
+        cover.set(s.left + w * 0.06f, top, s.right - w * 0.06f, bottom + (1 - rise) * u * 8);
+        int A = Math.round(255 * rise);
+        fill.setColor(Tile.tile);
+        fill.setAlpha(A);
+        c.drawRoundRect(cover, u * 4, u * 4, fill);
+        stroke.setColor(Tile.ACCENT);
+        stroke.setAlpha(A);
+        stroke.setStrokeWidth(1.5f * dp);
+        c.drawRoundRect(cover, u * 4, u * 4, stroke);
+        long loop = 2600;
+        int p = (int) ((t / loop) % 2);
+        float k = (t % loop) / (float) loop, slide = k > 0.85f ? ease((k - 0.85f) / 0.15f) : 0; // the swipe, at the end of each turn
+        c.save();
+        c.clipRect(cover);
+        for (int i = 0; i < 2; i++) {
+            int which = (p + i) % 2;
+            float dx = (i - slide) * cover.width();
+            float x = cover.left + u * 4 + dx, cy = cover.top + u * 7.5f;
+            if (which == 0) { // the music: a cover, a title, the bars moving
+                r.set(x, cy - u * 4.5f, x + u * 9, cy + u * 4.5f);
+                fill.setColor(Tile.ACCENT);
+                fill.setAlpha(A);
+                c.drawRoundRect(r, u * 2, u * 2, fill);
+                bar(c, x + u * 13, cy - u * 2.6f, w * 0.34f, u * 1.8f, Tile.ink, A);
+                bar(c, x + u * 13, cy + u * 1.2f, w * 0.22f, u * 1.5f, Tile.dim, A);
+                for (int b = 0; b < 4; b++) {
+                    float hgt = u * (2 + 4 * (0.5f + 0.5f * (float) Math.sin(t / 160.0 + b * 1.3)));
+                    float bx = cover.right - u * 14 + b * u * 2.6f + dx;
+                    r.set(bx, cy - hgt / 2, bx + u * 1.4f, cy + hgt / 2);
+                    fill.setColor(Tile.ink);
+                    fill.setAlpha(A);
+                    c.drawRoundRect(r, u * 0.7f, u * 0.7f, fill);
+                }
+            } else { // the timer: its icon, the time left, a bar running out
+                icon.setColor(Tile.ACCENT);
+                icon.setAlpha(A);
+                icon.setStrokeWidth(1.3f * dp);
+                Icons.draw(c, "timer", x + u * 4.5f, cy, u * 9, icon);
+                bar(c, x + u * 13, cy - u * 2.6f, w * 0.2f, u * 2.2f, Tile.ink, A);
+                bar(c, x + u * 13, cy + u * 1.8f, w * 0.56f, u * 1.2f, Tile.dim, A * 0.5f);
+                bar(c, x + u * 13, cy + u * 1.8f, w * 0.56f * (1 - k), u * 1.2f, Tile.ACCENT, A);
+            }
+        }
+        c.restore();
+        for (int i = 0; i < 2; i++) { // which activity: two dots under the card
+            fill.setColor(i == (slide > 0.5f ? 1 - p : p) ? Tile.ink : Tile.dim);
+            fill.setAlpha(A);
+            c.drawCircle(s.centerX() + (i - 0.5f) * u * 4, cover.bottom - u * 2.2f, u * 0.8f, fill);
+        }
     }
 
     // ---------- The hub, the drawer, the tools ----------
@@ -593,7 +650,7 @@ final class Scene extends View {
      */
     private void themes(Canvas c, float w, float h) {
         android.content.SharedPreferences sp = getContext().getSharedPreferences("tessel", 0);
-        boolean nightNow = Tile.bg == 0xFF000000;
+        boolean nightNow = Tile.bg == 0xFF000000, auto = sp.getString("theme", "auto").equals("auto"); // auto: both, neither outlined
         java.util.Calendar now = java.util.Calendar.getInstance();
         String time = new java.text.SimpleDateFormat(Today.h24(getContext()) ? "HH:mm" : "h:mm", L.locale()).format(now.getTime());
         int hour = now.get(java.util.Calendar.HOUR_OF_DAY);
@@ -602,7 +659,8 @@ final class Scene extends View {
             boolean dark = s == 0, lit = dark == nightNow;
             int bg = dark ? 0xFF000000 : 0xFFE9E9E9, tile = dark ? 0xFF1C1C1C : 0xFFFFFFFF, ink = dark ? 0xFFF2F2F2 : 0xFF141414,
                     edge = dark ? 0xFF2A2A2A : 0xFFCFCFCF;
-            float k = ease(intro * 1.6f - s * 0.15f), a = k * (lit ? 1 : 0.5f);
+            float k = ease(intro * 1.6f - s * 0.15f), a = k * (lit || auto ? 1 : 0.5f);
+            if (auto) lit = false;
             float x0 = w / 2f + (s == 0 ? -gap / 2 - sw : gap / 2), y0 = (h - sh) / 2f + (1 - k) * 10 * dp;
             r.set(x0, y0, x0 + sw, y0 + sh);
             fill.setColor(bg); fill.setAlpha(Math.round(255 * a)); c.drawRoundRect(r, sw * 0.12f, sw * 0.12f, fill);
@@ -654,15 +712,28 @@ final class Scene extends View {
         }
     }
 
-    /** The backup: notes, tasks and settings, one after the other, travel along a dashed line into a folder. */
+    /** The parts the backup page has ticked, read once: each toggle rebuilds the page, and this scene with it. */
+    private String[] parts;
+
+    /** The backup: the parts ticked below, one after the other, travel along a dashed line into a folder. */
     private void backup(Canvas c, float w, float h) {
-        String[] what = {"note", "checklist", "settings"};
-        float k = ease(intro), side = Math.min(w * 0.11f, h * 0.26f), gap = side * 0.25f, cy = h * 0.5f + (1 - k) * 10 * dp;
-        float x0 = w * 0.5f - side * 3.4f, fx = w * 0.5f + side * 2.6f;
+        if (parts == null) {
+            android.content.SharedPreferences sp = getContext().getSharedPreferences("tessel", 0);
+            String[][] all = {{Backup.NOTES, "note"}, {Backup.TASKS, "checklist"}, {Backup.SETTINGS, "settings"}, {Backup.JOURNAL, "book"}, {Backup.CHAT, "spark"}};
+            java.util.List<String> on = new java.util.ArrayList<>();
+            for (String[] a : all) if (Backup.on(sp, a[0])) on.add(a[1]);
+            parts = on.toArray(new String[0]);
+        }
+        String[] what = parts;
+        int n = what.length;
+        float k = ease(intro), big = Math.min(w * 0.11f, h * 0.26f), cy = h * 0.5f + (1 - k) * 10 * dp;
+        float side = Math.min(big, h / (Math.max(n, 1) * 1.25f + 0.1f)), gap = side * 0.25f; // five parts: smaller, still in the height
+        float x0 = w * 0.5f - big * 3.4f, fx = w * 0.5f + big * 2.6f, tx = x0 + (big - side) / 2;
         int a = Math.round(255 * k);
-        for (int i = 0; i < 3; i++) { // the three kinds, stacked on the left
-            float y = cy - side * 1.5f - gap + i * (side + gap);
-            r.set(x0, y, x0 + side, y + side);
+        float stack = n * side + (n - 1) * gap;
+        for (int i = 0; i < n; i++) { // the kinds ticked, stacked on the left
+            float y = cy - stack / 2 + i * (side + gap);
+            r.set(tx, y, tx + side, y + side);
             fill.setColor(Tile.tile);
             fill.setAlpha(a);
             c.drawRoundRect(r, side * 0.28f, side * 0.28f, fill);
@@ -675,26 +746,29 @@ final class Scene extends View {
         stroke.setAlpha(a);
         stroke.setStrokeWidth(1.4f * dp);
         stroke.setPathEffect(dash(3 * dp, 4 * dp));
-        c.drawLine(x0 + side + gap, cy, fx - side, cy, stroke);
+        c.drawLine(x0 + big + big * 0.25f, cy, fx - big, cy, stroke);
         stroke.setPathEffect(null);
-        float cycle = (t % 4200) / 4200f; // each kind in turn: leaves its place, slides, drops into the folder
-        int which = (int) ((t / 4200) % 3);
-        float m = ease(Math.min(1, cycle / 0.7f));
-        float sy = cy - side * 1.5f - gap + which * (side + gap) + side / 2;
-        float px = x0 + side / 2 + (fx - x0 - side / 2) * m, py = sy + (cy - sy) * Math.min(1, m * 2.5f);
-        float small = side * 0.6f * (1 - 0.4f * m);
-        r.set(px - small / 2, py - small / 2, px + small / 2, py + small / 2);
-        fill.setColor(Tile.ACCENT);
-        fill.setAlpha(Math.round(a * (cycle < 0.85f ? 1 : (1 - cycle) / 0.15f)));
-        c.drawRoundRect(r, small * 0.28f, small * 0.28f, fill);
-        icon.setColor(Tile.onAccent);
-        icon.setAlpha(fill.getAlpha());
-        icon.setStrokeWidth(1.2f * dp);
-        Icons.draw(c, what[which], px, py, small * 0.5f, icon);
+        float m = 0;
+        if (n > 0) {
+            float cycle = (t % 4200) / 4200f; // each kind in turn: leaves its place, slides, drops into the folder
+            int which = (int) ((t / 4200) % n);
+            m = ease(Math.min(1, cycle / 0.7f));
+            float sy = cy - stack / 2 + which * (side + gap) + side / 2;
+            float px = x0 + big / 2 + (fx - x0 - big / 2) * m, py = sy + (cy - sy) * Math.min(1, m * 2.5f);
+            float small = side * 0.6f * (1 - 0.4f * m);
+            r.set(px - small / 2, py - small / 2, px + small / 2, py + small / 2);
+            fill.setColor(Tile.ACCENT);
+            fill.setAlpha(Math.round(a * (cycle < 0.85f ? 1 : (1 - cycle) / 0.15f)));
+            c.drawRoundRect(r, small * 0.28f, small * 0.28f, fill);
+            icon.setColor(Tile.onAccent);
+            icon.setAlpha(fill.getAlpha());
+            icon.setStrokeWidth(1.2f * dp);
+            Icons.draw(c, what[which], px, py, small * 0.5f, icon);
+        }
         icon.setColor(m > 0.95f ? Tile.ACCENT : Tile.ink); // the folder, lit as each one lands
         icon.setAlpha(a);
         icon.setStrokeWidth(1.6f * dp);
-        Icons.draw(c, "folder", fx, cy, side * 1.3f, icon);
+        Icons.draw(c, "folder", fx, cy, big * 1.3f, icon);
     }
 
     /** Performance: processor, memory and battery, three meters that breathe as a phone at work. */
@@ -712,6 +786,23 @@ final class Scene extends View {
             bar(c, x, y - th / 2, len, th, Tile.line, a);
             float v = base[i] + swing[i] * (float) Math.sin(t / 700.0 + i * 1.7) - (i == 2 ? (t % 20000) / 20000f * 0.1f : 0);
             bar(c, x, y - th / 2, len * Math.max(0.08f, Math.min(1, v)), th, i == 0 ? Tile.ACCENT : Tile.dim, a);
+        }
+    }
+
+    /** Santé's: a week of steps as seven bars rising, today's in the accent, the footprints beside them. */
+    private void steps(Canvas c, float w, float h) {
+        float[] v = {0.55f, 0.8f, 0.4f, 0.7f, 0.95f, 0.6f, 0.75f};
+        float k = ease(intro), bw = 10 * dp, gap = 12 * dp, total = 7 * bw + 6 * gap, x0 = w / 2 - total / 2 + 18 * dp, base = h * 0.82f, top = h * 0.62f;
+        icon.setColor(Tile.ink);
+        icon.setAlpha(Math.round(255 * k));
+        icon.setStrokeWidth(1.4f * dp);
+        Icons.draw(c, "steps", x0 - 36 * dp, h * 0.5f, 26 * dp, icon);
+        for (int i = 0; i < 7; i++) {
+            float grow = ease(intro * 1.6f - i * 0.08f), len = top * v[i] * grow;
+            fill.setColor(i == 6 ? Tile.ACCENT : Tile.dim);
+            fill.setAlpha(Math.round(255 * grow));
+            r.set(x0 + i * (bw + gap), base - len, x0 + i * (bw + gap) + bw, base);
+            c.drawRoundRect(r, bw / 2, bw / 2, fill);
         }
     }
 

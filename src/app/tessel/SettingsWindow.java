@@ -27,6 +27,22 @@ public final class SettingsWindow extends Home {
         stale = true;
     }
 
+    /**
+     * Left for 5 minutes, the window closes: it is a whole second home (its views, its receivers) kept for nothing.
+     * A quick trip to another app still comes back to the page it was on.
+     */
+    private final Runnable forget = this::finishAndRemoveTask;
+
+    @Override protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) root.postDelayed(forget, 5 * 60_000);
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        root.removeCallbacks(forget);
+    }
+
     /** Closing the settings closes the window, and takes it out of the open apps. */
     @Override void closeSetup() {
         setup = null;

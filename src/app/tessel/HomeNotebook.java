@@ -21,7 +21,13 @@ public abstract class HomeNotebook extends HomeSettings {
 
     // ---------- Backup (Backup.java): the picker's answers ----------
 
-    private static final int EXPORT = 41, IMPORT = 42, FOLDER = 45;
+    private static final int EXPORT = 41, IMPORT = 42, FOLDER = 45, HEALTH = 46;
+
+    /** The health data as a CSV, in a file of the user's choosing (Réglages › Sauvegarde). */
+    void exportHealth() {
+        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("text/csv")
+                .putExtra(Intent.EXTRA_TITLE, "tessel-health-" + java.time.LocalDate.now() + ".csv"), HEALTH);
+    }
 
     void exportBackup() {
         startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
@@ -45,6 +51,15 @@ public abstract class HomeNotebook extends HomeSettings {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == HEALTH) {
+            if (result != RESULT_OK || data == null || data.getData() == null) return;
+            try (java.io.OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
+                if (out == null) throw new java.io.IOException("no stream");
+                out.write(Body.csv(this).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                toast(L.t("Données de santé exportées"));
+            } catch (java.io.IOException | SecurityException e) { toast(L.t("Export impossible")); }
+            return;
+        }
         if (code != EXPORT && code != IMPORT && code != FOLDER) return;
         Runnable page = () -> { if (setup instanceof Setup) ((Setup) setup).saved(); }; // the Sauvegarde page, as it now is
         if (result != RESULT_OK || data == null || data.getData() == null) { if (code == FOLDER) page.run(); return; } // no folder: the switch goes back off
@@ -61,23 +76,66 @@ public abstract class HomeNotebook extends HomeSettings {
                     runOnUiThread(() -> { toast(ok ? L.t("Première sauvegarde faite") : L.t("Ce dossier n'accepte pas l'écriture")); page.run(); }); }).start();
                 return;
             }
-            if (code == EXPORT) {
-                Backup.write(this, uri, Backup.make(this));
-                toast(L.t("Sauvegarde exportée"));
-                return;
-            }
-            org.json.JSONObject o = Backup.read(this, uri);
+            // Off the main thread: the voice memos go in the file, megabytes to encode or decode.
+            new Thread(() -> {
+                boolean ok = true;
+                org.json.JSONObject o = null;
+                try {
+                    if (code == EXPORT) Backup.write(this, uri, Backup.make(this));
+                    else { o = Backup.read(this, uri); if (!Backup.sealed(o)) memos(o); }
+                } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException | SecurityException e) { ok = false; }
+                boolean done = ok;
+                org.json.JSONObject got = o;
+                runOnUiThread(() -> {
+                    if (!done) { toast(code == EXPORT ? L.t("Export impossible") : L.t("Ce fichier n'est pas une sauvegarde de Tessel")); return; }
+                    if (code == EXPORT) { toast(L.t("Sauvegarde exportée")); return; }
+                    if (Backup.sealed(got)) { unseal(got, L.t("Sauvegarde chiffrée")); return; }
+                    try { importFrom(got); } catch (java.io.IOException | org.json.JSONException x) { toast(L.t("Ce fichier n'est pas une sauvegarde de Tessel")); }
+                });
+            }, "tessel-backup-file").start();
+        } catch (IllegalArgumentException | SecurityException e) { // the folder refused: export and import say theirs in the thread
+            toast(L.t("Ce dossier n'accepte pas l'écriture"));
+        }
+    }
+
+    /** A sealed file: its password asked, the key drawn off the main thread, then imported as a plain one. */
+    private void unseal(org.json.JSONObject o, String title) {
+        android.widget.EditText e = Sheet.ask(this, title, L.t("mot de passe"), "", 0, L.t("Ouvrir"), pw -> {
+            if (pw.isEmpty()) return;
+            toast(L.t("Ouverture…"));
+            new Thread(() -> {
+                org.json.JSONObject plain;
+                try { plain = Backup.unseal(o, pw); memos(plain); }
+                catch (java.security.GeneralSecurityException | org.json.JSONException | IllegalArgumentException | java.io.IOException x) { plain = null; }
+                org.json.JSONObject got = plain;
+                runOnUiThread(() -> {
+                    if (got == null) { unseal(o, L.t("Mot de passe incorrect")); return; } // asked again, the file kept
+                    try { importFrom(got); } catch (java.io.IOException | org.json.JSONException x) { toast(L.t("Ce fichier n'est pas une sauvegarde de Tessel")); }
+                });
+            }, "tessel-unseal").start();
+        }, null, null);
+        e.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+    }
+
+    /** The file's voice memos written, when notes are restored: files only, so off the main thread. */
+    private void memos(org.json.JSONObject o) throws java.io.IOException, org.json.JSONException {
+        if (Backup.on(prefs, Backup.NOTES)) Backup.memos(this, o);
+    }
+
+    private void importFrom(org.json.JSONObject o) throws java.io.IOException, org.json.JSONException {
+        {
             int added = 0;
             if (Backup.on(prefs, Backup.NOTES)) {
                 added += Backup.merge(o, "notes", notes);
-                write("notes", notes);
-                Backup.memos(this, o);
+                write("notes", notes); // their memos were written off the main thread, before
             }
             if (Backup.on(prefs, Backup.TASKS)) {
                 added += Backup.merge(o, "tasks", tasks) + Backup.merge(o, "done", done);
                 write("tasks", tasks);
-                write("done", done);
+                keepDone();
             }
+            if (Backup.on(prefs, Backup.JOURNAL)) added += Backup.journal(this, o);
+            if (Backup.on(prefs, Backup.CHAT)) added += Backup.chat(this, o);
             org.json.JSONObject settings = Backup.on(prefs, Backup.SETTINGS) ? o.optJSONObject("settings") : null;
             if (settings != null) {
                 Backup.restore(this, settings);
@@ -87,9 +145,6 @@ public abstract class HomeNotebook extends HomeSettings {
                 return;
             }
             toast(added == 0 ? L.t("Rien de nouveau dans ce fichier") : added + L.t(" ajoutées"));
-        } catch (java.io.IOException | org.json.JSONException | IllegalArgumentException | SecurityException e) {
-            toast(code == EXPORT ? L.t("Export impossible") : code == FOLDER ? L.t("Ce dossier n'accepte pas l'écriture")
-                    : L.t("Ce fichier n'est pas une sauvegarde de Tessel"));
         }
     }
 
@@ -144,7 +199,7 @@ public abstract class HomeNotebook extends HomeSettings {
 
     boolean isCommand(String t) {
         if (t.isEmpty() || Calc.eval(t) != null) return false;
-        for (String[] h : HELP) if (t.charAt(0) == h[0].charAt(0)) return true;
+        for (String[] h : Commands.help(this)) if (t.charAt(0) == h[0].charAt(0)) return true;
         return false;
     }
 
@@ -168,8 +223,7 @@ public abstract class HomeNotebook extends HomeSettings {
         e.done = System.currentTimeMillis();
         tasks.remove(raw);
         done.add(0, e.json());
-        while (done.size() > 200) done.remove(done.size() - 1); // the history keeps the last 200
-        write("done", done);
+        keepDone();
         write("tasks", tasks);
         unremind(e.rem);
     }
@@ -184,6 +238,14 @@ public abstract class HomeNotebook extends HomeSettings {
     }
 
     void clearDone() { done.clear(); write("done", done); }
+
+    /** Done tasks down to Keep's choice (the last 200 unless chosen otherwise), written. */
+    void keepDone() {
+        List<String> kept = new ArrayList<>(Keep.first(done, Keep.of(this, Keep.DONE)));
+        done.clear();
+        done.addAll(kept);
+        write("done", done);
+    }
 
     /**
      * A task's reminder gone (ticked, deleted, moved): the Clock only lets another app dismiss an alarm about to ring,

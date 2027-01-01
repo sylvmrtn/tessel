@@ -1,6 +1,6 @@
 Tessel replaces Android's home screen. You open the phone, see what the day holds, do the one thing you came for, and put it down again.
 
-Black background, white text, one red accent. No Google services, no account, no analytics. The internet is only used for the weather (location rounded to about 1 km), the AI download and the optional Tessel+ activation.
+Black background, white text, one red accent. No Google services, no account, no analytics. The internet is only used for the weather (location rounded to about 1 km), the AI download, the optional Tessel+ activation and, if you turn them on, update checks.
 
 <b>Home</b>
 The date, the weather, today's events, the next task and twelve quick actions you can rename, reorder or hide. In the evening, a recap of the day takes the place of screen time.
@@ -19,6 +19,9 @@ With the accessibility service, a pill around the camera shows music, calls, tim
 
 <b>Screen time</b>
 Limits per app or per group, rest hours, a pause before a chosen app opens.
+
+<b>Health</b>
+Off until you turn it on. Steps come from the phone's step sensor, and last night is guessed from the longest stretch with the screen off. Give your weight and height and the distance and walking kcal use them, otherwise Tessel assumes 70 kg and a 75 cm stride and says so. There's a daily goal and a chart of the last few weeks, and Backup exports it all as CSV.
 
 <b>AI on the phone</b>
 A "?" in the bar asks an AI that runs inside Tessel, offline. The model is downloaded once from Hugging Face, 0.5 to 5.6 GB depending on the phone's memory.

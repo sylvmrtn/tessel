@@ -300,7 +300,7 @@ public abstract class HomeSearch extends HomeDrafts {
         char glyph = 0;
         String mode = null, result = typed.isEmpty() ? null : Calc.answer(typed); // once: it tries several patterns
         if (result != null) { glyph = '='; mode = L.t("calcul"); }
-        else if (!typed.isEmpty()) for (String[] h : HELP) if (typed.charAt(0) == h[0].charAt(0)) { glyph = typed.charAt(0); mode = L.t(h[2]); }
+        else if (!typed.isEmpty()) for (String[] h : Commands.help(this)) if (typed.charAt(0) == h[0].charAt(0)) { glyph = typed.charAt(0); mode = L.t(h[2]); }
         bar.setMode(glyph, mode);
         org.json.JSONObject ctx = Journal.contextEntry(this);
         if (ctx == null) Journal.context = 0;
@@ -495,14 +495,26 @@ public abstract class HomeSearch extends HomeDrafts {
         } catch (RuntimeException ignored) { }
     }
 
-    /** Settings a word leads to: Tessel's tabs, then Android's pages. name, words to match, where it opens. */
-    private static final String[][] SETTINGS = {
-            {"Personnalisation", "apparence theme sombre clair nuit couleur accent pastilles fond surfaces", "tessel:Style"},
-            {"Accueil", "boutons accueil salutation bonjour cartes meteo ville", "tessel:Accueil"},
-            {"Applis et recherche", "apps applis masquees cacher icones tiroir barre recherche commandes", "tessel:Apps"},
-            {"Hub et notifications", "hub notifications codes gestes volet shizuku systeme", "tessel:Système"}, // fr: matched
-            {"Autorisations", "autorisations permissions acces launcher defaut", "tessel:Autorisations"},
-            {"Temps d'écran", "temps ecran limites limiter bloquer blocage defilement usage", "tessel:Temps"},
+    /** More words for Tessel's own pages, by key: each page of Setup's list comes anyway, by its name and what it holds. */
+    private static final java.util.Map<String, String> TESSEL_WORDS = java.util.Map.ofEntries(
+            java.util.Map.entry("Style", "apparence theme sombre clair nuit couleur accent pastilles fond surfaces police"), // fr: matched
+            java.util.Map.entry("Accueil", "salutation bonjour prenom meteo ville date heures"), // fr: matched
+            java.util.Map.entry("Apps", "apps masquees cacher icones favoris"), // fr: matched
+            java.util.Map.entry("Système", "notifications gestes volet shizuku systeme"), // fr: matched
+            java.util.Map.entry("Autorisations", "permissions acces launcher defaut"), // fr: matched
+            java.util.Map.entry("Temps", "ecran limiter bloquer blocage defilement usage"), // fr: matched
+            java.util.Map.entry("Sante", "sante marche sommeil podometre"), // fr: matched
+            java.util.Map.entry("Sauvegarde", "exporter importer restaurer fichier csv sante"), // fr: matched
+            java.util.Map.entry("Sécurité", "securite mises a jour"), // fr: matched
+            java.util.Map.entry("Performances", "cpu ram vitesse"), // fr: matched
+            java.util.Map.entry("Apropos", "a propos licence"), // fr: matched
+            java.util.Map.entry("Blocage", "freins pause bloquer"), // fr: matched
+            java.util.Map.entry("Activites", "musique minuteur lecteur carte"), // fr: matched
+            java.util.Map.entry("Commandes", "signes raccourcis barre"), // fr: matched
+            java.util.Map.entry("Plus", "soutien soutenir don supporter")); // fr: matched
+
+    /** Android's pages a word leads to: name, words to match, where it opens. */
+    private static final String[][] ANDROID_SETTINGS = {
             {"Wi-Fi", "wifi wi-fi reseau internet", Settings.ACTION_WIFI_SETTINGS},
             {"Bluetooth", "bluetooth casque ecouteurs appairer", Settings.ACTION_BLUETOOTH_SETTINGS},
             {"Mode avion", "avion", Settings.ACTION_AIRPLANE_MODE_SETTINGS},
@@ -526,22 +538,38 @@ public abstract class HomeSearch extends HomeDrafts {
     /** Settings with a word starting with q: "lum" finds Affichage. */
     /** Each setting's words, folded once (the bar searches them at each letter). */
     private static String[][] settingWords;
+    /** Tessel's pages (every one of Setup's list, so a new one is found too), then Android's: {name, words, where}. */
+    private static String[][] settings;
 
     private void settings(String q) {
-        if (settingWords == null) {
-            settingWords = new String[SETTINGS.length][];
-            for (int i = 0; i < SETTINGS.length; i++) settingWords[i] = fold(SETTINGS[i][0] + " " + L.t(SETTINGS[i][0]) + " " + SETTINGS[i][1]).split("[ '-]+"); // French words and the shown name
+        if (settings == null) {
+            java.util.List<String[]> all = new java.util.ArrayList<>();
+            for (String[] c : Setup.CATEGORIES) all.add(new String[]{c[1], c[2] + " " + TESSEL_WORDS.getOrDefault(c[0], ""), "tessel:" + c[0]});
+            for (String[] c : Setup.SUBS) all.add(new String[]{c[1], TESSEL_WORDS.getOrDefault(c[0], ""), "tessel:" + c[0]});
+            all.addAll(java.util.Arrays.asList(ANDROID_SETTINGS));
+            String[][] list = all.toArray(new String[0][]);
+            String[][] words = new String[list.length][];
+            for (int i = 0; i < list.length; i++) words[i] = fold(list[i][0] + " " + L.t(list[i][0]) + " " + list[i][1]).split("[ ,'+-]+"); // French words and the shown name
+            settingWords = words;
+            settings = list;
         }
-        for (int i = 0; i < SETTINGS.length; i++)
-            for (String w : settingWords[i])
-                if (w.startsWith(q)) { String[] s = SETTINGS[i]; rows.add(new Cmd(Tile.SETTING, L.t(s[0]), null, s[2])); break; }
+        String[] parts = q.trim().split(" +"); // "screen time": each word typed starts one of the page's words
+        for (int i = 0; i < settings.length; i++) {
+            boolean all = true;
+            for (String part : parts) {
+                boolean found = false;
+                for (String w : settingWords[i]) if (!w.isEmpty() && w.startsWith(part)) { found = true; break; }
+                if (!found) { all = false; break; }
+            }
+            if (all) { String[] s = settings[i]; rows.add(new Cmd(Tile.SETTING, L.t(s[0]), null, s[2])); }
+        }
     }
 
     /** The commands as small icons: the sign in the accent on a quiet tile, its name below; a tap starts it. */
     View commandGrid() {
         LinearLayout row = new LinearLayout(this);
         row.setPadding(px(16), px(12), px(16), px(8));
-        for (String[] h : HELP) {
+        for (String[] h : Commands.help(this)) {
             LinearLayout cell = new LinearLayout(this);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -561,6 +589,8 @@ public abstract class HomeSearch extends HomeDrafts {
             name.setPadding(0, px(6), 0, 0);
             cell.addView(name, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             cell.setOnClickListener(v -> {
+                App a = "app".equals(h[3]) ? Commands.app(this, h[4]) : null;
+                if (a != null) { start(Intent.makeMainActivity(a.cn), v); return; } // an app's sign: a touch opens it
                 search.setText(h[0]);
                 search.setSelection(1);
                 search.requestFocus();
@@ -575,32 +605,38 @@ public abstract class HomeSearch extends HomeDrafts {
     private boolean command(String typed) {
         char p = typed.charAt(0);
         String rest = typed.substring(1).trim();
-        String hint = null;
-        for (String[] h : HELP) if (h[0].charAt(0) == p) hint = L.t(h[1]);
+        String hint = null, action = null, url = null;
+        for (String[] h : Commands.help(this)) if (h[0].charAt(0) == p) { hint = h[1]; action = h[3]; url = h[4]; }
         if (hint == null) return false;
+        if ("app".equals(action)) { // the sign alone is enough: the app, as the drawer shows it
+            App a = Commands.app(this, url);
+            rows.add(a != null ? a : new Cmd(Cmd.HELP, L.t("appli introuvable, choisis-en une autre dans Commandes"), null, ""));
+            return true;
+        }
         if (rest.isEmpty()) {
             rows.add(new Cmd(Cmd.HELP, hint, null, ""));
             return true;
         }
-        switch (p) {
-            case '-': rows.add(newTask(rest)); break;
-            case '!': rows.add(new Cmd(Cmd.NEW_NOTE, L.t("nouvelle note, ") + rest, null, rest)); break;
-            case '?': rows.add(new Cmd(Tile.ASK, L.t("demander à l'IA, ") + rest, null, rest)); break;
-            case '+':
+        switch (action) { // what the owner's sign does (Commands)
+            case "site": rows.add(new Cmd(Tile.WEB, L.t("chercher sur ") + Commands.host(url) + ", " + rest, Uri.parse(url.replace("%s", Uri.encode(rest))))); break;
+            case "task": rows.add(newTask(rest)); break;
+            case "note": rows.add(new Cmd(Cmd.NEW_NOTE, L.t("nouvelle note, ") + rest, null, rest)); break;
+            case "ai": rows.add(new Cmd(Tile.ASK, L.t("demander à l'IA, ") + rest, null, rest)); break;
+            case "timer":
                 int t = Calc.seconds(rest);
                 rows.add(t > 0 ? new Cmd(Cmd.TIMER, L.t("minuteur de ") + Calc.duration(t), null, String.valueOf(t))
                         : new Cmd(Cmd.HELP, hint, null, ""));
                 break;
-            case ':':
+            case "alarm":
                 int[] at = alarmTime(rest);
                 rows.add(at != null ? new Cmd(Cmd.ALARM, rest, null, at[0] + ":" + at[1] + ":" + rest.replaceFirst(ALARM_TIME, "").trim())
                         : new Cmd(Cmd.HELP, hint, null, ""));
                 break;
-            case '#':
+            case "call":
                 if (rest.matches("[0-9+][0-9 .()-]*")) rows.add(new Cmd(Cmd.CALL, L.t("appeler le ") + rest, Uri.fromParts("tel", rest, null)));
                 else phones(rest, "", Cmd.CALL);
                 break;
-            default: // '@': the first word is who, the rest is the message
+            default: // "message": the first word is who, the rest is the message
                 int space = rest.indexOf(' ');
                 String who = space < 0 ? rest : rest.substring(0, space), body = space < 0 ? "" : rest.substring(space + 1).trim();
                 if (who.matches("[0-9+][0-9.()-]*"))

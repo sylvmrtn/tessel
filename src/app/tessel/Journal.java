@@ -13,11 +13,10 @@ import java.util.List;
 
 /**
  * What the user did with Tessel (a message sent, a task added or done, a note, a timer, a call), newest last, kept
- * on the phone for two weeks: today's shows above the search bar while it waits empty.
+ * on the phone as long as Keep says (two weeks unless chosen otherwise): today's shows above the search bar while it waits empty.
  */
 final class Journal {
     static final String MESSAGE = "message", TASK = "task", DONE = "done", NOTE = "note", TIMER = "timer", CALL = "call", ALARM = "alarm";
-    private static final long KEEP = 14 * 24 * 3600_000L;
 
     private Journal() {}
 
@@ -30,11 +29,13 @@ final class Journal {
                     .put("r", ref == null ? "" : ref).put("at", now));
         } catch (JSONException ignored) {
         }
-        JSONArray a = new JSONArray();
-        long old = System.currentTimeMillis() - KEEP;
-        for (JSONObject o : all) if (o.optLong("at") > old) a.put(o);
-        prefs(c).edit().putString("journal", a.toString()).apply();
+        prefs(c).edit().putString("journal", Keep.journal(all, Keep.of(c, Keep.JOURNAL), now).toString()).apply();
         return now;
+    }
+
+    /** Drops what is older than Keep's choice, now. */
+    static void trim(Context c) {
+        prefs(c).edit().putString("journal", Keep.journal(list(c), Keep.of(c, Keep.JOURNAL), System.currentTimeMillis()).toString()).apply();
     }
 
     /** shortcut: removes what Tessel logged of the messages it sent (it sends none now); drop after a while. */
