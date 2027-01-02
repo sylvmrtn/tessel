@@ -172,7 +172,7 @@ final class Tile extends View {
                 ? (c.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES
                 : theme.equals("dark");
-        soft = prefs.getString("surfaces", "line").equals("soft");
+        soft = prefs.getString("surfaces", "soft").equals("soft");
         bg = night ? 0xFF000000 : 0xFFE9E9E9;
         tile = night ? 0xFF1C1C1C : 0xFFFFFFFF;
         line = night ? 0xFF242424 : 0xFFDADADA;

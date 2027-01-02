@@ -275,7 +275,7 @@ final class Today extends LinearLayout {
         side.setVisibility("none".equals(beside) ? GONE : VISIBLE);
         boolean dots = Setup.on(prefs, "show_dots");
         dayDots.setVisibility(dots ? VISIBLE : GONE);
-        int tall = px(DayDots.written(home).equals("none") ? 12 : 30);
+        int tall = px(DayDots.tall(home, DayDots.style(home), DayDots.written(home)));
         if (dayDots.getLayoutParams().height != tall) { dayDots.getLayoutParams().height = tall; dayDots.requestLayout(); }
         dotsGap.setVisibility(dots ? GONE : VISIBLE);
         quickBox.setVisibility(Setup.on(prefs, "show_quick") ? VISIBLE : GONE); // the preview too: what the buttons' switches do shows
@@ -388,6 +388,12 @@ final class Today extends LinearLayout {
         int n = pkg == null ? 0 : Badges.count(pkg);
         b.setContentDescription(n > 0 ? q[2] + ", " + n + L.t(n > 1 ? " notifications" : " notification") : q[2]); // the name stays for TalkBack
         b.setOnClickListener(v -> actions.act(q[0], v));
+        if (!preview) Ui.longClick(b, v -> { // a long press edits it: what it opens (an app too), its icon, its name
+            SetupBase.tab = "Accueil";
+            SetupBase.button = i;
+            home.openSetup(true);
+            return true;
+        });
         if (!named()) return badged(b, n);
         TextView t = new TextView(home);
         t.setText(q[2]);
@@ -648,31 +654,135 @@ final class Today extends LinearLayout {
         return FORMATS.computeIfAbsent(pattern, k -> new SimpleDateFormat(k, L.locale()));
     }
 
-    static CharSequence clock(android.content.Context c, String style, Date now) {
+    /** A style pref as shown: the supporter's choice, else def, or the one style that is free. */
+    static String styleOf(android.content.Context c, String key, String def, String free) {
+        String st = c.getSharedPreferences("tessel", 0).getString(key, def);
+        return Plus.has(c) || st.equals(free) ? st : def;
+    }
+
+    /** The clock style shown: the hands are free. */
+    static String clockStyle(android.content.Context c) { return styleOf(c, "clock", "date", "hands"); }
+
+    static CharSequence clock(android.content.Context c, String style, Date now) { return clock(c, style, now, false); }
+
+    /**
+     * The clock in the chosen style. Every style is one big value over a quiet 16 sp line, sized to the height of the date on
+     * two lines, so a new style hardly moves the home; compact (the home full) keeps the style on one short line.
+     */
+    static CharSequence clock(android.content.Context c, String style, Date now, boolean compact) {
         String day = fmt("EEEE,").format(now), month = fmt("d MMMM").format(now);
-        if (style.equals("date")) return day + "\n" + month;
-        String hour = fmt(h24(c) ? "HH:mm" : "h:mm").format(now); // big: no am/pm
         String plain = day.replace(",", "") + " " + month;
+        if (style.equals("date")) return compact ? plain : day + "\n" + month;
+        String hour = fmt(h24(c) ? "HH:mm" : "h:mm").format(now); // big: no am/pm
+        String gap = compact ? "  " : "\n", brief = fmt("EEE d MMM").format(now).replace(".", ""); // compact: one line, whatever the month
         android.text.SpannableStringBuilder s = new android.text.SpannableStringBuilder();
         switch (style) {
             case "thin":
-                put(s, hour, 72, Ui.face(300), Tile.ink);
-                put(s, "\n" + plain, 16, Ui.face(400), Tile.dim);
+                put(s, hour, compact ? 40 : 52, Ui.face(300), Tile.ink);
+                put(s, gap + (compact ? brief : plain), 16, Ui.face(400), Tile.dim);
                 break;
             case "dots": {
                 Typeface dots = Ui.doto();
                 int at = s.length();
-                put(s, hour, 62, dots, Tile.ink);
+                put(s, hour, compact ? 38 : 50, dots, Tile.ink);
                 int colon = hour.indexOf(':');
                 if (colon >= 0) s.setSpan(new android.text.style.ForegroundColorSpan(Tile.ACCENT), at + colon, at + colon + 1, 0);
-                put(s, "\n" + fmt("EEE d MMM").format(now).replace(".", "").toUpperCase(L.locale()), 17, dots, Tile.dim);
+                put(s, gap + brief.toUpperCase(L.locale()), 16, dots, Tile.dim);
+                break;
+            }
+            case "hands": { // the date as the date style sets it, the dial at its left, the height of its lines
+                s.append(compact ? plain : day + "\n" + month);
+                float d = c.getResources().getDisplayMetrics().density;
+                s.setSpan(new DialMargin(new Dial(now), Math.round((compact ? 28 : 64) * d), Math.round((compact ? 10 : 16) * d)),
+                        0, s.length(), android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE);
                 break;
             }
             default: // big
-                put(s, fmt("d").format(now), 88, Ui.face(600), Tile.ink);
-                put(s, "\n" + day.replace(",", "") + " · " + fmt("MMMM").format(now) + " · " + hour, 16, Ui.face(400), Tile.dim);
+                put(s, fmt("d").format(now), compact ? 40 : 54, Ui.face(600), Tile.ink);
+                put(s, gap + (compact ? fmt("EEE").format(now).replace(".", "") : day.replace(",", "") + " · " + fmt("MMMM").format(now)) + " · " + hour,
+                        16, Ui.face(400), Tile.dim);
         }
         return s;
+    }
+
+    /** Room at the start of each line of the date, the dial drawn once in it, centred on the lines' letters. */
+    static final class DialMargin implements android.text.style.LeadingMarginSpan.LeadingMarginSpan2 {
+        private final Dial dial;
+        private final int side, gap;
+
+        DialMargin(Dial dial, int side, int gap) { this.dial = dial; this.side = side; this.gap = gap; }
+
+        @Override public int getLeadingMarginLineCount() { return 3; } // every line of each paragraph, a wrapped one too (large fonts)
+        @Override public int getLeadingMargin(boolean first) { return first ? side + gap : 0; }
+
+        @Override public void drawLeadingMargin(Canvas c, Paint p, int x, int dir, int top, int baseline, int bottom, CharSequence text,
+                                                int start, int end, boolean first, android.text.Layout layout) {
+            if (layout == null || layout.getLineForOffset(start) != 0) return;
+            int last = layout.getLineCount() - 1;
+            float capTop = layout.getLineBaseline(0) - p.getTextSize() * 0.72f; // from the top of the capitals to the last baseline
+            float cy = (capTop + layout.getLineBaseline(last)) / 2f;
+            c.save();
+            c.translate(x, cy - side / 2f);
+            dial.setBounds(0, 0, side, side);
+            dial.draw(c);
+            c.restore();
+        }
+    }
+
+    /**
+     * A clock face in the home's language: no rim, twelve marks (the quarters short strokes, the others dots), the hands
+     * in ink with round ends, their pivot the one touch of the accent.
+     */
+    static final class Dial extends android.graphics.drawable.Drawable {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float hourA, minA;
+        /** Its ink: the theme's, or the one a picture of the other theme gives it. */
+        int ink = Tile.ink;
+
+        Dial(Date now) {
+            Calendar k = Calendar.getInstance();
+            k.setTime(now);
+            int m = k.get(Calendar.MINUTE);
+            hourA = (k.get(Calendar.HOUR) + m / 60f) * 30f;
+            minA = m * 6f;
+            p.setStrokeCap(Paint.Cap.ROUND);
+        }
+
+        private void hand(Canvas c, float cx, float cy, float deg, float from, float to, float w) {
+            double a = Math.toRadians(deg);
+            float sx = (float) Math.sin(a), sy = (float) -Math.cos(a);
+            p.setStrokeWidth(w);
+            c.drawLine(cx + sx * from, cy + sy * from, cx + sx * to, cy + sy * to, p);
+        }
+
+        @Override public void draw(Canvas c) {
+            android.graphics.Rect b = getBounds();
+            float cx = b.exactCenterX(), cy = b.exactCenterY(), r = b.width() / 2f;
+            p.setColor(ink);
+            for (int i = 0; i < 12; i++) {
+                if (i % 3 == 0) {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setAlpha(255);
+                    hand(c, cx, cy, i * 30, r * 0.8f, r * 0.96f, r * 0.075f);
+                } else {
+                    double a = Math.toRadians(i * 30);
+                    p.setStyle(Paint.Style.FILL);
+                    p.setAlpha(140);
+                    c.drawCircle(cx + (float) Math.sin(a) * r * 0.9f, cy - (float) Math.cos(a) * r * 0.9f, r * 0.045f, p);
+                }
+            }
+            p.setStyle(Paint.Style.STROKE);
+            p.setAlpha(255);
+            hand(c, cx, cy, hourA, 0, r * 0.5f, r * 0.11f);
+            hand(c, cx, cy, minA, 0, r * 0.76f, r * 0.07f);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Tile.ACCENT);
+            c.drawCircle(cx, cy, r * 0.095f, p);
+        }
+
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     private static void put(android.text.SpannableStringBuilder s, String t, int sp, Typeface f, int color) {
@@ -688,7 +798,8 @@ final class Today extends LinearLayout {
         Date now = new Date();
         String day = fmt("EEEE,").format(now);
         String month = fmt("d MMMM").format(now);
-        date.setText(clock(getContext(), Plus.has(getContext()) ? prefs.getString("clock", "date") : "date", now));
+        date.setText(clock(getContext(), clockStyle(getContext()), now));
+        date.setGravity(Gravity.BOTTOM | Gravity.START);
         date.setContentDescription(fmt(Ui.hm()).format(now) + ", " + day + " " + month); // Tessel's own hour choice, as on the cards
         date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 34);
         boolean wasTight = tight;
@@ -772,7 +883,7 @@ final class Today extends LinearLayout {
             if (over(screen)) { // the date on one line; the greeting goes, what waits in the hub stays
                 tight = true;
                 if (Hub.waiting(home) == 0) greet.setVisibility(GONE);
-                date.setText(day.replace(",", "") + " " + month);
+                date.setText(clock(getContext(), clockStyle(getContext()), new Date(), true)); // the style kept, on one line
                 date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
                 date.setPadding(px(6), px(8), 0, px(6));
             }
@@ -988,6 +1099,12 @@ final class Today extends LinearLayout {
                 sub = name;
                 break;
             }
+            if (brief == null && soon != null) { // nothing left today: the next one, its day said so it can't pass for today's
+                String name = TextUtils.isEmpty((String) soon[0]) ? L.t("événement") : (String) soon[0];
+                brief = soonDay("EEE d");
+                said = L.t("Agenda, prochain, ") + soonDay("EEEE d MMMM") + ", " + name;
+                sub = name;
+            }
             if (brief != null && "masonry".equals(prefs.getString(LOOK, "auto"))) { // the room for the next three: time, then name
                 java.util.List<String> next = new java.util.ArrayList<>();
                 for (Object[] r : day) if (next.size() < 3 && ((boolean) r[3] || (long) r[2] > now))
@@ -1029,7 +1146,22 @@ final class Today extends LinearLayout {
                 shown++;
             }
         }
+        boolean left = false;
+        for (Object[] r : day) if ((boolean) r[3] || (long) r[2] > now) left = true;
         if (shown == 0) w.addView(pad(line(L.t("rien de prévu"), Tile.dim, 15, 400)));
+        if (!left && soon != null) { // nothing left today: the next event, its day first, so it doesn't read as today's
+            LinearLayout row = new LinearLayout(home);
+            row.setPadding(0, px(8), 0, 0);
+            boolean allDay = (boolean) soon[3];
+            String name = TextUtils.isEmpty((String) soon[0]) ? L.t("événement") : (String) soon[0];
+            TextView at = line(soonDay("EEE d"), Tile.accentInk, 14, 500);
+            at.setMinWidth(px(64));
+            row.addView(at);
+            row.addView(line(allDay ? name : name + ", " + hm.format(new Date((long) soon[1])), Tile.ink, 15, 400),
+                    new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
+            w.addView(pad(line(L.t("prochain"), Tile.dim, 12, 500)));
+            w.addView(row);
+        }
         if (more > 0) w.addView(pad(line("+ " + more + L.t(more > 1 ? " autres" : " autre"), Tile.dim, 13, 400)));
         w.setOnClickListener(v -> home.openCalendar(v));
         LayoutParams lp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
@@ -1046,6 +1178,8 @@ final class Today extends LinearLayout {
 
     /** Today's events as {title, begin, end, allDay}, all-day first; read off the main thread, redrawn when they change. */
     private static java.util.List<Object[]> day = new java.util.ArrayList<>();
+    /** The first event after today, within a month, as {title, begin, end, allDay}: shown once today has nothing left. */
+    private static Object[] soon;
     private static String daySig = "";
 
     /** Once a redraw, not once a card built: the fold builds the cards up to six times, the chips too need the day. */
@@ -1067,17 +1201,41 @@ final class Today extends LinearLayout {
                 while (c != null && c.moveToNext()) rows.add(new Object[]{c.getString(0), c.getLong(1), c.getLong(2), c.getInt(3) == 1});
             } catch (RuntimeException ignored) {
             }
+            Object[] next = null;
+            try (Cursor c = instances(home.getContentResolver(), new String[]{
+                    CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END,
+                    CalendarContract.Instances.ALL_DAY}, to, to + 31L * 86_400_000)) {
+                // an all-day event is a date stored at midnight UTC: its date, not its instant, must be tomorrow or later
+                java.time.LocalDate tomorrow = java.time.Instant.ofEpochMilli(to).atZone(java.time.ZoneId.systemDefault()).toLocalDate();
+                while (c != null && c.moveToNext()) {
+                    boolean allDay = c.getInt(3) == 1;
+                    if (allDay ? java.time.Instant.ofEpochMilli(c.getLong(1)).atZone(java.time.ZoneOffset.UTC).toLocalDate().isBefore(tomorrow) : c.getLong(1) < to) continue;
+                    next = new Object[]{c.getString(0), c.getLong(1), c.getLong(2), allDay};
+                    break;
+                }
+            } catch (RuntimeException ignored) {
+            }
             rows.sort((x, y) -> Boolean.compare((boolean) y[3], (boolean) x[3]) != 0 ? Boolean.compare((boolean) y[3], (boolean) x[3])
                     : Long.compare((long) x[1], (long) y[1]));
             for (Object[] r : rows) sig.append(r[0]).append(r[1]).append(r[2]).append(r[3]).append('|');
+            if (next != null) sig.append("next").append(next[0]).append(next[1]);
             String s = sig.toString();
+            Object[] n = next;
             post(() -> {
                 if (s.equals(daySig)) return;
                 daySig = s;
                 day = rows;
+                soon = n;
                 refresh();
             });
         });
+    }
+
+    /** The next event's day: an all-day one's date is read in UTC, where it is stored, or it shows the day before in America. */
+    private static String soonDay(String pattern) {
+        SimpleDateFormat f = fmt(pattern);
+        if ((boolean) soon[3]) { f = new SimpleDateFormat(pattern, L.locale()); f.setTimeZone(java.util.TimeZone.getTimeZone("UTC")); } // not the shared one
+        return f.format(new Date((long) soon[1]));
     }
 
     /** Instances between two times, without Duo's calendar named "partner": the user sees shared events and their own (home and hub). */
@@ -1149,8 +1307,9 @@ final class Today extends LinearLayout {
     }
 
     /**
-     * The day as 24 marks: hours gone in ink, this hour in the accent, the rest faint; 0, 6, 12 and 18 h marked.
-     * Its style a supporter's extra: dots, ticks, squares, or one line filling up to now.
+     * The day as 24 marks (with the minutes, in four blocks of six, so no one has to count them): hours gone
+     * in ink, this hour in the accent, the rest faint. "clock" adds a row under it, the hour's twelve 5-minute marks in
+     * quarters, drawn right under it: a clock read at a glance (free, asked by a tester). Dots, ticks, squares and the line are a supporter's extra.
      */
     static final class DayDots extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -1162,17 +1321,32 @@ final class Today extends LinearLayout {
         /** The hours written under the row (a supporter's extra): "none", "some" (0, 6, 12, 18 h and now) or "all". */
         static String written(Context c) { return Plus.has(c) ? c.getSharedPreferences("tessel", 0).getString("hours_written", "none") : "none"; }
 
+        /** The style shown: the supporter's choice, else dots, or the clock, which is free. */
+        static String style(Context c) { return styleOf(c, "hours_style", "dots", "clock"); }
+
+        /** Its height in dp: one row, or two with the clock, and room for the hours written under. */
+        static int tall(Context c, String style, String written) {
+            return (style.equals("clock") ? 28 : 12) + (written.equals("none") ? 0 : 18);
+        }
+
+        /** Mark i of n, in blocks of per with a gap between blocks, across w (h the mark's room at each end). */
+        static float at(int i, int n, int per, float w, float h) {
+            float gap = 0.9f, step = (w - h) / ((n - 1) + gap * (n / per - 1));
+            return h / 2f + step * (i + gap * (i / per));
+        }
+
         private int said = -1; // the hour TalkBack last got: told again only when it changes
         DayDots(Context c) { super(c); }
 
         @Override protected void onDraw(Canvas c) {
             Calendar now = Calendar.getInstance();
             int hour = now.get(Calendar.HOUR_OF_DAY);
-            String st = style != null ? style : Plus.has(getContext()) ? getContext().getSharedPreferences("tessel", 0).getString("hours_style", "dots") : "dots";
+            String st = style != null ? style : style(getContext());
             String which = written != null ? written : written(getContext());
             boolean words = !which.equals("none"), all = which.equals("all");
             float d = getResources().getDisplayMetrics().density;
-            float h = Math.min(getHeight(), 12 * d), step = (getWidth() - h) / 23f, r = h * 0.27f, y = h / 2f;
+            float h = 12 * d, r = h * 0.27f, y = h / 2f;
+            int per = st.equals("clock") ? 6 : 24; // blocks of six only with the minutes, to read them; the other styles close together
             if (words) { // 0, 6, 12, 18 h and this hour, under where their marks stand
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setTextSize((all ? 9.5f : 11) * getResources().getDisplayMetrics().scaledDensity);
@@ -1180,7 +1354,7 @@ final class Today extends LinearLayout {
                 for (int i = 0; i < 24; i++) {
                     if (!all && i % 6 != 0 && i != hour) continue;
                     if (!all && i != hour && Math.abs(i - hour) < 2) continue; // no two numbers on top of each other
-                    float x = line ? h / 2f + (getWidth() - h) * i / 24f : h / 2f + i * step;
+                    float x = line ? h / 2f + (getWidth() - h) * i / 24f : at(i, 24, per, getWidth(), h);
                     p.setColor(i == hour ? Tile.ACCENT : Tile.ink);
                     p.setAlpha(i == hour ? 255 : 150);
                     p.setTypeface(Ui.face(i == hour ? 600 : 400));
@@ -1202,12 +1376,27 @@ final class Today extends LinearLayout {
             } else for (int i = 0; i < 24; i++) {
                 p.setColor(i == hour ? Tile.ACCENT : Tile.ink);
                 p.setAlpha(i == hour ? 255 : i < hour ? 235 : 60);
-                float x = h / 2f + i * step, k = i == hour ? 1.15f : i % 6 == 0 ? 1f : 0.78f; // 6 h, noon and 18 h a touch larger: a day, not a count
+                float x = at(i, 24, per, getWidth(), h), k = i == hour ? 1.15f : i % 6 == 0 ? 1f : 0.78f; // 6 h, noon and 18 h a touch larger
                 switch (st) {
-                    case "ticks": { float w = h * 0.12f, half = h * 0.42f * k; c.drawRoundRect(x - w, y - half, x + w, y + half, w, w, p); break; }
+                    case "ticks": case "clock": { float w = h * 0.12f, half = h * 0.42f * k; c.drawRoundRect(x - w, y - half, x + w, y + half, w, w, p); break; }
                     case "squares": { float s = r * k * 0.9f; c.drawRect(x - s, y - s, x + s, y + s, p); break; }
                     default: c.drawCircle(x, y, r * k, p);
                 }
+            }
+            if (st.equals("clock")) { // the minutes as a zoom on this hour: twelve 5-minute ticks in quarters, right under its mark
+                int slot = now.get(Calendar.MINUTE) / 5;
+                float my = h + 10 * d, w = h * 0.1f, half = 4 * d;
+                float hx = at(hour, 24, per, getWidth(), h), span = getWidth() / 3.4f; // room between the quarters: no barcode
+                float x0 = Math.max(h / 2f, Math.min(getWidth() - h / 2f - span, hx - span / 2f));
+                for (int i = 0; i < 12; i++) {
+                    p.setColor(i == slot ? Tile.ACCENT : Tile.ink);
+                    p.setAlpha(i == slot ? 255 : i < slot ? 235 : 60);
+                    float x = x0 - h / 2f + at(i, 12, 3, span + h, h);
+                    c.drawRoundRect(x - w, my - half, x + w, my + half, w, w, p);
+                }
+                String t = fmt(Ui.hm()).format(now.getTime()); // TalkBack hears the hour as the cards write it
+                if (!t.equals(getContentDescription())) setContentDescription(t);
+                return;
             }
             if (hour != said) { said = hour; setContentDescription(hour + L.t(" h, ") + (24 - hour) + L.t(" heures avant minuit")); }
         }

@@ -117,6 +117,11 @@ final class Health {
         return screenTime(c, from, to, null, 0);
     }
 
+    /** For limits: the music and audio apps count too, so a limit set on one still holds. */
+    static java.util.Map<String, Long> screenTimeForLimits(Context c, long from, long to) {
+        return screenTime(c, from, to, null, 0, true);
+    }
+
     /**
      * Same, and when days is given, the time in front each day from dayStart (each 24 h, a stretch over midnight
      * split between the two): a week in one read of Android's events rather than one a day.
@@ -125,11 +130,19 @@ final class Health {
     private static final java.util.Set<String> NOT_SCREEN = java.util.Set.of("com.google.android.projection.gearhead");
 
     /** What counts: the apps one can open from the app list. The rest is the system's passing screens (a chooser,
-     *  permissions, the installer, a photo picker, recents behind Tessel) and the keyboards, part of the app typed into. */
-    private static java.util.Set<String> counted(Context c) {
+     *  permissions, the installer, a photo picker, recents behind Tessel), the keyboards, part of the app typed into,
+     *  and the music and audio apps: listening is not looking at the screen. */
+    private static java.util.Set<String> counted(Context c, boolean audio) {
         java.util.Set<String> in = new java.util.HashSet<>();
+        PackageManager pm = c.getPackageManager();
         Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        for (android.content.pm.ResolveInfo r : c.getPackageManager().queryIntentActivities(main, 0)) in.add(r.activityInfo.packageName);
+        for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(main, 0))
+            if (audio || r.activityInfo.applicationInfo.category != android.content.pm.ApplicationInfo.CATEGORY_AUDIO) in.add(r.activityInfo.packageName);
+        if (!audio) {
+            for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC), 0))
+                in.remove(r.activityInfo.packageName);
+            in.remove(c.getSharedPreferences("tessel", 0).getString("music_app", "")); // the Music button's app
+        }
         for (android.view.inputmethod.InputMethodInfo m : c.getSystemService(android.view.inputmethod.InputMethodManager.class).getInputMethodList())
             in.remove(m.getPackageName());
         in.removeAll(NOT_SCREEN);
@@ -138,8 +151,12 @@ final class Health {
     }
 
     static java.util.Map<String, Long> screenTime(Context c, long from, long to, long[] days, long dayStart) {
+        return screenTime(c, from, to, days, dayStart, false);
+    }
+
+    private static java.util.Map<String, Long> screenTime(Context c, long from, long to, long[] days, long dayStart, boolean audio) {
         java.util.Map<String, Long> out = new java.util.HashMap<>(), open = new java.util.HashMap<>();
-        java.util.Set<String> counted = counted(c);
+        java.util.Set<String> counted = counted(c, audio);
         java.util.function.BiConsumer<String, long[]> add = (p, ab) -> {
             if (!counted.contains(p)) return;
             if (days != null) for (int i = 0; i < days.length; i++) {

@@ -193,7 +193,7 @@ final class Setup extends SetupHome {
      * without going back home. A new pick blurs the old one up and away while the new one rises into focus.
      */
     private View clockPreview() {
-        String style = prefs.getString("clock", "date");
+        String style = Today.clockStyle(home);
         android.widget.FrameLayout box = new android.widget.FrameLayout(home);
         GradientDrawable g = new GradientDrawable();
         g.setColor(Tile.bg);
@@ -230,14 +230,14 @@ final class Setup extends SetupHome {
 
     /** The home's row of hours as it will look; a new style wipes in from the left over the old one. */
     private View hoursPreview() {
-        String style = prefs.getString("hours_style", "dots"), was = shownHours;
+        String style = Today.DayDots.style(home), was = shownHours;
         shownHours = style;
         android.widget.FrameLayout box = new android.widget.FrameLayout(home);
         box.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         Today.DayDots next = new Today.DayDots(home);
         next.style = style;
         android.widget.FrameLayout.LayoutParams full = new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-                px(prefs.getString("hours_written", "none").equals("none") ? 12 : 30));
+                px(Today.DayDots.tall(home, style, Today.DayDots.written(home))));
         if (was != null && !was.equals(style)) {
             Today.DayDots old = new Today.DayDots(home);
             old.style = was;
@@ -308,7 +308,7 @@ final class Setup extends SetupHome {
         t.setTypeface(Ui.face(500));
         t.setLineSpacing(0, 0.92f);
         t.setTextColor(Tile.ink);
-        t.setGravity(Gravity.BOTTOM | Gravity.START);
+        t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         t.setText(Today.clock(home, style, new java.util.Date()));
         t.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         t.setLayoutParams(new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
@@ -336,27 +336,47 @@ final class Setup extends SetupHome {
         look.addView(choice(L.t("Heure"), new String[]{"auto", "24", "12"}, new String[]{L.t("Auto"), "24 h", "12 h"},
                 prefs.getString("hour_format", "auto"), v -> { prefs.edit().putString("hour_format", v).apply(); apply(); }));
         if (plus) look.addView(accents());
-        if (plus) {
-            section(L.t("Horloge"));
-            LinearLayout clock = panel();
-            clock.addView(clockPreview());
-            clock.addView(choice(L.t("Style"), new String[]{"date", "thin", "dots", "big"},
-                    new String[]{L.t("Date"), L.t("Fine"), L.t("Points"), L.t("Grande")}, prefs.getString("clock", "date"),
-                    v -> { prefs.edit().putString("clock", v).apply(); apply(); }));
-            section(L.t("Rangée des heures"));
-            LinearLayout hours = panel();
+        // The clock and the row of hours: the hands and the hours-and-minutes row are for everyone, the other styles a supporter's.
+        section(L.t("Horloge"));
+        LinearLayout clock = panel();
+        clock.addView(clockPreview());
+        clock.addView(looks(L.t("Style"), plus ? new String[]{"date", "hands", "thin", "dots", "big"} : new String[]{"date", "hands"},
+                plus ? new String[]{L.t("Date"), L.t("Aiguilles"), L.t("Fine"), L.t("Points"), L.t("Grande")} : new String[]{L.t("Date"), L.t("Aiguilles")},
+                Today.clockStyle(home), v -> { prefs.edit().putString("clock", v).apply(); apply(); }, this::clockFace));
+        section(L.t("Avancée de la journée"));
+        LinearLayout hours = panel();
+        boolean shown = on(prefs, "show_dots"); // the same switch as in Accueil, where one looks for it first: here
+        hours.addView(toggle(L.t("Afficher"), L.t("24 marques, de minuit à minuit"), shown,
+                v -> { prefs.edit().putBoolean("show_dots", v).apply(); saved(); }));
+        if (shown) {
             hours.addView(hoursPreview());
-            hours.addView(choice(L.t("Style"), new String[]{"dots", "ticks", "squares", "line"},
-                    new String[]{L.t("Points"), L.t("Traits"), L.t("Carrés"), L.t("Ligne")}, prefs.getString("hours_style", "dots"),
-                    v -> { prefs.edit().putString("hours_style", v).apply(); apply(); }));
-            hours.addView(choice(L.t("Chiffres"), new String[]{"none", "some", "all"}, new String[]{L.t("Aucun"), L.t("Quelques-uns"), L.t("Tous")},
-                    prefs.getString("hours_written", "none"), v -> { prefs.edit().putString("hours_written", v).apply(); apply(); }));
+            hours.addView(looks(L.t("Style"), plus ? new String[]{"dots", "ticks", "squares", "line", "clock"} : new String[]{"dots", "clock"},
+                    plus ? new String[]{L.t("Points"), L.t("Traits"), L.t("Carrés"), L.t("Ligne"), L.t("Avec minutes")}
+                            : new String[]{L.t("Points"), L.t("Avec minutes")},
+                    Today.DayDots.style(home), v -> { prefs.edit().putString("hours_style", v).apply(); apply(); }, k -> {
+                        Today.DayDots row = new Today.DayDots(home);
+                        row.style = k;
+                        row.written = "none";
+                        android.widget.FrameLayout f = new android.widget.FrameLayout(home);
+                        f.addView(row, new android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                                px(Today.DayDots.tall(home, k, "none")), Gravity.CENTER_VERTICAL));
+                        return f;
+                    }));
+            if (Today.DayDots.style(home).equals("clock")) { // how to read it, once chosen
+                TextView how = text(L.t("en haut l'heure, juste dessous ses minutes, par tranches de 5"), 13, Tile.dim);
+                how.setPadding(px(16), 0, px(16), px(12));
+                hours.addView(how);
+            }
+            if (plus) {
+                hours.addView(choice(L.t("Chiffres"), new String[]{"none", "some", "all"}, new String[]{L.t("Aucun"), L.t("Quelques-uns"), L.t("Tous")},
+                        prefs.getString("hours_written", "none"), v -> { prefs.edit().putString("hours_written", v).apply(); apply(); }));
+            }
         }
         section(L.t("Boutons de l'accueil"));
         LinearLayout buttons = panel();
         picture(buttons, Scene.SURFACES, 100);
         buttons.addView(choice(L.t("Surfaces"), new String[]{"line", "soft"}, new String[]{L.t("Contours"), L.t("Pleines")},
-                prefs.getString("surfaces", "line"), v -> { prefs.edit().putString("surfaces", v).apply(); apply(); }));
+                prefs.getString("surfaces", "soft"), v -> { prefs.edit().putString("surfaces", v).apply(); apply(); }));
         if (plus) {
             buttons.addView(shapePreview());
             buttons.addView(choice(L.t("Forme"), new String[]{"sharp", "round", "pill"}, new String[]{L.t("Nets"), L.t("Arrondis"), L.t("Ronds")},
@@ -766,10 +786,12 @@ final class Setup extends SetupHome {
         LinearLayout used = panel();
         used.addView(row(L.t("Navigation"), (home.navLabel() == null ? L.t("à choisir") : home.navLabel()) + L.t(", pour le bouton Maps"),
                 L.t("Choisir"), v -> home.pickNav(false)));
+        used.addView(row(L.t("Musique"), (home.musicLabel() == null ? L.t("celle d'Android") : home.musicLabel()) + L.t(", pour le bouton Musique"),
+                L.t("Choisir"), v -> home.pickMusic()));
         used.addView(row(L.t("Agenda"), (home.calendarLabel() == null ? L.t("à choisir") : home.calendarLabel())
                 + L.t(", pour les rendez-vous et le bouton Agenda"), L.t("Choisir"), v -> home.pickCalendar()));
         java.util.List<String> keys = new java.util.ArrayList<>(), names = new java.util.ArrayList<>();
-        for (String a : new String[]{Sender.SMS, Sender.SIGNAL, Sender.WHATSAPP})
+        for (String a : Sender.APPS)
             if (Sender.installed(home, a)) { keys.add(a); names.add(Sender.label(a)); }
         if (keys.size() > 1) used.addView(choice(L.t("Messages"), keys.toArray(new String[0]), names.toArray(new String[0]),
                 prefs.getString("msg_app", Sender.SMS), v -> { prefs.edit().putString("msg_app", v).apply(); saved(); }));
@@ -816,6 +838,8 @@ final class Setup extends SetupHome {
         hub.addView(choice(L.t("Onglets"), new String[]{"bottom", "top"}, new String[]{L.t("En bas"), L.t("En haut")},
                 prefs.getBoolean("hub_tabs_bottom", true) ? "bottom" : "top",
                 v -> { prefs.edit().putBoolean("hub_tabs_bottom", v.equals("bottom")).apply(); saved(); }));
+        hub.addView(choice(L.t("Toucher une notification"), new String[]{"open", "unfold"}, new String[]{L.t("Ouvre l'appli"), L.t("La déplie")},
+                prefs.getString("hub_tap", "open"), v -> { prefs.edit().putString("hub_tap", v).apply(); saved(); }));
         hub.addView(choice(L.t("Glisser à droite"), new String[]{"dismiss", "later"}, new String[]{L.t("Ignorer"), L.t("Plus tard")},
                 prefs.getString("hub_swipe", "dismiss"), v -> { prefs.edit().putString("hub_swipe", v).apply(); saved(); })); // a long swipe does the other
         hub.addView(choice(L.t("Tâches dans Aujourd'hui"), new String[]{"all", "due"}, new String[]{L.t("Toutes"), L.t("Du jour")},

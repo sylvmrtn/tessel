@@ -122,7 +122,15 @@ final class Ui {
         private float dim = 0.6f;
         private boolean leaving;
 
+        /** The sheets showing now, for Home pressed on Tessel: it closes them with the page under them. */
+        private static final java.util.Set<Rising> open = new java.util.LinkedHashSet<>();
+
         Rising(android.content.Context c, int theme) { super(c, theme); }
+
+        /** Closes every sheet as a tap beside it would: what they were choosing goes back as it was. */
+        static void cancelAll() { for (Rising d : new java.util.ArrayList<>(open)) d.cancel(); }
+
+        @Override protected void onStop() { open.remove(this); super.onStop(); }
 
         private float away() {
             int[] at = new int[2];
@@ -138,6 +146,7 @@ final class Ui {
             getWindow().setWindowAnimations(0);
             leaving = false;
             super.show();
+            open.add(this);
             if (card == null) return;
             card.setTranslationY(10000); // off until measured
             card.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {

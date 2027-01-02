@@ -45,11 +45,13 @@ public abstract class HomeSettings extends HomeSearch {
             startActivity(new Intent(this, SettingsWindow.class));
             return;
         }
-        if (setup != null) return;
-        hideList();
-        hideHub();
-        setup = new Setup((Home) this);
-        showPage(animate);
+        if (setup == null) {
+            hideList();
+            hideHub();
+            setup = new Setup((Home) this);
+            showPage(animate);
+        }
+        if (SetupBase.button >= 0 && setup instanceof Setup s) { int k = SetupBase.button; SetupBase.button = -1; s.post(() -> s.editButton(k)); }
     }
 
     /** Tasks and notes, on the given tab. */
@@ -365,6 +367,19 @@ public abstract class HomeSettings extends HomeSearch {
     void pickNav(boolean thenOpen) {
         pickApp("nav_app", L.t("Appli de navigation"), L.t("Maps ouvre "), navApps(),
                 a -> { if (thenOpen) start(Intent.makeMainActivity(a.cn), null); });
+    }
+
+    String musicLabel() { return label(prefs.getString("music_app", null)); }
+
+    /** The music apps (those Android files as such, and those Tessel draws with the music icon); "Autre appli" lists them all.
+     *  Android's own choice of music app can't be changed from a launcher once set "always": this one wins over it. */
+    void pickMusic() {
+        Set<String> music = new HashSet<>();
+        for (android.content.pm.ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC), 0))
+            music.add(r.activityInfo.packageName);
+        List<App> out = new ArrayList<>();
+        for (App a : apps) if (music.contains(a.pkg()) || "music".equals(a.line())) out.add(a);
+        pickApp("music_app", L.t("Appli de musique"), L.t("Musique ouvre "), out, a -> {});
     }
 
     /** The calendar apps (Android's own and Duo Calendar, which does not declare itself one); "Autre appli" lists them all. */

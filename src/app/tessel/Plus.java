@@ -44,7 +44,7 @@ final class Plus {
     /** What supporting adds, nothing Tessel needs to stay calm: icon, title, line, where it shows. The settings' page lists the same. */
     static final String[][] BONUSES = {
             {"clock", "Quatre horloges", "La date, l'heure en trait fin, l'heure en points, ou le jour en grand.", "Sur l'accueil"},
-            {"gauge", "La rangée des heures", "En points, en traits, en carrés ou en une ligne, avec les heures écrites si tu veux.", "Sur l'accueil"},
+            {"gauge", "L'avancée de la journée", "En points, en traits, en carrés ou en une ligne, avec les heures écrites si tu veux.", "Sur l'accueil"},
             {"home", "La forme des boutons", "Nets, arrondis ou ronds.", "Sur l'accueil"},
             {"bulb", "Une couleur par bouton", "Pour reconnaître chaque bouton d'un coup d'œil.", "Sur l'accueil"},
             {"contrast", "Tes couleurs", "Huit couleurs d'accent, ou celle de ton choix en code HEX.", "Partout"},

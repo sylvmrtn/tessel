@@ -652,8 +652,10 @@ final class Scene extends View {
         android.content.SharedPreferences sp = getContext().getSharedPreferences("tessel", 0);
         boolean nightNow = Tile.bg == 0xFF000000, auto = sp.getString("theme", "auto").equals("auto"); // auto: both, neither outlined
         java.util.Calendar now = java.util.Calendar.getInstance();
-        String time = new java.text.SimpleDateFormat(Today.h24(getContext()) ? "HH:mm" : "h:mm", L.locale()).format(now.getTime());
+        String time = Today.fmt(Today.h24(getContext()) ? "HH:mm" : "h:mm").format(now.getTime()); // cached: this draws each frame of the intro
         int hour = now.get(java.util.Calendar.HOUR_OF_DAY);
+        String clock = Today.clockStyle(getContext()), hoursRow = Today.DayDots.style(getContext()); // the ones chosen, not a stock picture
+        Today.Dial dial = clock.equals("hands") ? new Today.Dial(now.getTime()) : null;
         float sw = Math.min(w * 0.36f, h * 0.62f), sh = h * 0.86f, gap = w * 0.06f, corner = Today.corner(sp) / 18f;
         for (int s = 0; s < 2; s++) {
             boolean dark = s == 0, lit = dark == nightNow;
@@ -667,16 +669,8 @@ final class Scene extends View {
             stroke.setColor(lit ? Tile.ACCENT : edge); stroke.setAlpha(Math.round(255 * a)); stroke.setStrokeWidth((lit ? 1.6f : 1f) * dp);
             c.drawRoundRect(r, sw * 0.12f, sw * 0.12f, stroke);
             float pad = sw * 0.1f, x = x0 + pad, inner = sw - 2 * pad;
-            fill.setTypeface(Ui.face(500));
-            fill.setTextAlign(Paint.Align.LEFT);
-            fill.setTextSize(sh * 0.15f); fill.setColor(ink); fill.setAlpha(Math.round(255 * a));
-            c.drawText(time, x, y0 + sh * 0.27f, fill);
-            float step = inner / 23f, dy = y0 + sh * 0.4f; // the day's dots
-            for (int i = 0; i < 24; i++) {
-                fill.setColor(i == hour ? Tile.ACCENT : ink);
-                fill.setAlpha(Math.round(255 * a * (i == hour ? 1 : i < hour ? 0.9f : 0.25f)));
-                c.drawCircle(x + i * step, dy, Math.max(1f, step * 0.32f), fill);
-            }
+            clockPic(c, clock, dial, time, now, x, y0 + sh * 0.27f, sh, ink, a);
+            if (Setup.on(sp, "show_dots")) rowPic(c, hoursRow, hour, now.get(java.util.Calendar.MINUTE), x, inner, y0 + sh * 0.4f, ink, a);
             float bw = (inner - 3 * pad * 0.5f) / 4f, bh = bw * 1.05f, by = y0 + sh * 0.52f; // two rows of buttons, in their shape
             for (int row = 0; row < 2; row++) for (int i = 0; i < 4; i++) {
                 float bx = x + i * (bw + pad * 0.5f), top = by + row * (bh + pad * 0.5f);
@@ -687,6 +681,68 @@ final class Scene extends View {
                 fill.setColor(ink); fill.setAlpha(Math.round(200 * a));
                 c.drawCircle(r.centerX(), r.centerY(), bw * 0.12f, fill);
             }
+        }
+    }
+
+    /** The clock in the style chosen, small, its baseline at y: the time (fine, in dots, the day's number) or the dial. */
+    private void clockPic(Canvas c, String style, Today.Dial d, String time, java.util.Calendar now, float x, float y, float sh, int ink, float a) {
+        fill.setTextAlign(Paint.Align.LEFT);
+        fill.setColor(ink);
+        fill.setAlpha(Math.round(255 * a));
+        switch (style) {
+            case "hands": {
+                d.ink = ink;
+                int side = Math.round(sh * 0.17f);
+                d.setBounds(Math.round(x), Math.round(y - side), Math.round(x) + side, Math.round(y));
+                d.draw(c);
+                return;
+            }
+            case "date":
+                fill.setTypeface(Ui.face(500));
+                fill.setTextSize(sh * 0.08f);
+                c.drawText(Today.fmt("EEEE").format(now.getTime()), x, y - sh * 0.085f, fill);
+                c.drawText(Today.fmt("d MMMM").format(now.getTime()), x, y, fill);
+                return;
+            case "big":
+                fill.setTypeface(Ui.face(600));
+                fill.setTextSize(sh * 0.17f);
+                c.drawText(Today.fmt("d").format(now.getTime()), x, y, fill);
+                return;
+            default: // thin, dots
+                fill.setTypeface(style.equals("dots") ? Ui.doto() : Ui.face(300));
+                fill.setTextSize(sh * 0.15f);
+                c.drawText(time, x, y, fill);
+        }
+    }
+
+    /** The row of hours in the style chosen, as on the home; the minutes under this hour for the clock. */
+    private void rowPic(Canvas c, String style, int hour, int minute, float x, float inner, float y, int ink, float a) {
+        float m = Math.max(2f, inner / 60f); // a mark's room
+        if (style.equals("line")) {
+            float at = x + inner * (hour + minute / 60f) / 24f;
+            stroke.setColor(ink); stroke.setStrokeWidth(m * 0.5f);
+            stroke.setAlpha(Math.round(60 * a)); c.drawLine(at, y, x + inner, y, stroke);
+            stroke.setAlpha(Math.round(235 * a)); c.drawLine(x, y, at, y, stroke);
+            fill.setColor(Tile.ACCENT); fill.setAlpha(Math.round(255 * a)); c.drawCircle(at, y, m * 0.7f, fill);
+            return;
+        }
+        int per = style.equals("clock") ? 6 : 24; // as on the home: blocks only with the minutes
+        for (int i = 0; i < 24; i++) {
+            float cx = x + Today.DayDots.at(i, 24, per, inner + m, m) - m / 2f;
+            fill.setColor(i == hour ? Tile.ACCENT : ink);
+            fill.setAlpha(Math.round(255 * a * (i == hour ? 1 : i < hour ? 0.9f : 0.25f)));
+            if (style.equals("ticks") || style.equals("clock")) c.drawRect(cx - m * 0.18f, y - m * 0.7f, cx + m * 0.18f, y + m * 0.7f, fill);
+            else if (style.equals("squares")) c.drawRect(cx - m * 0.35f, y - m * 0.35f, cx + m * 0.35f, y + m * 0.35f, fill);
+            else c.drawCircle(cx, y, m * 0.38f, fill);
+        }
+        if (!style.equals("clock")) return;
+        float span = inner / 3.4f, hx = x + Today.DayDots.at(hour, 24, per, inner + m, m) - m / 2f;
+        float x0 = Math.max(x, Math.min(x + inner - span, hx - span / 2f));
+        for (int i = 0; i < 12; i++) {
+            float cx = x0 + Today.DayDots.at(i, 12, 3, span + m, m) - m / 2f;
+            fill.setColor(i == minute / 5 ? Tile.ACCENT : ink);
+            fill.setAlpha(Math.round(255 * a * (i == minute / 5 ? 1 : i < minute / 5 ? 0.9f : 0.25f)));
+            c.drawRect(cx - m * 0.15f, y + m * 1.6f, cx + m * 0.15f, y + m * 2.6f, fill);
         }
     }
 

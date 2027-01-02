@@ -17,6 +17,7 @@ public final class SettingsWindow extends Home {
     /** Opened again on another page (a hub card, the bar's tessel: links): that page, in place of the one shown. */
     @Override protected void onNewIntent(Intent intent) {
         setIntent(intent);
+        Ui.Rising.cancelAll(); // a sheet of the page replaced goes with it
         if (setup != null) { root.removeView(setup); setup = null; }
         openSetup(false);
     }

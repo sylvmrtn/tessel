@@ -84,6 +84,8 @@ abstract class SetupBase extends LinearLayout {
 
     /** The open category ("" for the list); kept across the rebuild a change causes. */
     static String tab = "";
+    /** A home button long-pressed: its sheet opens over the settings, then this goes back to -1. */
+    static int button = -1;
 
     /** Changes the quiet sub-line of a line made by value() (hidden when null). */
     static void sub(View line, String text) {
@@ -272,6 +274,18 @@ abstract class SetupBase extends LinearLayout {
         return r;
     }
 
+    /** TalkBack hears v as a radio button, checked when on. */
+    static void radio(View v, boolean on) {
+        v.setAccessibilityDelegate(new AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.RadioButton.class.getName());
+                info.setCheckable(true);
+                info.setChecked(on);
+            }
+        });
+    }
+
     /** A label and a segmented choice, the chosen part on a lighter plate (as the hub's tabs): red stays rare. */
     View choice(String label, String[] keys, String[] names, String current, java.util.function.Consumer<String> pick) {
         LinearLayout r = line(label, null);
@@ -294,14 +308,7 @@ abstract class SetupBase extends LinearLayout {
                 t.setBackground(new android.graphics.drawable.InsetDrawable(g, 0, px(6), 0, px(6)));
             }
             t.setPadding(px(13), 0, px(13), 0); // after the background, which would reset it
-            t.setAccessibilityDelegate(new AccessibilityDelegate() {
-                @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
-                    super.onInitializeAccessibilityNodeInfo(host, info);
-                    info.setClassName(android.widget.RadioButton.class.getName());
-                    info.setCheckable(true);
-                    info.setChecked(on);
-                }
-            });
+            radio(t, on);
             t.setOnClickListener(v -> {
                 if (on) return;
                 Ui.buzz(v, android.view.HapticFeedbackConstants.SEGMENT_TICK);
@@ -318,6 +325,79 @@ abstract class SetupBase extends LinearLayout {
             sl.topMargin = px(6);
             r.addView(seg, sl);
         } else r.addView(seg);
+        return r;
+    }
+
+    /**
+     * A style picked by its picture: a row of small cards, each the style drawn as it will look with its name under it,
+     * scrolled sideways; the chosen one on the lighter plate, as in choice(). thumb draws a style at full size, shrunk here.
+     */
+    View looks(String label, String[] keys, String[] names, String current, java.util.function.Consumer<String> pick,
+               java.util.function.Function<String, View> thumb) {
+        LinearLayout r = line(label, null);
+        r.setOrientation(LinearLayout.VERTICAL);
+        r.setGravity(Gravity.START);
+        r.setClipChildren(false);
+        r.setClipToPadding(false);
+        r.getChildAt(0).setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(home);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        hs.setPadding(px(16), 0, px(16), 0); // the cards run to the panel's edges, the first aligned with the label
+        LinearLayout strip = new LinearLayout(home);
+        View[] chosen = new View[1];
+        float shrink = 0.3f; // a 260 × 150 dp drawing into an 88 × 48 dp card
+        for (int i = 0; i < keys.length; i++) {
+            String k = keys[i];
+            boolean on = k.equals(current);
+            LinearLayout cell = new LinearLayout(home);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setPadding(px(10), px(10), px(10), px(8));
+            if (on) {
+                GradientDrawable g = new GradientDrawable();
+                g.setColor(Tile.mix(Tile.ink, Tile.tile, 0.14f));
+                g.setCornerRadius(px(14));
+                cell.setBackground(g);
+                chosen[0] = cell;
+            } else cell.setBackground(Tile.outline(px(14), 0));
+            android.widget.FrameLayout pic = new android.widget.FrameLayout(home);
+            pic.setClipChildren(true);
+            pic.setClipToOutline(true);
+            pic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            View v = thumb.apply(k);
+            v.setPivotX(0);
+            v.setPivotY(0);
+            v.setScaleX(shrink);
+            v.setScaleY(shrink);
+            pic.addView(v, new android.widget.FrameLayout.LayoutParams(px(260), px(150))); // drawn whole, then shrunk: never cut
+            v.setTranslationY((px(48) - px(150) * shrink) / 2f);
+            cell.addView(pic, new LinearLayout.LayoutParams(px(88), px(48)));
+            TextView t = text(names[i], 12, on ? Tile.ink : Tile.dim);
+            t.setTypeface(Ui.face(on ? 600 : 400));
+            t.setGravity(Gravity.CENTER);
+            t.setMaxLines(1);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setPadding(0, px(6), 0, 0);
+            cell.addView(t, new LinearLayout.LayoutParams(px(88), LinearLayout.LayoutParams.WRAP_CONTENT));
+            cell.setContentDescription(names[i]);
+            radio(cell, on);
+            cell.setOnClickListener(x -> {
+                if (on) return;
+                Ui.buzz(x, android.view.HapticFeedbackConstants.SEGMENT_TICK);
+                hold(r, label);
+                pick.accept(k);
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            if (i > 0) lp.leftMargin = px(8);
+            strip.addView(cell, lp);
+        }
+        hs.addView(strip);
+        hs.post(() -> { // the chosen card in view
+            if (chosen[0] != null && chosen[0].getRight() > hs.getWidth() - px(16)) hs.scrollTo(chosen[0].getLeft() - px(16), 0);
+        });
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hl.setMargins(-px(16), px(6), -px(16), 0);
+        r.addView(hs, hl);
         return r;
     }
 

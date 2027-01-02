@@ -275,7 +275,8 @@ final class Body {
         hero(s, p);
         s.section(L.t("Par jour"));
         days(s, s.panel(), p);
-        if (Home.mine("health", h) instanceof Object[] more) { // the owner's build: its push-ups (personal/)
+        Object mine = Home.mine("health", h);
+        if (mine instanceof Object[] more) { // the owner's build: its push-ups (personal/)
             s.section((String) more[0]);
             LinearLayout mp = s.panel();
             for (String[] r : (String[][]) more[1]) mp.addView(s.value(r[0], r[1], r[2]));
@@ -321,7 +322,7 @@ final class Body {
         s.section(L.t("Pour des calculs justes"));
         LinearLayout me = s.panel();
         int kg = p.getInt(KG, 0), cm = p.getInt(CM, 0);
-        me.addView(s.row(L.t("Poids"), kg > 0 ? L.t("pour les kcal des pas et des pompes") : String.format(L.t("pour les kcal, %d kg en attendant"), KG_ASSUMED),
+        me.addView(s.row(L.t("Poids"), kg > 0 ? (mine != null ? L.t("pour les kcal des pas et des pompes") : L.t("pour les kcal des pas")) : String.format(L.t("pour les kcal, %d kg en attendant"), KG_ASSUMED),
                 kg > 0 ? kg + " kg" : L.t("Régler"), v -> ask(s, KG, L.t("Poids"), L.t("en kilos, de 30 à 250"), 30, 250)));
         me.addView(s.row(L.t("Taille"), cm > 0 ? L.t("pour la longueur du pas et la distance") : L.t("pour la distance, un pas de 75 cm en attendant"),
                 cm > 0 ? cm + " cm" : L.t("Régler"), v -> ask(s, CM, L.t("Taille"), L.t("en centimètres, de 100 à 230"), 100, 230)));

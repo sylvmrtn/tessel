@@ -150,6 +150,7 @@ final class Notebook extends LinearLayout {
 
     /** "25/12" or "25/12/2027" as that day's midnight (this year's, or next year's once past), else 0. */
     static long parseDay(String s) {
+        if (s.trim().matches("\\d{4}")) s = s.trim().substring(0, 2) + "/" + s.trim().substring(2); // 0401, as typed in Germany
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(\\d{1,2})[/.-](\\d{1,2})(?:[/.-](\\d{2,4}))?$").matcher(s.trim());
         if (!m.find()) return 0;
         int d = Integer.parseInt(m.group(1)), mo = Integer.parseInt(m.group(2));
@@ -540,18 +541,33 @@ final class Notebook extends LinearLayout {
                     paint(when, "date");
                 }, null, null).setInputType(InputType.TYPE_CLASS_DATETIME);
             });
-            TextView rem = chip(when, "rem", remAt[0] > 0 ? clock(remAt[0]) : L.t("Rappel"), new String[1], false);
+            TextView rem = chip(when, "rem", remAt[0] > 0 ? remText(remAt[0], dueAt[0]) : L.t("Rappel"), new String[1], false);
             rem.setTag(null); // lit by its own state, not the day's
             Runnable lightRem = () -> { boolean on = remAt[0] > 0; rem.setSelected(on); rem.setTextColor(on ? Tile.ink : Tile.dim);
                 rem.setTypeface(Ui.face(on ? 600 : 500)); rem.setBackground(new android.graphics.drawable.InsetDrawable(on ? plate() : Tile.outline(px(14), 0), 0, px(8), 0, px(8)));
                 rem.setPadding(px(14), 0, px(14), 0); };
             rem.setOnClickListener(v -> {
                 if (remAt[0] > 0) { remAt[0] = 0; rem.setText(L.t("Rappel")); lightRem.run(); return; }
-                Sheet.ask(home, L.t("Rappel à quelle heure ?"), "18h30", "", 8, L.t("Choisir"), typed -> {
-                    int[] hm = Home.alarmTime(typed);
-                    if (hm == null) { home.toast(L.t("Heure incomprise, par exemple 18h30")); return; }
-                    remAt[0] = nextTime(hm[0], hm[1]);
-                    rem.setText(clock(remAt[0]));
+                Sheet.ask(home, L.t("Rappel, quand ?"), L.t("18h30, ou 04/01 9h"), "", 20, L.t("Choisir"), typed -> {
+                    String t = typed.trim();
+                    long now = System.currentTimeMillis(), day0 = day(now);
+                    When.Parsed w = When.parse("x " + t, now); // "04/01 9h", "0401 9h", "lundi 14h"
+                    long at;
+                    if (t.matches("(?i)\\d{1,2}([h:.]\\d{2}|h)?\\s*(am|pm)?") || w == null && Home.alarmTime(t) != null) {
+                        int[] hm = Home.alarmTime(t); // an hour alone: on the day the task already has, else the next one
+                        if (hm == null) { home.toast(L.t("Heure incomprise, par exemple 18h30")); return; }
+                        long on = due[0].equals("today") ? day0 : due[0].equals("tomorrow") ? next(day0) : due[0].equals("date") ? dueAt[0] : 0;
+                        at = on > 0 ? at(on, hm[0], hm[1]) : nextTime(hm[0], hm[1]);
+                        if (at <= now) { home.toast(L.t("Cette heure est déjà passée")); return; }
+                    } else if (w != null && w.rem > 0) {
+                        at = w.rem; // the day comes with it: the task is for that day
+                        dueAt[0] = w.due;
+                        due[0] = w.due == day0 ? "today" : w.due == next(day0) ? "tomorrow" : "date";
+                        date.setText(due[0].equals("date") ? dueText(w.due) : L.t("Date"));
+                        paint(when, due[0]);
+                    } else { home.toast(L.t("Jour et heure incompris, par exemple 04/01 9h")); return; }
+                    remAt[0] = at;
+                    rem.setText(remText(at, due[0].equals("today") ? day0 : due[0].equals("tomorrow") ? next(day0) : dueAt[0]));
                     lightRem.run();
                 }, null, null);
             });
@@ -580,6 +596,12 @@ final class Notebook extends LinearLayout {
                         long was = e != null ? e.rem : 0;
                         n.rem = remAt[0];
                         if (n.rem > 0 && n.due == 0) n.due = day(n.rem); // a reminder is for its day
+                        else if (n.rem > 0 && day(n.rem) != n.due) { // the day changed after: the reminder follows it, at its hour
+                            java.util.Calendar r = java.util.Calendar.getInstance();
+                            r.setTimeInMillis(n.rem);
+                            long moved = at(n.due, r.get(java.util.Calendar.HOUR_OF_DAY), r.get(java.util.Calendar.MINUTE));
+                            if (moved > System.currentTimeMillis()) n.rem = moved;
+                        }
                         if (n.rem > 0 && n.rem != was) home.remind(n.rem, t);
                         if (n.rem != was) home.unremind(was); // moved or cleared: the old alarm would still ring
                     }
@@ -593,6 +615,20 @@ final class Notebook extends LinearLayout {
         android.app.Dialog dlg = d.create();
         dlg.show();
         (e == null && fresh.isEmpty() || !notes ? title : body).requestFocus();
+    }
+
+    /** hh:mm on that day. */
+    static long at(long day, int hh, int mm) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(day);
+        c.set(java.util.Calendar.HOUR_OF_DAY, hh);
+        c.set(java.util.Calendar.MINUTE, mm);
+        return c.getTimeInMillis();
+    }
+
+    /** "18:30" on the task's own day (the date chip says it) or today, else "demain 09:00", "lun. 4 janv. 09:00". */
+    private static String remText(long at, long due) {
+        return day(at) == due || day(at) == day(System.currentTimeMillis()) ? clock(at) : dueText(day(at)) + " " + clock(at);
     }
 
     private static String clock(long at) { return new SimpleDateFormat(Ui.hm(), L.locale()).format(new Date(at)); }

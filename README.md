@@ -42,14 +42,15 @@ since.
 
 ### home.
 
-The date, the weather, today's events and twelve quick actions you can rename, reorder or hide. A small card
+The date, the weather, today's events (or the next one, once the day is clear) and twelve quick actions. Long-press
+one to choose what it opens, an app included, its icon and its name. A small card
 says how long you've spent on the phone today, compared with yesterday. In the evening, it turns into a recap of
 your day.
 
 ### hub.
 
 Swipe right. Every notification, missed call and event of the day in one list, sorted into tabs for messages, calls,
-mail and apps. Read a message in full and reply without opening the app. Swipe it away, with a few seconds to undo, or
+mail and apps. A tap opens the message's app, or, if you set it so, unfolds it to read in full and reply. Swipe it away, with a few seconds to undo, or
 push it to later, in an hour, tonight or tomorrow morning.
 
 ### bar.

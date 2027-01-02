@@ -213,7 +213,7 @@ final class Limits {
         int own = minutes(s, pkg), session = num(s, SESSION);
         Long start = sitting.get(pkg);
         new Thread(() -> { // a day of events: read off the main thread
-            Map<String, Long> used = Health.screenTime(s, midnight(), System.currentTimeMillis());
+            Map<String, Long> used = Health.screenTimeForLimits(s, midnight(), System.currentTimeMillis());
             long u = used.getOrDefault(pkg, 0L), gu = 0;
             if (g != null) for (String a : g.apps) gu += used.getOrDefault(a, 0L);
             long t = System.currentTimeMillis(), leftOwn = own > 0 ? own * 60_000L - u : Long.MAX_VALUE,

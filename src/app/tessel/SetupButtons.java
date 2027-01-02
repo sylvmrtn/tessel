@@ -36,7 +36,7 @@ abstract class SetupButtons extends SetupScreenTime {
             "phone", "message", "mail", "people", "bell", "camera", "photos", "video", "music", "mic",
             "note", "list", "calendar", "clock", "alarm", "timer", "maps", "pin", "globe", "search",
             "cloud", "folder", "book", "bag", "cart", "wallet", "briefcase", "pass", "bulb", "settings",
-            "calc", "sun", "moon", "torch", "home", "hub",
+            "calc", "sun", "moon", "torch", "home", "hub", "ai",
     };
 
     static String actionLabel(String key) {

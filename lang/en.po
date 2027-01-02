@@ -2004,11 +2004,7 @@ msgstr "Maps"
 msgid "Appel"
 msgstr "Call"
 
-msgid "Heures en points"
-msgstr "Hours as dots"
 
-msgid "la journée, heure par heure"
-msgstr "the day, hour by hour"
 
 msgid "Agenda du jour"
 msgstr "Today's calendar"
@@ -2794,8 +2790,6 @@ msgstr "Which day?"
 msgid "Date incomprise, par exemple 25/12"
 msgstr "Date not understood, for example 25/12"
 
-msgid "Rappel à quelle heure ?"
-msgstr "Remind at what time?"
 
 msgid "Heure incomprise, par exemple 18h30"
 msgstr "Time not understood, for example 6:30pm"
@@ -2956,8 +2950,6 @@ msgstr "Squares"
 msgid "Ligne"
 msgstr "Line"
 
-msgid "La rangée des heures"
-msgstr "The row of hours"
 
 msgid "En points, en traits, en carrés ou en une ligne, avec les heures écrites si tu veux."
 msgstr "As dots, ticks, squares or one line, with the hours written if you like."
@@ -2992,8 +2984,6 @@ msgstr "Style"
 msgid "Forme"
 msgstr "Shape"
 
-msgid "Rangée des heures"
-msgstr "Row of hours"
 
 msgid "Sur l'accueil"
 msgstr "On the home screen"
@@ -4136,6 +4126,9 @@ msgstr "Set"
 msgid "pour les kcal des pas et des pompes"
 msgstr "for the kcal of steps and push-ups"
 
+msgid "pour les kcal des pas"
+msgstr "for the kcal of steps"
+
 msgid "pour les kcal, %d kg en attendant"
 msgstr "for the kcal, %d kg until then"
 
@@ -4430,3 +4423,64 @@ msgstr "What does it do?"
 
 msgid "Quelle appli ?"
 msgstr "Which app?"
+
+msgid "Rappel, quand ?"
+msgstr "Reminder, when?"
+
+msgid "18h30, ou 04/01 9h"
+msgstr "6:30pm, or 04.01 9am"
+
+msgid "Cette heure est déjà passée"
+msgstr "That time has already passed"
+
+msgid "Jour et heure incompris, par exemple 04/01 9h"
+msgstr "Day and time not understood, for example 04.01 9am"
+
+msgid "Agenda, prochain, "
+msgstr "Calendar, next, "
+
+msgid "prochain"
+msgstr "next"
+
+msgid "Toucher une notification"
+msgstr "Tap a notification"
+
+msgid "Ouvre l'appli"
+msgstr "Opens the app"
+
+msgid "La déplie"
+msgstr "Unfolds it"
+
+msgid "Appli de musique"
+msgstr "Music app"
+
+msgid "Musique ouvre "
+msgstr "Music opens "
+
+msgid "celle d'Android"
+msgstr "Android's"
+
+msgid ", pour le bouton Musique"
+msgstr ", for the Music button"
+
+msgid "Avec minutes"
+msgstr "With minutes"
+
+msgid "Aiguilles"
+msgstr "Hands"
+
+msgid "en haut l'heure, juste dessous ses minutes, par tranches de 5"
+msgstr "the hour on top, its minutes just below, in steps of 5"
+
+
+msgid "Avancée de la journée"
+msgstr "Day progress"
+
+msgid "24 marques, de minuit à minuit"
+msgstr "24 marks, midnight to midnight"
+
+msgid "L'avancée de la journée"
+msgstr "The day's progress"
+
+msgid "Afficher"
+msgstr "Show"

@@ -207,7 +207,7 @@ abstract class SetupHome extends SetupButtons {
         top.addView(toggle(L.t("Météo"), null, on(prefs, "show_weather"), v -> { prefs.edit().putBoolean("show_weather", v).apply(); saved(); }));
         // The city, right under the weather it sets (the card, or beside the date).
         if (on(prefs, "show_weather") || "weather".equals(prefs.getString("date_side", "none"))) weatherRows(top);
-        top.addView(toggle(L.t("Heures en points"), L.t("la journée, heure par heure"), on(prefs, "show_dots"),
+        top.addView(toggle(L.t("Avancée de la journée"), L.t("24 marques, de minuit à minuit"), on(prefs, "show_dots"),
                 v -> { prefs.edit().putBoolean("show_dots", v).apply(); saved(); }));
     }
 

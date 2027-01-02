@@ -352,7 +352,9 @@ abstract class HubRows extends HubCards {
                     + meta + ", " + time(i.at) + (unreadAll > 0 ? L.t(", non lu") : ""));
             return;
         }
-        row.setOnClickListener(v -> toggle.run());
+        // A tap opens the app, as on Android (prefs "hub_tap", Setup); a missed call unfolds, so a tap never calls back by mistake.
+        boolean direct = i.open != null && !i.kind.equals(CALLS) && !"unfold".equals(getContext().getSharedPreferences("tessel", 0).getString("hub_tap", "open"));
+        row.setOnClickListener(v -> { if (direct) i.open.onClick(v); else toggle.run(); });
         Ui.longClick(row, v -> { // a long press starts choosing, with this row already ticked
             choose.run();
             return true;

@@ -30,7 +30,7 @@ import java.util.Locale;
 /**
  * A conversation over the home: the messages in bubbles above a "Message <name>" line, and the bar
  * becomes the field to write in. Received messages come from the conversation's notification; what is written goes to
- * the chosen app (Signal, WhatsApp or Messages) with the text ready, to be sent there.
+ * the chosen app (Signal, WhatsApp, Telegram or Messages) with the text ready, to be sent there.
  */
 final class Chat extends LinearLayout {
     final String name, number;
@@ -166,7 +166,7 @@ final class Chat extends LinearLayout {
 
     private void pickApp() {
         List<String> keys = new ArrayList<>(), names = new ArrayList<>();
-        for (String a : new String[]{Sender.SMS, Sender.SIGNAL, Sender.WHATSAPP})
+        for (String a : Sender.APPS)
             if (Sender.installed(home, a)) { keys.add(a); names.add(Sender.label(a)); }
         home.dialog().setTitle(L.t("Écrire à ") + name + L.t(" par")).setItems(names.toArray(new String[0]), (d, i) -> {
             home.getSharedPreferences("tessel", 0).edit().putString(key(), keys.get(i)).apply();

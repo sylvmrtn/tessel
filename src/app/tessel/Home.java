@@ -459,6 +459,7 @@ public class Home extends HomeDrawer {    private static int missed;
         super.onNewIntent(intent);
         // Back from an app: the drawer, hub or page stays as it was, scrolled where it was. Home pressed on Tessel itself: home screen.
         if (away) return;
+        Ui.Rising.cancelAll(); // a task being written, a choice open: Home closes them too, not after three backs
         if (setup != null) closeSetup();
         hideList();
         hideHub();
@@ -820,10 +821,11 @@ public class Home extends HomeDrawer {    private static int missed;
             case "phone": return dialer;
             case "message": {
                 String m = prefs.getString("msg_app", Sender.SMS);
-                return m.equals(Sender.SIGNAL) ? Sender.SIGNAL_PKG : m.equals(Sender.WHATSAPP) ? Sender.WHATSAPP_PKG : sms;
+                return Sender.pkg(m) != null ? Sender.pkg(m) : sms;
             }
             case "calendar": return calendarApp();
             case "maps": return prefs.getString("nav_app", null);
+            case "music": return prefs.getString("music_app", null);
             default: return null;
         }
     }
@@ -865,8 +867,10 @@ public class Home extends HomeDrawer {    private static int missed;
             case "calendar": openCalendar(from); break;
             case "camera": start(new Intent(android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA), from); break;
             case "music": {
-                // The phone's music app; else the first app Tessel draws with the music icon.
-                Intent music = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
+                // The app chosen in Réglages; else the phone's music app; else the first app Tessel draws with the music icon.
+                String chosen = prefs.getString("music_app", null);
+                Intent music = chosen == null ? null : pm.getLaunchIntentForPackage(chosen);
+                if (music == null) music = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC);
                 if (pm.resolveActivity(music, 0) == null) {
                     music = null;
                     for (App a : apps) if ("music".equals(a.line())) { music = Intent.makeMainActivity(a.cn); break; }

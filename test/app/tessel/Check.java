@@ -45,6 +45,13 @@ final class Check {
         eq(when.apply("lunch 12pm"), "lunch | Tue 29 00:00 | Tue 29 12:00", "when: 12pm is noon");
         eq(when.apply("buy 2 baguettes"), null, "when: english number is not an hour");
         eq(When.asked("remind me to call Lea tomorrow 9am"), "call Lea tomorrow 9am", "when: remind me");
+        // A date, day first: "0401" typed on Dec 28 is Monday January 4th.
+        eq(when.apply("Zahnarzt 0401 9:00"), "Zahnarzt | Mon 4 00:00 | Mon 4 09:00", "when: 0401 9:00");
+        eq(when.apply("dentiste 04.01"), "dentiste | Mon 4 00:00 | -", "when: 04.01, no hour");
+        eq(when.apply("rdv le 30.12 à 14h"), "rdv | Wed 30 00:00 | Wed 30 14:00", "when: le 30.12 à 14h");
+        eq(when.apply("bilan 27.12"), "bilan | Mon 27 00:00 | -", "when: a past date is next year's");
+        eq(when.apply("code 3102"), null, "when: 31.02 is no date");
+        eq(when.apply("acheter 2024 cartes"), null, "when: a year inside the text is not a date");
         eq(String.valueOf(Calc.seconds("5 minutes")), "300", "timer: 5 minutes");
         // A backup restored: what the file has and the phone lacks goes on top, in the file's order; nothing is lost or doubled.
         java.util.List<String> kept = new java.util.ArrayList<>(java.util.List.of("pain", "lait"));

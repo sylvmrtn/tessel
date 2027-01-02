@@ -499,7 +499,7 @@ public abstract class HomeSearch extends HomeDrafts {
     private static final java.util.Map<String, String> TESSEL_WORDS = java.util.Map.ofEntries(
             java.util.Map.entry("Style", "apparence theme sombre clair nuit couleur accent pastilles fond surfaces police"), // fr: matched
             java.util.Map.entry("Accueil", "salutation bonjour prenom meteo ville date heures"), // fr: matched
-            java.util.Map.entry("Apps", "apps masquees cacher icones favoris"), // fr: matched
+            java.util.Map.entry("Apps", "apps masquees cacher icones favoris musique navigation agenda messages"), // fr: matched
             java.util.Map.entry("Système", "notifications gestes volet shizuku systeme"), // fr: matched
             java.util.Map.entry("Autorisations", "permissions acces launcher defaut"), // fr: matched
             java.util.Map.entry("Temps", "ecran limiter bloquer blocage defilement usage"), // fr: matched
